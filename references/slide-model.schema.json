@@ -56,7 +56,7 @@
               "required": ["type"],
               "properties": {
                 "type": {
-                  "enum": ["text", "bullets", "cards", "callout", "block", "equation", "image", "table", "diagram", "caption"]
+                  "enum": ["text", "bullets", "card-grid", "cards", "callout", "stats", "code-box", "step-stack", "constraint-map", "decision", "formula-flow", "big-method", "block", "equation", "image", "table", "diagram", "caption"]
                 }
               },
               "additionalProperties": true

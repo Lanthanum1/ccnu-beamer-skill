@@ -7,6 +7,7 @@ Read and apply:
 1. `academic-pptx` for argument structure, action titles, citations, and academic slide patterns.
 2. `presentations:Presentations` for workspace setup, `@oai/artifact-tool`, rendering, layout inspection, overflow tests, and export.
 3. `pdf` when a source or XeLaTeX PDF is the visual reference.
+4. `references/html-to-pptx-components.md` when HTML is the approved visual reference.
 
 Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. Copy it and `assets/pptx/ccnu-beamer-config.json` into the presentation workspace created by the Presentations skill. Supply the config path as the fourth CLI argument.
 
@@ -21,6 +22,8 @@ Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. 
 - Use byte-backed images only for genuine image assets.
 - Keep the CCNU source template as the sole visual reference.
 - Recreate the canonical HTML component hierarchy with editable PowerPoint objects. Preserve card labels, card bodies, callout fills, accent rules, figure proportions, and captions; do not flatten all extracted text into one bullet-list treatment.
+- Map `card-grid`, `callout`, `stats`, `code-box`, `step-stack`, `constraint-map`, `decision`, `formula-flow`, and `big-method` one for one according to `html-to-pptx-components.md`.
+- Inspect `examples/deepseek-r1/EXAMPLE.md`, `html-layout.json`, and `build-pptx.mjs` before authoring an HTML-parity PPTX. Treat their measured-DOM rendering approach as the preferred implementation pattern.
 - Render references as IEEE numbered entries with hanging-indent geometry. Keep full citations editable and preserve supplied URLs without inventing missing bibliographic metadata.
 - Use the starter's native `addSideRail`, `addCardStack`, and `formatIEEEReference` helpers as the minimum reusable component set.
 - Resolve the presentation date from user input or the execution date. Never store a fixed year or a phrase such as `会议名称 · 2026` in renderer code.
@@ -66,6 +69,8 @@ After export:
 5. render the imported file again to catch export/import drift;
 6. compare it with the HTML and XeLaTeX renders.
 7. overlay corresponding 1280×720 renders and inspect the difference image. Target no more than 1 px deviation for fixed chrome and no more than 2 px for content geometry, excluding unavoidable glyph antialiasing and documented equation-engine differences.
+8. generate or inspect the component ledger and verify that every HTML rich component maps to named editable PPTX objects;
+9. search the exported inspection data for generic fallback names such as `body-bullet` and `body-line`; reject them unless the corresponding HTML source is itself an `item-list` or `enum-list`.
 
 ## Acceptance
 
@@ -81,5 +86,7 @@ Reject the PPTX when:
 - a source component is replaced with a different visual pattern merely because it is easier to implement;
 - element positions, sizes, spacing, fills, borders, image fit, or hierarchy visibly diverge from the reference render;
 - an unexplained difference remains in the overlay or per-pixel comparison.
+- any `card-grid`, `callout`, `stats`, `code-box`, `step-stack`, `constraint-map`, or other rich HTML component is missing, flattened, or converted into bullets;
+- the DeepSeek example was available but its measured-DOM pattern was ignored in favor of plain-text layout inference.
 
 Font antialiasing and hinting may differ among renderers. Geometry, color, hierarchy, wording, component type, image treatment, and object editability may not.

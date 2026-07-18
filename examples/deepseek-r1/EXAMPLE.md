@@ -8,6 +8,22 @@ Its editable PPTX preserves the HTML deck's card/callout hierarchy, figure
 proportions, captions, CCNU chrome, and navigation rather than reducing content
 frames to generic bullet lists.
 
+## Reference cases
+
+Inspect these paired HTML/PPTX frames when implementing a new conversion:
+
+- Frame 2: three-column `card-grid`.
+- Frame 25: `stats` plus a definition callout.
+- Frame 26: editable `decision` matrix.
+- Frame 36 and frame 58: compact editable tables.
+- Frame 39: `constraint-map` plus takeaway callout.
+- Frame 70: `big-method`, `stats`, and warning callout on one frame.
+- Frame 72: nested one-column cards, takeaway callout, and a source figure.
+- Frames 75–80: IEEE two-column `reference-list`.
+
+These are implementation references, not content templates. Preserve the same
+component-to-object method while replacing the document-specific material.
+
 ## Deliverables
 
 - `deepseek-r1-ccnu-academic-slides.html`: responsive interactive deck.

@@ -14,8 +14,9 @@ Before generating or editing slides:
 1. Read [references/theme-spec.md](references/theme-spec.md) for the canonical visual language.
 2. Read [references/workflow-and-validation.md](references/workflow-and-validation.md) for content planning and acceptance checks.
 3. Read [references/parity-matrix.md](references/parity-matrix.md) whenever multiple output formats or the HTML template are involved.
-4. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
-5. Use the bundled assets rather than recreating the logo or theme from memory.
+4. Read [references/html-to-pptx-components.md](references/html-to-pptx-components.md) whenever converting approved HTML to editable PowerPoint.
+5. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
+6. Use the bundled assets rather than recreating the logo or theme from memory.
 
 Apply these companion skills:
 
@@ -112,10 +113,13 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected textboxes, shapes, tables, charts, and images remain addressable.
 7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
 8. Reproduce the source renderer element by element. Match positions, dimensions, fills, borders, typography hierarchy, spacing, image fit/crop, captions, and component type at pixel-level geometry. Never replace a source card, callout, block, table, or diagram with a generic bullet list, unrelated layout, or visually similar template.
+   - Preserve component identity one for one. Convert HTML `card-grid`, `callout`, `stats`, `code-box`, `step-stack`, `constraint-map`, `decision`, `formula-flow`, `big-method`, tables, figures, and references into their corresponding native editable PowerPoint elements.
+   - Treat `examples/deepseek-r1/` as the implementation reference. Inspect its `EXAMPLE.md`, `html-layout.json`, and `build-pptx.mjs` before implementing an HTML-parity PPTX.
 9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
 10. Copy both `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
 11. Reuse the starter's `addSideRail`, `addCardStack`, and `formatIEEEReference` implementations. Extend these components instead of degrading them into bullet lists.
 12. Preserve the HTML renderer's visual line breaks when PowerPoint would otherwise shrink or reflow mixed Chinese/Latin text. Use one editable textbox per measured visual line when necessary.
+13. Build a component ledger before export. For every HTML frame, record each rich component class and the corresponding named PPTX objects. Reject any unaccounted component or any entry mapped to a generic bullet fallback.
 
 ## Validate and deliver
 
