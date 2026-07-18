@@ -16,6 +16,14 @@ frames to generic bullet lists.
 - `assets/`: source figures and CCNU seal used by the frame model.
 - `build-pptx.mjs`: editable PPTX generator and validation exporter.
 
+New decks should start from the reusable skill-root resources rather than
+copying document-specific constants from this example:
+
+- `../../scripts/build_html.mjs`
+- `../../scripts/embed_html_assets.mjs`
+- `../../scripts/validate_slide_model.mjs`
+- `../../assets/pptx/ccnu-beamer-starter.mjs`
+
 ## Rebuild the editable PPTX
 
 Run the script in an environment that provides `@oai/artifact-tool`, as required
@@ -29,6 +37,7 @@ The script writes the PPTX beside itself and generates temporary `preview/`,
 `layout/`, and `qa/` validation directories. Those validation directories are
 ignored by Git.
 
-The HTML file is preserved as the exact delivered artifact. Its source deck was
-generated from the original Feishu document; that external source document is
-not duplicated in this repository.
+The standalone HTML file is both the delivered artifact and inspectable HTML
+source. Its original Feishu input is not duplicated in this repository. Use the
+canonical frame model and reusable builders for new decks rather than copying
+its document-specific 81-frame content.

@@ -94,3 +94,10 @@ Never use a rendered PDF or HTML frame as a full-slide background.
 - Overlay corresponding frames and inspect the difference image; target fixed chrome within 1 px and content geometry within 2 px.
 - Reproduce each source component with the same visual pattern. Do not replace cards, callouts, blocks, tables, diagrams, captions, or references with generic bullet lists or unrelated layouts.
 - Record only unavoidable font rasterization and equation-engine differences. If another mismatch cannot be fixed natively, report it as a blocker rather than using a substitute style.
+
+## Canonical model contract
+
+- Start multi-format work from `assets/slide-model.example.json`.
+- Validate stable metadata, sections, frame ids, kinds, and component roles against `references/slide-model.schema.json`.
+- Render the same component role in each output: `cards` remains cards, `callout` remains a callout, `table` remains a table, and `references` remains IEEE numbered references.
+- Derive the overview rail, smoothbars state, counters, and total frame count from the final `frames` array.

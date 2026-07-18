@@ -1,0 +1,22 @@
+{
+  "title": "演示文稿标题",
+  "subtitle": "用一句话说明演示范围或核心问题",
+  "author": "作者姓名",
+  "institute": "华中师范大学计算机学院",
+  "shortTitle": "演示文稿短标题",
+  "date": "",
+  "sections": [
+    {
+      "label": "研究背景",
+      "dotCount": 4
+    },
+    {
+      "label": "方法与技术",
+      "dotCount": 5
+    },
+    {
+      "label": "实践与总结",
+      "dotCount": 4
+    }
+  ]
+}

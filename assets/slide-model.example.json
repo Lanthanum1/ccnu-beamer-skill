@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "title": "CCNU Beamer 示例",
+    "subtitle": "同一份 frame model 驱动 HTML 与可编辑 PPTX",
+    "author": "作者姓名",
+    "institute": "华中师范大学计算机学院",
+    "shortTitle": "CCNU Beamer 示例",
+    "date": ""
+  },
+  "sections": [
+    { "id": "background", "label": "研究背景" },
+    { "id": "method", "label": "方法与技术" },
+    { "id": "practice", "label": "实践与总结" }
+  ],
+  "frames": [
+    {
+      "id": "title",
+      "kind": "title",
+      "section": "background",
+      "title": "CCNU Beamer 示例",
+      "components": []
+    },
+    {
+      "id": "contents",
+      "kind": "contents",
+      "section": "background",
+      "title": "目录",
+      "components": []
+    },
+    {
+      "id": "cards",
+      "kind": "content",
+      "section": "method",
+      "title": "卡片结构必须跨格式保留",
+      "components": [
+        {
+          "type": "cards",
+          "items": [
+            { "label": "规则", "detail": "HTML 卡片在 PPTX 中仍然使用可编辑卡片。" },
+            { "label": "禁止", "detail": "不得用普通项目符号或另一种布局平替。", "emphasized": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "references",
+      "kind": "references",
+      "section": "practice",
+      "title": "参考文献",
+      "references": [
+        {
+          "number": 1,
+          "title": "示例在线资料标题",
+          "source": "来源名称",
+          "url": "https://example.com/source"
+        }
+      ],
+      "components": []
+    }
+  ]
+}

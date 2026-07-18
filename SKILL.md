@@ -51,6 +51,7 @@ When the user provides a document, fetch or extract the complete content before 
 1. Inventory headings, claims, equations, figures, tables, examples, and references.
 2. Map the source to a teaching or research narrative. For technical non-specialists, introduce intuition before formalism.
 3. Create a frame-level outline before styling.
+   - For multi-format work, start from `assets/slide-model.example.json`, follow `references/slide-model.schema.json`, and run `node scripts/validate_slide_model.mjs <model.json>`.
 4. Keep one communicative job per frame. Split content rather than shrinking text.
 5. Derive the smoothbars navigation from the top-level sections. Use circular markers to show subsection or frame progress.
 6. Include a title frame, contents frame, section transitions, final synthesis, and references when supported by the source.
@@ -61,6 +62,8 @@ For a speaker-led deck, prefer one claim, one diagram, one equation group, or th
 ## Generate responsive HTML
 
 1. Copy `assets/html/ccnu-beamer-template.html` and `assets/logo/CCNU.jpg` beside the output.
+   - For a canonical JSON frame model, generate the initial standalone deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`.
+   - To make an authored HTML deck portable, run `node scripts/embed_html_assets.mjs <input.html> <output.html>` after all figures are final.
 2. Replace the sample metadata, navigation sections, frame content, and counters.
    - Do not store a fixed calendar date in the skill template.
    - If the user does not supply a date, use the current date from the execution environment in `YYYY年M月D日` form.
@@ -108,6 +111,8 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
 8. Reproduce the source renderer element by element. Match positions, dimensions, fills, borders, typography hierarchy, spacing, image fit/crop, captions, and component type at pixel-level geometry. Never replace a source card, callout, block, table, or diagram with a generic bullet list, unrelated layout, or visually similar template.
 9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
+10. Copy both `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
+11. Reuse the starter's `addSideRail`, `addCardStack`, and `formatIEEEReference` implementations. Extend these components instead of degrading them into bullet lists.
 
 ## Validate and deliver
 

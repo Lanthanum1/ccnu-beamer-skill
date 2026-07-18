@@ -8,7 +8,7 @@ Read and apply:
 2. `presentations:Presentations` for workspace setup, `@oai/artifact-tool`, rendering, layout inspection, overflow tests, and export.
 3. `pdf` when a source or XeLaTeX PDF is the visual reference.
 
-Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. Copy it into the presentation workspace created by the Presentations skill.
+Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. Copy it and `assets/pptx/ccnu-beamer-config.json` into the presentation workspace created by the Presentations skill. Supply the config path as the fourth CLI argument.
 
 ## Authoring rules
 
@@ -22,6 +22,8 @@ Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. 
 - Keep the CCNU source template as the sole visual reference.
 - Recreate the canonical HTML component hierarchy with editable PowerPoint objects. Preserve card labels, card bodies, callout fills, accent rules, figure proportions, and captions; do not flatten all extracted text into one bullet-list treatment.
 - Render references as IEEE numbered entries with hanging-indent geometry. Keep full citations editable and preserve supplied URLs without inventing missing bibliographic metadata.
+- Use the starter's native `addSideRail`, `addCardStack`, and `formatIEEEReference` helpers as the minimum reusable component set.
+- Resolve the presentation date from user input or the execution date. Never store a fixed year or a phrase such as `会议名称 · 2026` in renderer code.
 - Treat the reference HTML/XeLaTeX render as a pixel-level specification. Copy its exact component silhouette and measured coordinates; do not select a different layout or use a stylistic equivalent.
 - A generic bullet list is not an acceptable replacement for cards, callouts, theorem blocks, comparison rows, timelines, diagrams, tables, captions, or reference entries.
 - When native editability and visual fidelity conflict, first reconstruct the treatment from smaller editable objects. If that is still impossible, report the blocker instead of silently substituting another style.

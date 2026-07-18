@@ -31,6 +31,13 @@ Apply the academic-pptx narrative rules, then create one canonical frame map wit
 - an action title or explicit section/contents role;
 - a stable frame id shared by HTML, XeLaTeX, and PPTX.
 
+For multi-format work:
+
+1. Copy `assets/slide-model.example.json`.
+2. Follow `references/slide-model.schema.json`.
+3. Validate with `node scripts/validate_slide_model.mjs <model.json>`.
+4. Keep metadata and section ids in the model; do not repeat fixed author, institute, date, or total-frame constants in renderer code.
+
 For 40+ speaker-led frames, distribute content across section dividers, concept frames, mechanism frames, examples, deployment/practice, synthesis, and references. Do not increase density just to reduce frame count.
 
 ### 4. Preserve
@@ -49,6 +56,7 @@ When converting a source document without permission to rewrite:
 - For online sources with incomplete metadata, do not invent authors, dates, venues, or identifiers. Preserve the supplied title, source label, and URL, then use `[Online]. Available:` and the actual access date.
 - Keep the same reference numbering, wording, URLs, and pagination across HTML, XeLaTeX, and PPTX.
 - Use a hanging indent and make URLs clickable in HTML; keep the full visible citation editable in PPTX.
+- Paginate by measured fit. The DeepSeek example used up to 16 short references per 1280×720 frame in two columns; treat that as a density ceiling, not a mandatory count.
 
 ## HTML viewport contract
 
@@ -120,6 +128,8 @@ Require equal client and scroll dimensions. A one-pixel frame-level discrepancy 
 - navigation and footer remain fully visible.
 
 Ignore nonvisual MathML `annotation` nodes when checking descendant bounds.
+
+When a single-file deliverable is requested, run `scripts/embed_html_assets.mjs` and verify that no required local `<img src>` path remains.
 
 For the HTML overview rail, also require:
 
@@ -193,6 +203,7 @@ When two or more formats are requested:
 8. Treat the reference render as a pixel-level specification. Do not use a different theme, generic layout, substitute component, or approximate visual treatment.
 9. Overlay equal-size renders and inspect both the composite and difference image. Fixed chrome should align within 1 px and content geometry within 2 px, apart from documented glyph antialiasing or equation-engine differences.
 10. If exact native reconstruction is blocked, report the specific unsupported treatment and pause rather than delivering a stylistic substitute.
+11. Run the PPTX starter from its JSON metadata configuration. Reject unresolved placeholders such as `所属院系`, `会议名称`, fixed years, or a hard-coded total-frame count.
 
 ## Delivery
 

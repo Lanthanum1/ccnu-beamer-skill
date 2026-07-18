@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ccnu.example/ccnu-beamer-slide-model.schema.json",
+  "title": "CCNU Beamer canonical slide model",
+  "type": "object",
+  "required": ["metadata", "sections", "frames"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["title", "author", "institute"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": "string" },
+        "author": { "type": "string", "minLength": 1 },
+        "institute": { "type": "string", "minLength": 1 },
+        "shortTitle": { "type": "string" },
+        "date": {
+          "type": "string",
+          "description": "Optional ISO date or Chinese presentation date. Leave empty to resolve from the execution environment."
+        }
+      },
+      "additionalProperties": true
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "label": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "section", "title"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "kind": {
+            "enum": ["title", "contents", "section", "content", "references", "closing"]
+          },
+          "section": { "type": "string" },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "notes": { "type": "string" },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "properties": {
+                "type": {
+                  "enum": ["text", "bullets", "cards", "callout", "block", "equation", "image", "table", "diagram", "caption"]
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["title"],
+              "properties": {
+                "number": { "type": "integer", "minimum": 1 },
+                "title": { "type": "string", "minLength": 1 },
+                "source": { "type": "string" },
+                "url": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}
