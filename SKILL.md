@@ -30,7 +30,7 @@ These are conditional execution dependencies. HTML and XeLaTeX generation remain
 - **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html`.
 - **Beamer/XeLaTeX**: Use when the user requests `.tex`, Beamer, or PDF. Copy `assets/latex/CCNU.sty`, `assets/latex/slide-starter.tex`, `assets/latex/latexmkrc`, and `assets/logo/CCNU.jpg`.
 - **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
-- **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Do not author three independent decks.
+- **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Treat the HTML/XeLaTeX rendering as the pixel-level visual target for PPTX. Do not author three independent decks and do not substitute another style.
 - **Existing-deck restyle**: Retain the existing slide order and content unless the user authorizes restructuring; replace its theme layer with the CCNU system.
 
 ## Establish presentation intent
@@ -106,6 +106,8 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 5. Use the same frame map, token values, coordinates, wording, counters, and assets as the HTML and XeLaTeX outputs.
 6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected textboxes, shapes, tables, charts, and images remain addressable.
 7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
+8. Reproduce the source renderer element by element. Match positions, dimensions, fills, borders, typography hierarchy, spacing, image fit/crop, captions, and component type at pixel-level geometry. Never replace a source card, callout, block, table, or diagram with a generic bullet list, unrelated layout, or visually similar template.
+9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
 
 ## Validate and deliver
 
@@ -128,6 +130,6 @@ When multiple formats are requested, render them to equal-size PNGs and compare 
 - no unexplained visual deviation in the parity ledger;
 - native editability for PowerPoint content, except source images and explicitly documented equation fallbacks.
 
-Do not claim pixel identity across browser, XeLaTeX, and PowerPoint renderers. Require visual equivalence under the parity gate and disclose any unavoidable font-antialiasing or equation-engine difference.
+Require pixel-level agreement in geometry, color, hierarchy, wording, and asset treatment. The only acceptable renderer differences are unavoidable glyph antialiasing, font-hinting, or equation-engine rasterization differences; document them explicitly and never use them to justify a substitute style.
 
 Open the final or preview deck after validation. Report the output mode, frame count, theme, equation support, and any intentionally preserved source constraints.

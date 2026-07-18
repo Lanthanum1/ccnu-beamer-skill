@@ -40,7 +40,7 @@ Enforce consistency in this order:
 5. typography family, size, weight, line height, and wrapping;
 6. antialiasing and renderer-specific glyph details.
 
-Levels 1-5 are mandatory. Level 6 may differ across engines and must not be described as pixel-identical.
+Levels 1-5 are mandatory pixel-level targets. Level 6 may differ only because browser and PowerPoint text engines rasterize glyphs differently; this exception does not permit layout or style substitution.
 
 ## Canonical coordinates at 1280x720
 
@@ -91,4 +91,6 @@ Never use a rendered PDF or HTML frame as a full-slide background.
 - Require equal page/frame count and stable frame-id mapping.
 - Run `scripts/compare_renders.py` as a diagnostic, then inspect full-size pairs.
 - Fix missing elements, shifted chrome, wrong colors, wrapping, clipping, and counter drift.
-- Record unavoidable font rasterization and equation-engine differences.
+- Overlay corresponding frames and inspect the difference image; target fixed chrome within 1 px and content geometry within 2 px.
+- Reproduce each source component with the same visual pattern. Do not replace cards, callouts, blocks, tables, diagrams, captions, or references with generic bullet lists or unrelated layouts.
+- Record only unavoidable font rasterization and equation-engine differences. If another mismatch cannot be fixed natively, report it as a blocker rather than using a substitute style.

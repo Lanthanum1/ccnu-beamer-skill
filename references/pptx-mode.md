@@ -22,6 +22,9 @@ Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. 
 - Keep the CCNU source template as the sole visual reference.
 - Recreate the canonical HTML component hierarchy with editable PowerPoint objects. Preserve card labels, card bodies, callout fills, accent rules, figure proportions, and captions; do not flatten all extracted text into one bullet-list treatment.
 - Render references as IEEE numbered entries with hanging-indent geometry. Keep full citations editable and preserve supplied URLs without inventing missing bibliographic metadata.
+- Treat the reference HTML/XeLaTeX render as a pixel-level specification. Copy its exact component silhouette and measured coordinates; do not select a different layout or use a stylistic equivalent.
+- A generic bullet list is not an acceptable replacement for cards, callouts, theorem blocks, comparison rows, timelines, diagrams, tables, captions, or reference entries.
+- When native editability and visual fidelity conflict, first reconstruct the treatment from smaller editable objects. If that is still impossible, report the blocker instead of silently substituting another style.
 
 Do not use:
 
@@ -58,6 +61,7 @@ After export:
 4. verify expected named objects exist;
 5. render the imported file again to catch export/import drift;
 6. compare it with the HTML and XeLaTeX renders.
+7. overlay corresponding 1280×720 renders and inspect the difference image. Target no more than 1 px deviation for fixed chrome and no more than 2 px for content geometry, excluding unavoidable glyph antialiasing and documented equation-engine differences.
 
 ## Acceptance
 
@@ -70,5 +74,8 @@ Reject the PPTX when:
 - the footer or smoothbars shift materially;
 - tables or charts are no longer editable without justification;
 - a full-slide background image is used to fake parity.
+- a source component is replaced with a different visual pattern merely because it is easier to implement;
+- element positions, sizes, spacing, fills, borders, image fit, or hierarchy visibly diverge from the reference render;
+- an unexplained difference remains in the overlay or per-pixel comparison.
 
-Font-antialiasing may differ among renderers. Geometry, color, hierarchy, wording, and object editability may not.
+Font antialiasing and hinting may differ among renderers. Geometry, color, hierarchy, wording, component type, image treatment, and object editability may not.

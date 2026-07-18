@@ -190,6 +190,9 @@ When two or more formats are requested:
 5. Record intentional deviations in a parity ledger.
 6. Reject delivery for mismatched content, counters, section state, missing chrome, clipped elements, or unexplained layout drift.
 7. Preserve component semantics across renderers: an HTML card, callout, theorem block, comparison row, or caption must remain the corresponding native editable component in PPTX rather than degrading into a generic bullet list.
+8. Treat the reference render as a pixel-level specification. Do not use a different theme, generic layout, substitute component, or approximate visual treatment.
+9. Overlay equal-size renders and inspect both the composite and difference image. Fixed chrome should align within 1 px and content geometry within 2 px, apart from documented glyph antialiasing or equation-engine differences.
+10. If exact native reconstruction is blocked, report the specific unsupported treatment and pause rather than delivering a stylistic substitute.
 
 ## Delivery
 
