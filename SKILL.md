@@ -1,0 +1,133 @@
+---
+name: ccnu-beamer-skill
+description: Create, convert, or restyle academic presentations with the Central China Normal University CCNU-Beamer visual system across responsive HTML, Beamer/XeLaTeX PDF, and native editable PowerPoint. Use for CCNU or 华中师范大学 presentations, lab meetings, conference talks, lectures, thesis defenses, PDF-to-slides conversion, editable PPTX delivery, and requests that reference the local CCNU-Beamer template or ask for CCNU colors, logo, smoothbars navigation, circular progress markers, theorem blocks, two-level footers, or cross-format visual parity.
+---
+
+# CCNU Beamer Slides
+
+Create academically authentic CCNU presentations from source material or an existing deck. Preserve the source meaning and render one canonical frame plan into HTML, XeLaTeX/PDF, or native editable PPTX.
+
+## Required skills and references
+
+Before generating or editing slides:
+
+1. Read [references/theme-spec.md](references/theme-spec.md) for the canonical visual language.
+2. Read [references/workflow-and-validation.md](references/workflow-and-validation.md) for content planning and acceptance checks.
+3. Read [references/parity-matrix.md](references/parity-matrix.md) whenever multiple output formats or the HTML template are involved.
+4. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
+5. Use the bundled assets rather than recreating the logo or theme from memory.
+
+Apply these companion skills:
+
+- Use `pdf` to extract, render, inspect, and compare source or XeLaTeX PDFs.
+- Use `academic-pptx` for academic argument structure, action titles, citation discipline, and slide-pattern decisions.
+- Use `presentations:Presentations` for native PPTX implementation, rendering, inspection, overflow checks, and export.
+
+These are conditional execution dependencies. HTML and XeLaTeX generation remain self-contained after content has been acquired.
+
+## Select the output mode
+
+- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html`.
+- **Beamer/XeLaTeX**: Use when the user requests `.tex`, Beamer, or PDF. Copy `assets/latex/CCNU.sty`, `assets/latex/slide-starter.tex`, `assets/latex/latexmkrc`, and `assets/logo/CCNU.jpg`.
+- **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
+- **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Do not author three independent decks.
+- **Existing-deck restyle**: Retain the existing slide order and content unless the user authorizes restructuring; replace its theme layer with the CCNU system.
+
+## Establish presentation intent
+
+Reuse answers already supplied in the conversation. Ask only for missing decisions that materially affect the result:
+
+- purpose and approximate frame count;
+- audience expertise;
+- one core takeaway;
+- narrative arc;
+- speaker-led versus document-like information density;
+- output mode if it is not inferable.
+
+When the user provides a document, fetch or extract the complete content before outlining. Preserve wording, citations, figures, links, and section coverage unless the user explicitly permits rewriting or omission.
+
+## Build the content architecture
+
+1. Inventory headings, claims, equations, figures, tables, examples, and references.
+2. Map the source to a teaching or research narrative. For technical non-specialists, introduce intuition before formalism.
+3. Create a frame-level outline before styling.
+4. Keep one communicative job per frame. Split content rather than shrinking text.
+5. Derive the smoothbars navigation from the top-level sections. Use circular markers to show subsection or frame progress.
+6. Include a title frame, contents frame, section transitions, final synthesis, and references when supported by the source.
+7. Run the academic `ghost deck` test: the frame titles alone must communicate the argument.
+
+For a speaker-led deck, prefer one claim, one diagram, one equation group, or three short bullets per frame. Do not turn source paragraphs into dense wall text.
+
+## Generate responsive HTML
+
+1. Copy `assets/html/ccnu-beamer-template.html` and `assets/logo/CCNU.jpg` beside the output.
+2. Replace the sample metadata, navigation sections, frame content, and counters.
+   - Do not store a fixed calendar date in the skill template.
+   - If the user does not supply a date, use the current date from the execution environment in `YYYY年M月D日` form.
+   - The standalone starter resolves `[data-presentation-date]` from the viewer's local date.
+3. Retain the CCNU chrome:
+   - dark smoothbars header;
+   - active section highlight and circular progress markers;
+   - CCNU-blue frame-title band;
+   - two-level footer with author/institute and short title/frame count;
+   - right-side overview rail with one clickable dot per frame, an orange current-frame marker, and a distinct section marker;
+   - circular bullet and theorem/block styling;
+   - centered CCNU seal on the title frame.
+4. Render equations with KaTeX. Keep the source TeX in `data-expr` attributes.
+5. Use semantic HTML and meaningful image alt text.
+6. Keep every `.frame` at exactly `100vh/100dvh` with `overflow:hidden`.
+7. Keep the enlarged readable scale from the starter template. Do not reduce desktop body text below `1.25rem` merely to fit content.
+8. Implement arrow-key and Space navigation and respect `prefers-reduced-motion`.
+9. Include the Beamer components listed in `references/parity-matrix.md`: contents, section overview, example/proof blocks, booktabs tables, numbered captions, references, and navigation controls.
+10. Generate the overview rail from the final frame list and keep it synchronized with keyboard navigation, scrolling, touch navigation, and direct dot clicks.
+
+Do not add gradients, glass effects, neon colors, decorative grids, generic corporate cards, or unapproved university branding.
+
+## Generate Beamer/XeLaTeX
+
+1. Copy the bundled LaTeX assets into a new deck directory.
+2. Edit `slide-starter.tex`; keep `aspectratio=169`, `\usepackage{CCNU}`, serif Latin typography, and `xeCJK`.
+3. Put the logo at `pic/logo/CCNU.jpg`, or update the path consistently.
+4. Organize long decks into section files only when that improves maintainability.
+5. Compile with:
+
+```bash
+latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
+```
+
+6. Inspect the rendered PDF title frame, representative content frames, equations, figures, and final frame.
+
+## Generate native editable PPTX
+
+1. Read `academic-pptx` and `presentations:Presentations` completely, including their required references.
+2. Use `@oai/artifact-tool`; do not use `python-pptx`, a screenshot-only conversion, or PDF pages as slide backgrounds.
+3. Recreate CCNU chrome, text, tables, charts, blocks, progress markers, and simple diagrams as native editable PowerPoint objects.
+4. Keep source photographs, the official logo, and source raster figures as image objects. Do not rasterize ordinary text, bars, bullets, tables, or navigation.
+5. Use the same frame map, token values, coordinates, wording, counters, and assets as the HTML and XeLaTeX outputs.
+6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected textboxes, shapes, tables, charts, and images remain addressable.
+7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
+
+## Validate and deliver
+
+Follow the full checklist in `references/workflow-and-validation.md`.
+
+For HTML, test at least:
+
+- 1920×1080 or the user's actual large viewport;
+- 1280×720;
+- 375×667;
+- 667×375;
+- 896×414.
+
+Require zero internal scrolling and no clipped text, equations, images, navigation, or footer content. Treat one-pixel browser rounding in `scrollHeight` as acceptable only when visual bounds and content-container dimensions show no clipping.
+
+When multiple formats are requested, render them to equal-size PNGs and compare corresponding frames. Require:
+
+- identical frame count, order, titles, section state, counters, wording, and assets;
+- matching 16:9 geometry, colors, alignment, and component hierarchy;
+- no unexplained visual deviation in the parity ledger;
+- native editability for PowerPoint content, except source images and explicitly documented equation fallbacks.
+
+Do not claim pixel identity across browser, XeLaTeX, and PowerPoint renderers. Require visual equivalence under the parity gate and disclose any unavoidable font-antialiasing or equation-engine difference.
+
+Open the final or preview deck after validation. Report the output mode, frame count, theme, equation support, and any intentionally preserved source constraints.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CCNU Beamer Slides"
+  short_description: "生成视觉一致的 CCNU HTML、PDF 与可编辑 PPTX"
+  default_prompt: "Use $ccnu-beamer-skill to convert my source into matching CCNU HTML, XeLaTeX PDF, and editable PowerPoint outputs."

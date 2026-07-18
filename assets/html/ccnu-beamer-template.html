@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>演示文稿标题 — CCNU Beamer</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ccnu:#398297;
+      --ccnu-mid:#398297;
+      --ccnu-dark:#1d414b;
+      --ccnu-active:#2e6879;
+      --ccnu-pale:#eaf3f5;
+      --ink:#15262b;
+      --muted:#52676e;
+      --paper:#fff;
+      --title-size:clamp(1.35rem,4.4vw,3.25rem);
+      --h2-size:clamp(1.1rem,3vw,2rem);
+      --body-size:clamp(.85rem,1.85vw,1.5rem);
+      --meta-size:clamp(1.05rem,2.1vw,1.7rem);
+      --small-size:clamp(.56rem,.86vw,.78rem);
+      --frame-padding:clamp(.8rem,4vw,3.8rem);
+      --content-gap:clamp(.4rem,1.6vw,1.4rem);
+      --nav-height:clamp(2.7rem,5.97vh,4rem);
+      --titlebar-height:clamp(3rem,6.94vh,4.7rem);
+      --footer-height:clamp(3.25rem,7.36vh,5rem);
+    }
+    * { box-sizing:border-box; }
+    html,body { height:100%; margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink); }
+    html { scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+    body { font-family:"Latin Modern Roman","STKaiti","Source Serif 4","Noto Serif SC",serif; }
+    .frame {
+      width:100vw; height:100vh; height:100dvh; overflow:hidden;
+      scroll-snap-align:start; display:flex; flex-direction:column; position:relative;
+    }
+    .smoothbar {
+      height:var(--nav-height); flex:none; display:grid; grid-template-columns:repeat(3,1fr);
+      background:var(--ccnu-dark); color:rgba(255,255,255,.76);
+      border-bottom:2px solid rgba(255,255,255,.22);
+    }
+    .nav-section {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:clamp(.18rem,.55vh,.35rem); font-size:var(--small-size); letter-spacing:.04em;
+      border-right:1px solid rgba(255,255,255,.08);
+    }
+    .nav-section.active { color:#fff; background:var(--ccnu-active); }
+    .dots { display:flex; align-items:center; gap:clamp(.18rem,.5vw,.4rem); height:.55rem; }
+    .dot { width:clamp(.25rem,.46vw,.38rem); aspect-ratio:1; border-radius:50%; border:1px solid rgba(255,255,255,.85); }
+    .dot.on { background:#fff; }
+    .title-band {
+      width:87.5%; align-self:center;
+      min-height:clamp(4.5rem,14.6vh,9.85rem); margin-top:clamp(2.5rem,6.8vh,4.6rem);
+      background:var(--ccnu); color:#fff; display:flex; align-items:center; justify-content:center;
+      padding:.6rem var(--frame-padding); text-align:center; box-shadow:inset 0 -1px rgba(0,0,0,.12);
+    }
+    .headline { margin:0; max-width:92%; font-size:var(--title-size); line-height:1.18; font-weight:600; letter-spacing:.025em; }
+    .title-body {
+      flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+      gap:clamp(.5rem,1.55vh,1rem); padding:clamp(2rem,7.5vh,5rem) var(--frame-padding) clamp(.35rem,1.2vh,.8rem);
+    }
+    .meta { margin:0; color:var(--ink); font-size:var(--meta-size); line-height:1.25; text-align:center; }
+    .author { font-size:clamp(1.2rem,2.4vw,2rem); font-weight:600; }
+    .date { color:var(--muted); }
+    .seal {
+      width:clamp(3.8rem,13vh,7.2rem); height:clamp(3.8rem,13vh,7.2rem);
+      object-fit:contain; border-radius:50%;
+    }
+    .frame-title {
+      height:var(--titlebar-height); flex:none; display:flex; align-items:center;
+      background:var(--ccnu); color:#fff; padding:0 var(--frame-padding);
+      font-size:var(--h2-size); font-weight:600; letter-spacing:.02em;
+    }
+    .frame-content {
+      flex:1; min-height:0; max-height:100%; overflow:hidden;
+      display:flex; flex-direction:column; justify-content:center;
+      padding:clamp(.5rem,2.3vh,1.4rem) var(--frame-padding); gap:var(--content-gap);
+    }
+    .definition-box,.example-box,.proof-box {
+      border:0; background:#fff;
+      font-size:var(--body-size); line-height:1.55;
+    }
+    .env-title {
+      background:var(--ccnu); color:#fff; font-weight:700;
+      padding:clamp(.28rem,.75vw,.55rem) clamp(.65rem,1.4vw,1rem);
+    }
+    .env-body { padding:clamp(.45rem,1.25vw,.9rem) clamp(.65rem,1.4vw,1rem); }
+    .beamer-content { justify-content:flex-start; padding-top:clamp(3rem,12vh,6rem); }
+    .beamer-content .equation { margin-top:clamp(1rem,4vh,2rem); }
+    .beamer-content .takeaway { margin-top:clamp(1rem,4vh,2rem); }
+    .example-box { background:#fff; border-color:var(--ccnu); }
+    .example-box .env-title { background:#fff; color:var(--ccnu); border-bottom:1px solid #bed3d9; }
+    .proof-box { border-width:0 0 0 3px; border-color:var(--ccnu-mid); background:#f7f9fa; font-style:italic; }
+    .proof-box .env-title { background:transparent; color:var(--ccnu-dark); padding-bottom:0; }
+    .proof-box .env-body::after { content:"□"; float:right; font-style:normal; color:var(--ccnu-dark); }
+    .equation { text-align:center; color:var(--ccnu-dark); font-size:clamp(1rem,2.25vw,1.85rem); }
+    .takeaway {
+      margin:0; font-size:var(--body-size); line-height:1.5; color:var(--ink);
+      display:flex; align-items:flex-start; gap:.6rem;
+    }
+    .takeaway::before {
+      content:""; flex:none; width:.5em; height:.5em; margin-top:.5em;
+      border-radius:50%; background:var(--ccnu);
+    }
+    .toc-content { justify-content:flex-start; padding-top:clamp(5rem,18vh,8.25rem); }
+    .toc-list { display:flex; flex-direction:column; gap:clamp(1.2rem,7.5vh,3.4rem); margin:0; padding:0; list-style:none; }
+    .toc-item { display:flex; align-items:center; gap:clamp(.7rem,1.6vw,1.2rem); color:var(--ccnu); font-size:var(--body-size); }
+    .toc-number { width:1.55em; height:1.55em; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--ccnu); color:#fff; font-size:.82em; }
+    .toc-item.shaded { color:#9aa9ad; }
+    .toc-item.shaded .toc-number { background:#bdc9cc; }
+    .bullet-list { margin:0; padding-left:1.25em; color:var(--ink); font-size:var(--body-size); line-height:1.55; }
+    .bullet-list li { margin:clamp(.25rem,.75vh,.55rem) 0; padding-left:.25em; }
+    .bullet-list li::marker { color:var(--ccnu); }
+    .bullet-list .alert { color:#d9362b; }
+    .booktabs { width:100%; border-collapse:collapse; font-size:var(--body-size); }
+    .booktabs th,.booktabs td { padding:clamp(.28rem,.75vw,.55rem); text-align:left; }
+    .booktabs thead { border-top:2px solid var(--ccnu-dark); border-bottom:1px solid var(--ccnu-mid); color:var(--ccnu-dark); }
+    .booktabs tbody { border-bottom:2px solid var(--ccnu-dark); }
+    .caption { margin:.35rem 0 0; text-align:center; color:var(--muted); font-size:var(--small-size); }
+    .code-block,.algorithm-box {
+      margin:0; padding:clamp(.5rem,1.2vw,.9rem); overflow:hidden;
+      background:#f2f2ed; border-left:3px solid var(--ccnu); color:#263238;
+      font:clamp(.64rem,1.1vw,.9rem)/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+      white-space:pre-wrap;
+    }
+    .references { margin:0; padding-left:1.25em; font-size:clamp(.68rem,1.3vw,1rem); line-height:1.45; color:var(--ink); }
+    .references li { margin:.45em 0; }
+    .footline { height:var(--footer-height); flex:none; color:#fff; font-size:var(--small-size); border-top:2px solid rgba(57,130,151,.22); }
+    .foot-top,.foot-bottom { height:50%; display:grid; align-items:center; padding:0 var(--frame-padding); }
+    .foot-top { grid-template-columns:1fr 1fr; background:var(--ccnu-mid); }
+    .foot-top span:last-child { text-align:right; }
+    .foot-bottom { grid-template-columns:1fr auto; background:var(--ccnu-dark); }
+    .beamer-nav { position:fixed; right:.6rem; bottom:calc(var(--footer-height) + .28rem); z-index:20; display:flex; gap:.12rem; }
+    .beamer-nav button {
+      width:1.35rem; height:1.15rem; padding:0; border:0; background:transparent;
+      color:rgba(57,130,151,.42); font:700 .72rem/1 serif; cursor:pointer;
+    }
+    .beamer-nav button:hover,.beamer-nav button:focus-visible { color:var(--ccnu-dark); outline:1px solid rgba(57,130,151,.35); }
+    .slide-rail {
+      --rail-dot:clamp(2px,.52vh,6px);
+      --rail-gap:clamp(1px,.24vh,3px);
+      --rail-active:clamp(8px,1.55vh,15px);
+      position:fixed; z-index:30; right:0; top:var(--nav-height); bottom:var(--footer-height);
+      width:clamp(26px,2.6vw,42px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:var(--rail-gap); background:rgba(255,255,255,.94); border-left:1px solid #e4e7e8;
+      box-shadow:-4px 0 12px rgba(29,65,75,.035);
+    }
+    .slide-rail::before {
+      content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:1px;
+      background:#e0e3e4; transform:translateX(-50%);
+    }
+    .rail-dot {
+      appearance:none; flex:none; width:var(--rail-dot); height:var(--rail-dot); padding:0; border:0; border-radius:50%;
+      background:#d4d6d7; cursor:pointer;
+      transition:width .22s ease,height .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease;
+    }
+    .rail-dot:hover,.rail-dot:focus-visible {
+      background:#9eaaae; transform:scale(1.55); outline:none; box-shadow:0 0 0 2px rgba(57,130,151,.18);
+    }
+    .rail-dot.active {
+      width:var(--rail-active); height:var(--rail-active); background:#f04419; box-shadow:0 0 0 3px rgba(240,68,25,.12);
+    }
+    .rail-dot.section-marker:not(.active) { background:#9eb8bf; }
+    @media(max-height:700px) {
+      :root { --frame-padding:clamp(.65rem,3.2vw,2.2rem); --content-gap:clamp(.3rem,1vw,.8rem); --nav-height:clamp(2.35rem,8vh,3.5rem); --footer-height:clamp(1.7rem,6vh,2.6rem); }
+    }
+    @media(max-height:600px) {
+      :root { --title-size:clamp(1.05rem,3.6vw,2rem); --body-size:clamp(.68rem,1.2vw,.95rem); --meta-size:clamp(.72rem,1.3vw,1rem); --frame-padding:clamp(.45rem,2.6vw,1.6rem); --content-gap:.28rem; }
+      .title-band { margin-top:.35rem; min-height:clamp(3rem,14vh,4.4rem); }
+      .beamer-nav { display:none; }
+    }
+    @media(max-height:500px) {
+      :root { --nav-height:2.15rem; --titlebar-height:1.85rem; --footer-height:1.55rem; --h2-size:clamp(.82rem,2.2vw,1.15rem); --body-size:clamp(.62rem,1vw,.8rem); --meta-size:clamp(.66rem,1.1vw,.86rem); }
+      .nav-section { flex-direction:row; gap:.45rem; }
+      .dots { gap:.15rem; }
+      .seal { width:2.4rem; height:2.4rem; }
+      .title-body { gap:.18rem; }
+      .slide-rail { width:22px; }
+    }
+    @media(max-width:500px) {
+      .nav-section { letter-spacing:0; }
+      .foot-top { grid-template-columns:.7fr 1.3fr; }
+      .slide-rail { width:22px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.2s!important; }
+      html { scroll-behavior:auto; }
+    }
+  </style>
+</head>
+<body>
+  <section class="frame" id="frame-1">
+    <header class="smoothbar" aria-label="章节导航">
+      <div class="nav-section active"><span>研究背景</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>方法与技术</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>实践与总结</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+    </header>
+    <div class="title-band"><h1 class="headline">演示文稿标题</h1></div>
+    <div class="title-body">
+      <p class="meta author">作者姓名</p>
+      <p class="meta">华中师范大学 · 计算机学院</p>
+      <p class="meta date"><time data-presentation-date></time></p>
+      <img class="seal" src="ccnu-logo.jpg" alt="华中师范大学校徽">
+    </div>
+    <footer class="footline">
+      <div class="foot-top"><span>作者姓名</span><span>华中师范大学 · 计算机学院</span></div>
+      <div class="foot-bottom"><span>演示文稿短标题</span><span class="frame-counter"></span></div>
+    </footer>
+  </section>
+
+  <section class="frame" id="frame-2">
+    <header class="smoothbar" aria-label="章节导航">
+      <div class="nav-section active"><span>研究背景</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>方法与技术</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>实践与总结</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+    </header>
+    <div class="frame-title">目录</div>
+    <div class="frame-content toc-content">
+      <ol class="toc-list">
+        <li class="toc-item"><span class="toc-number">1</span><span>研究背景</span></li>
+        <li class="toc-item"><span class="toc-number">2</span><span>方法与技术</span></li>
+        <li class="toc-item"><span class="toc-number">3</span><span>实践与总结</span></li>
+      </ol>
+    </div>
+    <footer class="footline">
+      <div class="foot-top"><span>作者姓名</span><span>华中师范大学 · 计算机学院</span></div>
+      <div class="foot-bottom"><span>演示文稿短标题</span><span class="frame-counter"></span></div>
+    </footer>
+  </section>
+
+  <section class="frame section-frame" id="frame-3">
+    <header class="smoothbar" aria-label="章节导航">
+      <div class="nav-section active"><span>研究背景</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>方法与技术</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>实践与总结</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+    </header>
+    <div class="frame-title">章节概览</div>
+    <div class="frame-content toc-content">
+      <ol class="toc-list">
+        <li class="toc-item"><span class="toc-number">1</span><span>研究背景</span></li>
+        <li class="toc-item shaded"><span class="toc-number">2</span><span>方法与技术</span></li>
+        <li class="toc-item shaded"><span class="toc-number">3</span><span>实践与总结</span></li>
+      </ol>
+    </div>
+    <footer class="footline">
+      <div class="foot-top"><span>作者姓名</span><span>华中师范大学 · 计算机学院</span></div>
+      <div class="foot-bottom"><span>演示文稿短标题</span><span class="frame-counter"></span></div>
+    </footer>
+  </section>
+
+  <section class="frame" id="frame-4">
+    <header class="smoothbar" aria-label="章节导航">
+      <div class="nav-section"><span>研究背景</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+      <div class="nav-section active"><span>方法与技术</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="nav-section"><span>实践与总结</span><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+    </header>
+    <div class="frame-title">核心概念：示例定义</div>
+    <div class="frame-content beamer-content">
+      <div class="definition-box">
+        <div class="env-title">定义（示例）</div>
+        <div class="env-body">在此放置不超过三行的定义、定理或核心方法说明。内容较多时，应拆分到后续页面。</div>
+      </div>
+      <div class="equation math" data-expr="f(x)=\sum_{i=1}^{n} w_i\,\phi_i(x)"></div>
+      <p class="takeaway">核心直觉：用一句简洁、可口述的话说明听众应当记住什么。</p>
+    </div>
+    <footer class="footline">
+      <div class="foot-top"><span>作者姓名</span><span>华中师范大学 · 计算机学院</span></div>
+      <div class="foot-bottom"><span>演示文稿短标题</span><span class="frame-counter"></span></div>
+    </footer>
+  </section>
+
+  <section class="frame" id="frame-5">
+    <header class="smoothbar" aria-label="章节导航">
+      <div class="nav-section"><span>研究背景</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+      <div class="nav-section"><span>方法与技术</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div>
+      <div class="nav-section active"><span>实践与总结</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+    </header>
+    <div class="frame-title">核心结论</div>
+    <div class="frame-content">
+      <ul class="bullet-list">
+        <li>用一句话重申问题与核心方法。</li>
+        <li>用一句话说明最重要的技术或研究结论。</li>
+        <li>用一句话说明实践意义或下一步工作。</li>
+      </ul>
+    </div>
+    <footer class="footline">
+      <div class="foot-top"><span>作者姓名</span><span>华中师范大学 · 计算机学院</span></div>
+      <div class="foot-bottom"><span>演示文稿短标题</span><span class="frame-counter"></span></div>
+    </footer>
+  </section>
+
+  <nav class="beamer-nav" aria-label="幻灯片导航">
+    <button type="button" data-nav="home" aria-label="第一页">⌂</button>
+    <button type="button" data-nav="prev" aria-label="上一页">◀</button>
+    <button type="button" data-nav="next" aria-label="下一页">▶</button>
+    <button type="button" data-nav="end" aria-label="最后一页">■</button>
+  </nav>
+  <nav id="slide-rail" class="slide-rail" aria-label="幻灯片快速导航"></nav>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script>
+    const presentationDate = new Date();
+    const presentationDateElement = document.querySelector("[data-presentation-date]");
+    if (presentationDateElement) {
+      const year = presentationDate.getFullYear();
+      const month = String(presentationDate.getMonth() + 1).padStart(2, "0");
+      const day = String(presentationDate.getDate()).padStart(2, "0");
+      presentationDateElement.dateTime = year + "-" + month + "-" + day;
+      presentationDateElement.textContent = new Intl.DateTimeFormat("zh-CN", {
+        year:"numeric",
+        month:"long",
+        day:"numeric"
+      }).format(presentationDate);
+    }
+    document.querySelectorAll(".math").forEach(el => katex.render(el.dataset.expr, el, {throwOnError:false}));
+    const frames = [...document.querySelectorAll(".frame")];
+    const rail = document.getElementById("slide-rail");
+    const railDots = [];
+    let index = 0;
+    const updateRail = () => {
+      railDots.forEach((dot, position) => {
+        const active = position === index;
+        dot.classList.toggle("active", active);
+        if (active) dot.setAttribute("aria-current", "page");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+    const go = next => {
+      index = Math.max(0, Math.min(next, frames.length - 1));
+      frames[index].scrollIntoView();
+      updateRail();
+    };
+    frames.forEach((frame, position) => {
+      const counter = frame.querySelector(".frame-counter");
+      if (counter) counter.textContent = `${position + 1} / ${frames.length}`;
+      const dot = document.createElement("button");
+      const title = frame.querySelector(".frame-title,.headline")?.textContent?.trim() || "幻灯片";
+      dot.type = "button";
+      dot.className = "rail-dot" + (frame.classList.contains("section-frame") ? " section-marker" : "");
+      dot.setAttribute("aria-label", "跳转到第 " + (position + 1) + " 页：" + title);
+      dot.title = (position + 1) + ". " + title;
+      dot.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        go(position);
+      });
+      rail.appendChild(dot);
+      railDots.push(dot);
+    });
+    const frameObserver = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible || visible.intersectionRatio < .5) return;
+      index = frames.indexOf(visible.target);
+      updateRail();
+    }, {threshold:[.5,.75]});
+    frames.forEach(frame => frameObserver.observe(frame));
+    updateRail();
+    addEventListener("keydown", e => {
+      if (["ArrowRight","ArrowDown"," "].includes(e.key)) go(index + 1);
+      if (["ArrowLeft","ArrowUp"].includes(e.key)) go(index - 1);
+    });
+    document.querySelectorAll("[data-nav]").forEach(button => button.addEventListener("click", () => {
+      const action = button.dataset.nav;
+      go(action === "home" ? 0 : action === "end" ? frames.length - 1 : index + (action === "next" ? 1 : -1));
+    }));
+  </script>
+</body>
+</html>

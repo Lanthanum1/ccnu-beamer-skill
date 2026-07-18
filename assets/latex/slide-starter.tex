@@ -1,0 +1,77 @@
+% CCNU Beamer starter deck
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xeCJK}
+\usefonttheme{serif}
+\setCJKmainfont[AutoFakeBold=true]{STKaiti}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{CCNU}
+
+\AtBeginSection[]{}
+\AtBeginSubsection[]{}
+\setbeamerfont{title}{size=\Huge}
+\setbeamerfont{author}{size=\Large}
+\setbeamerfont{institute}{size=\large}
+\setbeamerfont{date}{size=\large}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parsep}{0.2em}
+\setlength{\topsep}{0.2em}
+\setlength{\itemsep}{0.2em}
+
+\author{作者姓名}
+\title{演示文稿标题}
+\institute{华中师范大学 · 所属院系}
+\date{\today}
+
+\begin{document}
+
+\section{研究背景}
+
+\begin{frame}
+  \titlepage
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.10\linewidth]{pic/logo/CCNU.jpg}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{目录}
+  \tableofcontents[sectionstyle=show,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+\begin{frame}{章节概览}
+  \tableofcontents[sectionstyle=show/shaded,subsectionstyle=show/shaded/hide]
+\end{frame}
+
+\section{方法与技术}
+
+\begin{frame}{核心概念：示例定义}
+  \begin{block}{定义（示例）}
+    在此放置不超过三行的定义、定理或核心方法说明。内容较多时，应拆分到后续页面。
+  \end{block}
+  \[
+    f(x)=\sum_{i=1}^{n} w_i\,\phi_i(x)
+  \]
+  \begin{itemize}
+    \item 核心直觉：用一句简洁、可口述的话说明听众应当记住什么。
+  \end{itemize}
+\end{frame}
+
+\section{实践与总结}
+
+\begin{frame}{核心结论}
+  \begin{itemize}
+    \item 用一句话重申问题与核心方法。
+    \item 用一句话说明最重要的技术或研究结论。
+    \item 用一句话说明实践意义或下一步工作。
+  \end{itemize}
+\end{frame}
+
+\end{document}
