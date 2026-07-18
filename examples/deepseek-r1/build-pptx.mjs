@@ -168,6 +168,89 @@ function textLines(model) {
     .filter(line => line !== "打开来源 ↗");
 }
 
+function splitReferenceTitle(value) {
+  const match = String(value).match(/^(.*)(?:\s+)?from\s+(.+)$/i);
+  return match
+    ? { title: match[1].trim(), source: match[2].trim() }
+    : { title: String(value).trim(), source: "" };
+}
+
+function formatIEEEReference(reference, fallbackNumber) {
+  const { title, source } = splitReferenceTitle(reference.text);
+  const number = reference.number || fallbackNumber;
+  const accessDate = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date()).replace(/^([A-Z][a-z]{2}) /, "$1. ");
+  const venue = source ? ` ${source}.` : "";
+  const online = reference.url
+    ? ` [Online]. Available: ${reference.url}. [Accessed: ${accessDate}].`
+    : "";
+  return `[${number}] “${title},”${venue}${online}`;
+}
+
+function pairCardLines(lines) {
+  if (lines.length < 4 || lines.length > 8 || lines.length % 2 !== 0) return null;
+  const pairs = [];
+  for (let index = 0; index < lines.length; index += 2) {
+    const label = lines[index];
+    const detail = lines[index + 1];
+    if (label.length > 20 || detail.length <= label.length) return null;
+    pairs.push({ label, detail });
+  }
+  return pairs;
+}
+
+function addCardStack(slide, pairs, frame) {
+  const gap = 12;
+  const availableHeight = frame.height - gap * (pairs.length - 1);
+  const weights = pairs.map(({ detail }) => 1 + Math.min(0.8, detail.length / 60));
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  let cursorTop = frame.top;
+  pairs.forEach(({ label, detail }, index) => {
+    const cardHeight = index === pairs.length - 1
+      ? frame.top + frame.height - cursorTop
+      : availableHeight * weights[index] / totalWeight;
+    const top = cursorTop;
+    const emphasized = index === pairs.length - 1
+      && /工作流|结论|关键|建议|记住|要点|策略|组合/.test(label);
+    addShape(
+      slide,
+      `content-card-${index + 1}`,
+      "rect",
+      { left: frame.left, top, width: frame.width, height: cardHeight },
+      emphasized ? COLORS.pale : "#F8FAFB",
+      "#B9D0D6",
+    );
+    if (emphasized) {
+      addShape(
+        slide,
+        `content-card-${index + 1}-accent`,
+        "rect",
+        { left: frame.left, top, width: 6, height: cardHeight },
+        "#2C8C78",
+      );
+    }
+    const inset = emphasized ? 20 : 16;
+    addText(
+      slide,
+      `content-card-${index + 1}-label`,
+      label,
+      { left: frame.left + inset, top: top + 8, width: frame.width - inset - 14, height: 30 },
+      { fontSize: pairs.length <= 3 ? 20 : 18, color: COLORS.dark, bold: true, verticalAlignment: "middle" },
+    );
+    addText(
+      slide,
+      `content-card-${index + 1}-detail`,
+      detail,
+      { left: frame.left + inset, top: top + 38, width: frame.width - inset - 14, height: cardHeight - 46 },
+      { fontSize: pairs.length <= 3 ? 20 : 17, color: COLORS.ink, verticalAlignment: "top" },
+    );
+    cursorTop += cardHeight + gap;
+  });
+}
+
 function addBulletList(slide, lines, frame, options = {}) {
   if (!lines.length) return;
   const maxLines = Math.max(1, lines.length);
@@ -193,20 +276,22 @@ async function addImages(slide, images, frame) {
   for (const [index, image] of images.entries()) {
     if (!image.path) continue;
     const contentType = image.contentType || (image.path.endsWith(".jpg") ? "image/jpeg" : "image/png");
+    const imageHeight = height - 26;
+    const top = frame.top + index * (height + gap);
     slide.images.add({
       name: `content-image-${index + 1}`,
       blob: await readImageBlob(path.isAbsolute(image.path) ? image.path : path.join(ROOT, image.path)),
       contentType,
       alt: image.alt || "演示配图",
       fit: "contain",
-      position: { left: frame.left, top: frame.top + index * (height + gap), width: frame.width, height },
+      position: { left: frame.left, top, width: frame.width, height: imageHeight },
     });
     addText(
       slide,
       `content-image-caption-${index + 1}`,
       image.alt || "",
-      { left: frame.left, top: frame.top + (index + 1) * height + index * gap - 22, width: frame.width, height: 20 },
-      { fontSize: 11, color: COLORS.muted, alignment: "center" },
+      { left: frame.left, top: top + imageHeight + 4, width: frame.width, height: 20 },
+      { fontSize: 12, color: COLORS.muted, alignment: "center" },
     );
   }
 }
@@ -282,16 +367,20 @@ function addReferenceSlide(presentation, model, index, total, groupIndexes, sect
   addFrameTitle(slide, model.title);
   const perColumn = Math.ceil(model.references.length / 2);
   const colWidth = 550;
-  const rowHeight = 64;
+  const rowHeight = 530 / perColumn;
   model.references.forEach((reference, refIndex) => {
     const column = Math.floor(refIndex / perColumn);
     const row = refIndex % perColumn;
     const left = 44 + column * 612;
-    const top = 112 + row * rowHeight;
-    addText(slide, `reference-${refIndex + 1}-title`, `${reference.text}`, { left, top, width: colWidth, height: 38 }, { fontSize: 14, verticalAlignment: "top" });
-    if (reference.url) {
-      addText(slide, `reference-${refIndex + 1}-url`, reference.url, { left, top: top + 39, width: colWidth, height: 20 }, { typeface: FONT_LATIN, fontSize: 9, color: COLORS.primary, verticalAlignment: "top" });
-    }
+    const top = 108 + row * rowHeight;
+    const fallbackNumber = Number(model.title.match(/(\d+)/)?.[1] || 1) + refIndex;
+    addText(
+      slide,
+      `reference-${refIndex + 1}-ieee`,
+      formatIEEEReference(reference, fallbackNumber),
+      { left, top, width: colWidth, height: rowHeight - 5 },
+      { fontSize: perColumn >= 8 ? 11.5 : 13, verticalAlignment: "top" },
+    );
   });
   addFooter(slide, index + 1, total);
   addNavigationSymbols(slide);
@@ -339,8 +428,15 @@ async function addContentSlide(presentation, model, index, total, groupIndexes, 
     if (intro.length) addBulletList(slide, intro, { left: 58, top: 112, width: 1160, height: 92 }, { fontSize: 19 });
     addNativeTable(slide, model.tables[0], { left: 58, top: intro.length ? 215 : 125, width: 1150, height: intro.length ? 390 : 485 });
   } else if (model.images.length) {
-    addBulletList(slide, lines, { left: 54, top: 120, width: 570, height: 485 });
-    await addImages(slide, model.images.slice(0, 2), { left: 660, top: 118, width: 545, height: 492 });
+    const cardPairs = pairCardLines(lines);
+    if (cardPairs) {
+      const cardStackHeight = cardPairs.length === 2 ? 280 : cardPairs.length === 3 ? 354 : 460;
+      addCardStack(slide, cardPairs, { left: 40, top: 386 - cardStackHeight / 2, width: 585, height: cardStackHeight });
+      await addImages(slide, model.images.slice(0, 2), { left: 650, top: 196, width: 575, height: 382 });
+    } else {
+      addBulletList(slide, lines, { left: 48, top: 122, width: 577, height: 492 });
+      await addImages(slide, model.images.slice(0, 2), { left: 650, top: 112, width: 575, height: 516 });
+    }
   } else {
     addBulletList(slide, lines, { left: 66, top: 125, width: 1135, height: 485 });
   }

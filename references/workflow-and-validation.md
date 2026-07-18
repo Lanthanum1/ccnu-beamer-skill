@@ -43,6 +43,13 @@ When converting a source document without permission to rewrite:
 - split material across additional frames;
 - use layout changes, callouts, diagrams, and progressive disclosure without changing semantics.
 
+### 5. Format references
+
+- Use IEEE numbered references by default for computer-science and engineering decks unless the user requests another style.
+- For online sources with incomplete metadata, do not invent authors, dates, venues, or identifiers. Preserve the supplied title, source label, and URL, then use `[Online]. Available:` and the actual access date.
+- Keep the same reference numbering, wording, URLs, and pagination across HTML, XeLaTeX, and PPTX.
+- Use a hanging indent and make URLs clickable in HTML; keep the full visible citation editable in PPTX.
+
 ## HTML viewport contract
 
 Every frame must use:
@@ -182,6 +189,7 @@ When two or more formats are requested:
 4. Inspect every frame pair visually at full size.
 5. Record intentional deviations in a parity ledger.
 6. Reject delivery for mismatched content, counters, section state, missing chrome, clipped elements, or unexplained layout drift.
+7. Preserve component semantics across renderers: an HTML card, callout, theorem block, comparison row, or caption must remain the corresponding native editable component in PPTX rather than degrading into a generic bullet list.
 
 ## Delivery
 

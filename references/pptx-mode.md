@@ -20,6 +20,8 @@ Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. 
 - Use native tables and charts when the data are available.
 - Use byte-backed images only for genuine image assets.
 - Keep the CCNU source template as the sole visual reference.
+- Recreate the canonical HTML component hierarchy with editable PowerPoint objects. Preserve card labels, card bodies, callout fills, accent rules, figure proportions, and captions; do not flatten all extracted text into one bullet-list treatment.
+- Render references as IEEE numbered entries with hanging-indent geometry. Keep full citations editable and preserve supplied URLs without inventing missing bibliographic metadata.
 
 Do not use:
 

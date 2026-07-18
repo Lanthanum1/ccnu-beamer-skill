@@ -3,6 +3,11 @@
 This directory contains the completed 81-slide example produced with
 `ccnu-beamer-skill`.
 
+The example uses IEEE numbered references for the 95 supplied online sources.
+Its editable PPTX preserves the HTML deck's card/callout hierarchy, figure
+proportions, captions, CCNU chrome, and navigation rather than reducing content
+frames to generic bullet lists.
+
 ## Deliverables
 
 - `deepseek-r1-ccnu-academic-slides.html`: responsive interactive deck.
