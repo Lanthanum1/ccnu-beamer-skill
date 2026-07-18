@@ -25,6 +25,8 @@ Use `assets/pptx/ccnu-beamer-starter.mjs` as the implementation starting point. 
 - Use the starter's native `addSideRail`, `addCardStack`, and `formatIEEEReference` helpers as the minimum reusable component set.
 - Resolve the presentation date from user input or the execution date. Never store a fixed year or a phrase such as `会议名称 · 2026` in renderer code.
 - Treat the reference HTML/XeLaTeX render as a pixel-level specification. Copy its exact component silhouette and measured coordinates; do not select a different layout or use a stylistic equivalent.
+- For an approved HTML deck, extract the actual 1280×720 DOM geometry with `scripts/extract_html_layout.mjs`. Use that manifest as the PPTX layout source instead of selecting a layout from plain text.
+- Preserve measured visual lines for mixed Chinese/Latin text so PowerPoint cannot silently shrink or rewrap the copy.
 - A generic bullet list is not an acceptable replacement for cards, callouts, theorem blocks, comparison rows, timelines, diagrams, tables, captions, or reference entries.
 - When native editability and visual fidelity conflict, first reconstruct the treatment from smaller editable objects. If that is still impossible, report the blocker instead of silently substituting another style.
 

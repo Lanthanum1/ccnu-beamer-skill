@@ -107,12 +107,15 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 3. Recreate CCNU chrome, text, tables, charts, blocks, progress markers, and simple diagrams as native editable PowerPoint objects.
 4. Keep source photographs, the official logo, and source raster figures as image objects. Do not rasterize ordinary text, bars, bullets, tables, or navigation.
 5. Use the same frame map, token values, coordinates, wording, counters, and assets as the HTML and XeLaTeX outputs.
+   - When HTML is the approved visual reference, run `node scripts/extract_html_layout.mjs <deck.html> <html-layout.json>` at 1280×720 and render the resulting boxes, visual text lines, and image rectangles directly.
+   - Do not infer the PPTX layout from extracted plain text, line counts, or image presence. The HTML component tree and measured geometry are authoritative.
 6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected textboxes, shapes, tables, charts, and images remain addressable.
 7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
 8. Reproduce the source renderer element by element. Match positions, dimensions, fills, borders, typography hierarchy, spacing, image fit/crop, captions, and component type at pixel-level geometry. Never replace a source card, callout, block, table, or diagram with a generic bullet list, unrelated layout, or visually similar template.
 9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
 10. Copy both `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
 11. Reuse the starter's `addSideRail`, `addCardStack`, and `formatIEEEReference` implementations. Extend these components instead of degrading them into bullet lists.
+12. Preserve the HTML renderer's visual line breaks when PowerPoint would otherwise shrink or reflow mixed Chinese/Latin text. Use one editable textbox per measured visual line when necessary.
 
 ## Validate and deliver
 

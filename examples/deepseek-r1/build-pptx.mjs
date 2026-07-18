@@ -5,6 +5,7 @@ import { FileBlob, Presentation, PresentationFile } from "@oai/artifact-tool";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const MODEL_PATH = path.join(ROOT, "slide-model.json");
+const HTML_LAYOUT_PATH = path.join(ROOT, "html-layout.json");
 const OUTPUT = path.join(ROOT, "deepseek-r1-ccnu-academic-slides.pptx");
 const PREVIEW = path.join(ROOT, "preview");
 const LAYOUT = path.join(ROOT, "layout");
@@ -320,6 +321,104 @@ function addNativeTable(slide, rows, frame) {
   }
 }
 
+function cssColor(value, fallback = "#000000") {
+  if (!value || value === "transparent" || value === "rgba(0, 0, 0, 0)") return fallback;
+  if (value.startsWith("#")) return value;
+  const channels = value.match(/[\d.]+/g)?.slice(0, 3).map(Number);
+  if (!channels || channels.length < 3) return fallback;
+  return `#${channels.map(channel => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function addHtmlBox(slide, box) {
+  const { left, top, width, height } = box.rect;
+  const style = box.style;
+  const fill = style.backgroundColor === "rgba(0, 0, 0, 0)"
+    ? "none"
+    : cssColor(style.backgroundColor, "none");
+  addShape(slide, box.name, "rect", { left, top, width, height }, fill);
+  const edges = [
+    ["top", style.borderTopWidth, style.borderTopColor, { left, top, width, height: style.borderTopWidth }],
+    ["right", style.borderRightWidth, style.borderRightColor, { left: left + width - style.borderRightWidth, top, width: style.borderRightWidth, height }],
+    ["bottom", style.borderBottomWidth, style.borderBottomColor, { left, top: top + height - style.borderBottomWidth, width, height: style.borderBottomWidth }],
+    ["left", style.borderLeftWidth, style.borderLeftColor, { left, top, width: style.borderLeftWidth, height }],
+  ];
+  edges.forEach(([edge, edgeWidth, color, position]) => {
+    if (edgeWidth > 0) addShape(slide, `${box.name}-border-${edge}`, "rect", position, cssColor(color, COLORS.rule));
+  });
+}
+
+function htmlTypeface(value) {
+  if (/STKaiti|KaiTi/i.test(value)) return FONT;
+  if (/mono/i.test(value)) return "Menlo";
+  return FONT_LATIN;
+}
+
+function addHtmlText(slide, item) {
+  const alignment = item.style.textAlign === "center"
+    ? "center"
+    : item.style.textAlign === "right" || item.style.textAlign === "end"
+      ? "right"
+      : "left";
+  const lines = item.lines?.length
+    ? item.lines
+    : [{ text: item.text, rect: item.rect }];
+  lines.forEach((line, lineIndex) => {
+    addText(
+      slide,
+      `${item.name}-line-${lineIndex + 1}`,
+      line.text,
+      {
+        left: item.rect.left,
+        top: line.rect.top,
+        width: item.rect.width,
+        height: Math.max(line.rect.height + 5, item.style.lineHeight || line.rect.height),
+      },
+      {
+        typeface: htmlTypeface(item.style.fontFamily),
+        fontSize: item.style.fontSize,
+        color: cssColor(item.style.color, COLORS.ink),
+        bold: Number.parseInt(item.style.fontWeight, 10) >= 600,
+        italic: item.style.fontStyle === "italic",
+        alignment,
+        verticalAlignment: "top",
+        autoFit: "shrinkText",
+        insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      },
+    );
+  });
+}
+
+async function addHtmlImage(slide, image, model, imageIndex) {
+  const source = model.images.find(candidate => candidate.alt === image.alt) || model.images[imageIndex];
+  if (!source?.path) return;
+  const sourcePath = path.isAbsolute(source.path) ? source.path : path.join(ROOT, source.path);
+  const contentType = source.contentType || (sourcePath.toLowerCase().endsWith(".jpg") ? "image/jpeg" : "image/png");
+  slide.images.add({
+    name: image.name,
+    blob: await readImageBlob(sourcePath),
+    contentType,
+    alt: image.alt || "演示配图",
+    fit: image.fit === "cover" ? "cover" : "contain",
+    position: image.rect,
+  });
+}
+
+async function addHtmlContent(presentation, model, htmlLayout, index, total, groupIndexes, sectionIndexes) {
+  const slide = presentation.slides.add();
+  slide.background.fill = COLORS.white;
+  addSmoothbar(slide, model.group, index, groupIndexes);
+  addFrameTitle(slide, model.title);
+  htmlLayout.boxes.forEach(box => addHtmlBox(slide, box));
+  for (const [imageIndex, image] of htmlLayout.images.entries()) {
+    await addHtmlImage(slide, image, model, imageIndex);
+  }
+  htmlLayout.texts.forEach(item => addHtmlText(slide, item));
+  addFooter(slide, index + 1, total);
+  addNavigationSymbols(slide);
+  addSideRail(slide, index, total, sectionIndexes);
+  slide.speakerNotes.textFrame.setText(model.notes || "");
+}
+
 async function addTitleSlide(presentation, model, index, total, logo, groupIndexes, sectionIndexes) {
   const slide = presentation.slides.add();
   slide.background.fill = COLORS.white;
@@ -473,7 +572,11 @@ async function writeBlob(file, blob) {
 async function main() {
   await Promise.all([fs.mkdir(PREVIEW, { recursive: true }), fs.mkdir(LAYOUT, { recursive: true }), fs.mkdir(QA, { recursive: true }), fs.mkdir(path.dirname(OUTPUT), { recursive: true })]);
   const models = JSON.parse(await fs.readFile(MODEL_PATH, "utf8"));
+  const htmlLayouts = JSON.parse(await fs.readFile(HTML_LAYOUT_PATH, "utf8"));
   const total = models.length;
+  if (htmlLayouts.length !== total) {
+    throw new Error(`HTML layout count ${htmlLayouts.length} does not match model count ${total}`);
+  }
   const presentation = Presentation.create({ slideSize: { width: WIDTH, height: HEIGHT } });
   const logo = await readImageBlob(path.join(ROOT, "assets", "ccnu-logo.jpg"));
   const groupIndexes = Object.fromEntries(GROUPS.map(group => [group.id, models.map((model, index) => ({ model, index })).filter(entry => entry.model.group === group.id).map(entry => entry.index)]));
@@ -482,10 +585,8 @@ async function main() {
   for (const [index, model] of models.entries()) {
     if (model.kind === "title") await addTitleSlide(presentation, model, index, total, logo, groupIndexes, sectionIndexes);
     else if (model.kind === "section") addSectionSlide(presentation, model, index, total, groupIndexes, sectionIndexes);
-    else if (model.kind === "references") addReferenceSlide(presentation, model, index, total, groupIndexes, sectionIndexes);
     else if (model.kind === "closing") await addClosingSlide(presentation, model, index, total, logo, groupIndexes, sectionIndexes);
-    else if (model.title === "目录") addTocSlide(presentation, model, index, total, groupIndexes, sectionIndexes);
-    else await addContentSlide(presentation, model, index, total, groupIndexes, sectionIndexes);
+    else await addHtmlContent(presentation, model, htmlLayouts[index], index, total, groupIndexes, sectionIndexes);
   }
 
   for (const [index, slide] of presentation.slides.items.entries()) {

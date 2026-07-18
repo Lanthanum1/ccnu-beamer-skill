@@ -13,6 +13,7 @@ frames to generic bullet lists.
 - `deepseek-r1-ccnu-academic-slides.html`: responsive interactive deck.
 - `deepseek-r1-ccnu-academic-slides.pptx`: native editable PowerPoint deck.
 - `slide-model.json`: canonical frame model used for PPTX generation.
+- `html-layout.json`: measured 1280×720 HTML component geometry and visual line breaks used by the editable PPTX renderer.
 - `assets/`: source figures and CCNU seal used by the frame model.
 - `build-pptx.mjs`: editable PPTX generator and validation exporter.
 
@@ -22,6 +23,7 @@ copying document-specific constants from this example:
 - `../../scripts/build_html.mjs`
 - `../../scripts/embed_html_assets.mjs`
 - `../../scripts/validate_slide_model.mjs`
+- `../../scripts/extract_html_layout.mjs`
 - `../../assets/pptx/ccnu-beamer-starter.mjs`
 
 ## Rebuild the editable PPTX
