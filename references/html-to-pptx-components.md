@@ -7,7 +7,7 @@ Use this contract whenever an approved CCNU HTML deck is the PowerPoint visual r
 1. Inspect the HTML classes used by every `.frame`.
 2. Run `scripts/extract_html_layout.mjs` at 1280×720.
 3. Create a component ledger keyed by stable frame id.
-4. Rebuild every measured background, border, text line, image rectangle, table cell, and caption with native editable PowerPoint objects.
+4. Import `renderMeasuredHtmlLayout()` from `assets/pptx/ccnu-components.mjs` and rebuild every measured background, border, text line, image rectangle, table cell, and caption with native editable PowerPoint objects.
 5. Compare all corresponding HTML and PPTX frames at 1280×720.
 6. Reject the PPTX if any rich component becomes a generic bullet list, plain paragraph, unrelated layout, or full-frame screenshot.
 
@@ -74,7 +74,7 @@ Use `examples/deepseek-r1/` as the reference implementation:
 
 - `EXAMPLE.md` identifies representative frames.
 - `html-layout.json` demonstrates measured boxes, visual text lines, and image rectangles for all 81 frames.
-- `build-pptx.mjs` demonstrates `addHtmlBox`, `addHtmlText`, `addHtmlImage`, and `addHtmlContent`.
+- `build-pptx.mjs` demonstrates the shared `renderMeasuredHtmlLayout()` renderer and a document-specific image resolver.
 - The paired HTML and PPTX files provide the visual regression baseline.
 
-Study the example implementation before writing a new HTML-parity renderer. Reuse its extraction and rendering pattern, while replacing only document-specific content, assets, metadata, and section structure.
+Study the example implementation before writing a new HTML-parity conversion. Reuse the bundled renderer; replace only document-specific content, assets, metadata, and section structure.

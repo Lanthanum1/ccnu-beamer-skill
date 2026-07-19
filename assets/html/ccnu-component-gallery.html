@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CCNU reusable component gallery</title>
+  <link rel="stylesheet" href="ccnu-components.css">
+  <style>
+    body { margin:0; padding:2rem; color:var(--ink); background:var(--paper); font-family:STKaiti,KaiTi,serif; }
+    main { display:grid; gap:1.5rem; max-width:1100px; margin:auto; }
+    section { display:grid; gap:.7rem; }
+    h2 { margin:0; color:var(--ccnu-dark); }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>card-grid</h2>
+    <div class="card-grid cols-3">
+      <article class="card"><h3>普通卡片</h3><p>一个观点及其解释。</p></article>
+      <article class="card positive"><h3>正向卡片</h3><p>已验证的收益或建议。</p></article>
+      <article class="card warning"><h3>风险卡片</h3><p>边界条件或注意事项。</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>callout</h2>
+    <aside class="callout takeaway"><strong>核心结论</strong><p>用醒目的语义块承载一个完整结论。</p></aside>
+  </section>
+
+  <section>
+    <h2>stats</h2>
+    <div class="stats">
+      <div class="stat"><strong>81</strong><span>幻灯片</span><small>HTML / PPTX 对应</small></div>
+      <div class="stat"><strong>1:1</strong><span>组件身份</span><small>不降级为项目符号</small></div>
+      <div class="stat"><strong>1280×720</strong><span>测量视口</span><small>精确转换基准</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>code-box</h2>
+    <div class="code-box"><div class="code-label">Shell</div><pre><code>node scripts/extract_html_layout.mjs deck.html html-layout.json</code></pre></div>
+  </section>
+
+  <section>
+    <h2>step-stack</h2>
+    <div class="step-stack">
+      <div><b>1</b><span><strong>生成 HTML</strong><small>优先复用语义组件。</small></span></div>
+      <div><b>2</b><span><strong>测量 DOM</strong><small>保存盒子、文本行和图像坐标。</small></span></div>
+      <div><b>3</b><span><strong>生成 PPTX</strong><small>逐元素创建可编辑对象。</small></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>constraint-map</h2>
+    <div class="constraint-map">
+      <span>内容不变</span><span>位置不变</span><span>层级不变</span>
+      <span>原生可编辑</span><strong>像素级一致</strong><span>组件一一对应</span>
+      <span>字体一致</span><span>图像适配一致</span><span>页数一致</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>decision</h2>
+    <div class="decision">
+      <div><b>输入</b><span>新内容</span><span>批准 HTML</span></div>
+      <div><b>路径</b><span>高层组件</span><span>DOM 测量</span></div>
+      <div><b>HTML</b><span>CSS 组件</span><span>视觉基准</span></div>
+      <div><b>PPTX</b><span>原生组件</span><span>逐元素重建</span></div>
+      <div><b>验收</b><span>结构检查</span><span>逐页对比</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>formula-flow</h2>
+    <div class="formula-flow"><span>HTML</span><b>→</b><span>DOM manifest</span><b>→</b><span class="accent">Editable PPTX</span></div>
+  </section>
+
+  <section>
+    <h2>big-method</h2>
+    <div class="big-method">
+      <div><b>01</b><span>复用组件</span></div>
+      <div><b>02</b><span>绑定真实内容</span></div>
+      <div><b>03</b><span>回归验证</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

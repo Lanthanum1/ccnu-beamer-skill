@@ -41,6 +41,12 @@ copying document-specific constants from this example:
 - `../../scripts/validate_slide_model.mjs`
 - `../../scripts/extract_html_layout.mjs`
 - `../../assets/pptx/ccnu-beamer-starter.mjs`
+- `../../assets/pptx/ccnu-components.mjs`
+- `../../assets/html/ccnu-components.css`
+
+`build-pptx.mjs` imports `renderMeasuredHtmlLayout()` from the shared PPTX
+component library. This example therefore doubles as a regression test for the
+reusable conversion path; it does not carry a private copy of the renderer.
 
 ## Rebuild the editable PPTX
 

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FileBlob, Presentation, PresentationFile } from "@oai/artifact-tool";
+import { renderMeasuredHtmlLayout } from "../../assets/pptx/ccnu-components.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const MODEL_PATH = path.join(ROOT, "slide-model.json");
@@ -321,86 +322,17 @@ function addNativeTable(slide, rows, frame) {
   }
 }
 
-function cssColor(value, fallback = "#000000") {
-  if (!value || value === "transparent" || value === "rgba(0, 0, 0, 0)") return fallback;
-  if (value.startsWith("#")) return value;
-  const channels = value.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-  if (!channels || channels.length < 3) return fallback;
-  return `#${channels.map(channel => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
-}
-
-function addHtmlBox(slide, box) {
-  const { left, top, width, height } = box.rect;
-  const style = box.style;
-  const fill = style.backgroundColor === "rgba(0, 0, 0, 0)"
-    ? "none"
-    : cssColor(style.backgroundColor, "none");
-  addShape(slide, box.name, "rect", { left, top, width, height }, fill);
-  const edges = [
-    ["top", style.borderTopWidth, style.borderTopColor, { left, top, width, height: style.borderTopWidth }],
-    ["right", style.borderRightWidth, style.borderRightColor, { left: left + width - style.borderRightWidth, top, width: style.borderRightWidth, height }],
-    ["bottom", style.borderBottomWidth, style.borderBottomColor, { left, top: top + height - style.borderBottomWidth, width, height: style.borderBottomWidth }],
-    ["left", style.borderLeftWidth, style.borderLeftColor, { left, top, width: style.borderLeftWidth, height }],
-  ];
-  edges.forEach(([edge, edgeWidth, color, position]) => {
-    if (edgeWidth > 0) addShape(slide, `${box.name}-border-${edge}`, "rect", position, cssColor(color, COLORS.rule));
-  });
-}
-
-function htmlTypeface(value) {
-  if (/STKaiti|KaiTi/i.test(value)) return FONT;
-  if (/mono/i.test(value)) return "Menlo";
-  return FONT_LATIN;
-}
-
-function addHtmlText(slide, item) {
-  const alignment = item.style.textAlign === "center"
-    ? "center"
-    : item.style.textAlign === "right" || item.style.textAlign === "end"
-      ? "right"
-      : "left";
-  const lines = item.lines?.length
-    ? item.lines
-    : [{ text: item.text, rect: item.rect }];
-  lines.forEach((line, lineIndex) => {
-    addText(
-      slide,
-      `${item.name}-line-${lineIndex + 1}`,
-      line.text,
-      {
-        left: item.rect.left,
-        top: line.rect.top,
-        width: item.rect.width,
-        height: Math.max(line.rect.height + 5, item.style.lineHeight || line.rect.height),
-      },
-      {
-        typeface: htmlTypeface(item.style.fontFamily),
-        fontSize: item.style.fontSize,
-        color: cssColor(item.style.color, COLORS.ink),
-        bold: Number.parseInt(item.style.fontWeight, 10) >= 600,
-        italic: item.style.fontStyle === "italic",
-        alignment,
-        verticalAlignment: "top",
-        autoFit: "shrinkText",
-        insets: { top: 0, right: 0, bottom: 0, left: 0 },
-      },
-    );
-  });
-}
-
-async function addHtmlImage(slide, image, model, imageIndex) {
+async function resolveHtmlImage(image, model, imageIndex) {
   const source = model.images.find(candidate => candidate.alt === image.alt) || model.images[imageIndex];
-  if (!source?.path) return;
+  if (!source?.path) return null;
   const sourcePath = path.isAbsolute(source.path) ? source.path : path.join(ROOT, source.path);
   const contentType = source.contentType || (sourcePath.toLowerCase().endsWith(".jpg") ? "image/jpeg" : "image/png");
-  slide.images.add({
-    name: image.name,
+  return {
     blob: await readImageBlob(sourcePath),
     contentType,
     alt: image.alt || "演示配图",
     fit: image.fit === "cover" ? "cover" : "contain",
-    position: image.rect,
-  });
+  };
 }
 
 async function addHtmlContent(presentation, model, htmlLayout, index, total, groupIndexes, sectionIndexes) {
@@ -408,11 +340,10 @@ async function addHtmlContent(presentation, model, htmlLayout, index, total, gro
   slide.background.fill = COLORS.white;
   addSmoothbar(slide, model.group, index, groupIndexes);
   addFrameTitle(slide, model.title);
-  htmlLayout.boxes.forEach(box => addHtmlBox(slide, box));
-  for (const [imageIndex, image] of htmlLayout.images.entries()) {
-    await addHtmlImage(slide, image, model, imageIndex);
-  }
-  htmlLayout.texts.forEach(item => addHtmlText(slide, item));
+  await renderMeasuredHtmlLayout(slide, htmlLayout, {
+    colors: COLORS,
+    resolveImage: (image, imageIndex) => resolveHtmlImage(image, model, imageIndex),
+  });
   addFooter(slide, index + 1, total);
   addNavigationSymbols(slide);
   addSideRail(slide, index, total, sectionIndexes);

@@ -34,11 +34,34 @@
       "title": "卡片结构必须跨格式保留",
       "components": [
         {
-          "type": "cards",
+          "type": "card-grid",
+          "columns": 2,
           "items": [
-            { "label": "规则", "detail": "HTML 卡片在 PPTX 中仍然使用可编辑卡片。" },
-            { "label": "禁止", "detail": "不得用普通项目符号或另一种布局平替。", "emphasized": true }
+            { "title": "规则", "body": "HTML 卡片在 PPTX 中仍然使用可编辑卡片。" },
+            { "title": "禁止", "body": "不得用普通项目符号或另一种布局平替。", "variant": "warning" }
           ]
+        }
+      ]
+    },
+    {
+      "id": "component-workflow",
+      "kind": "content",
+      "section": "method",
+      "title": "公共组件让双格式生成更快、更准",
+      "components": [
+        {
+          "type": "step-stack",
+          "items": [
+            { "number": 1, "title": "选择语义组件", "detail": "内容模型显式记录 card-grid、stats 或 constraint-map。" },
+            { "number": 2, "title": "渲染 HTML", "detail": "build_html.mjs 调用统一 CSS 组件。" },
+            { "number": 3, "title": "渲染 PPTX", "detail": "新稿调用原生组件；批准 HTML 使用 measured-DOM 渲染器。" }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "takeaway",
+          "label": "关键规则",
+          "text": "组件身份一一对应，不得降级为普通项目符号。"
         }
       ]
     },

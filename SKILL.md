@@ -14,9 +14,10 @@ Before generating or editing slides:
 1. Read [references/theme-spec.md](references/theme-spec.md) for the canonical visual language.
 2. Read [references/workflow-and-validation.md](references/workflow-and-validation.md) for content planning and acceptance checks.
 3. Read [references/parity-matrix.md](references/parity-matrix.md) whenever multiple output formats or the HTML template are involved.
-4. Read [references/html-to-pptx-components.md](references/html-to-pptx-components.md) whenever converting approved HTML to editable PowerPoint.
-5. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
-6. Use the bundled assets rather than recreating the logo or theme from memory.
+4. Read [references/component-library.md](references/component-library.md) before generating HTML or PowerPoint content frames.
+5. Read [references/html-to-pptx-components.md](references/html-to-pptx-components.md) whenever converting approved HTML to editable PowerPoint.
+6. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
+7. Use the bundled assets rather than recreating the logo or theme from memory.
 
 Apply these companion skills:
 
@@ -28,9 +29,9 @@ These are conditional execution dependencies. HTML and XeLaTeX generation remain
 
 ## Select the output mode
 
-- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html`.
+- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html` and reuse `assets/html/ccnu-components.css`.
 - **Beamer/XeLaTeX**: Use when the user requests `.tex`, Beamer, or PDF. Copy `assets/latex/CCNU.sty`, `assets/latex/slide-starter.tex`, `assets/latex/latexmkrc`, and `assets/logo/CCNU.jpg`.
-- **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
+- **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-components.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
 - **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Treat the HTML/XeLaTeX rendering as the pixel-level visual target for PPTX. Do not author three independent decks and do not substitute another style.
 - **Existing-deck restyle**: Retain the existing slide order and content unless the user authorizes restructuring; replace its theme layer with the CCNU system.
 
@@ -62,7 +63,8 @@ For a speaker-led deck, prefer one claim, one diagram, one equation group, or th
 
 ## Generate responsive HTML
 
-1. Copy `assets/html/ccnu-beamer-template.html` and `assets/logo/CCNU.jpg` beside the output.
+1. Copy `assets/html/ccnu-beamer-template.html`, `assets/html/ccnu-components.css`, and `assets/logo/CCNU.jpg` beside the output.
+   - Use the semantic markup in `assets/html/ccnu-component-gallery.html`; do not rewrite common cards, callouts, statistics, code blocks, process stacks, matrices, or method blocks from scratch.
    - For a canonical JSON frame model, generate the initial standalone deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`.
    - To make an authored HTML deck portable, run `node scripts/embed_html_assets.mjs <input.html> <output.html>` after all figures are final.
 2. Replace the sample metadata, navigation sections, frame content, and counters.
@@ -106,6 +108,8 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 1. Read `academic-pptx` and `presentations:Presentations` completely, including their required references.
 2. Use `@oai/artifact-tool`; do not use `python-pptx`, a screenshot-only conversion, or PDF pages as slide backgrounds.
 3. Recreate CCNU chrome, text, tables, charts, blocks, progress markers, and simple diagrams as native editable PowerPoint objects.
+   - For new content, import the matching high-level functions from `assets/pptx/ccnu-components.mjs`.
+   - For an approved HTML source, call `renderMeasuredHtmlLayout()` instead of approximating its component layout with a high-level preset.
 4. Keep source photographs, the official logo, and source raster figures as image objects. Do not rasterize ordinary text, bars, bullets, tables, or navigation.
 5. Use the same frame map, token values, coordinates, wording, counters, and assets as the HTML and XeLaTeX outputs.
    - When HTML is the approved visual reference, run `node scripts/extract_html_layout.mjs <deck.html> <html-layout.json>` at 1280×720 and render the resulting boxes, visual text lines, and image rectangles directly.
@@ -116,7 +120,7 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
    - Preserve component identity one for one. Convert HTML `card-grid`, `callout`, `stats`, `code-box`, `step-stack`, `constraint-map`, `decision`, `formula-flow`, `big-method`, tables, figures, and references into their corresponding native editable PowerPoint elements.
    - Treat `examples/deepseek-r1/` as the implementation reference. Inspect its `EXAMPLE.md`, `html-layout.json`, and `build-pptx.mjs` before implementing an HTML-parity PPTX.
 9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
-10. Copy both `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
+10. Copy `assets/pptx/ccnu-beamer-starter.mjs`, `assets/pptx/ccnu-components.mjs`, and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
 11. Reuse the starter's `addSideRail`, `addCardStack`, and `formatIEEEReference` implementations. Extend these components instead of degrading them into bullet lists.
 12. Preserve the HTML renderer's visual line breaks when PowerPoint would otherwise shrink or reflow mixed Chinese/Latin text. Use one editable textbox per measured visual line when necessary.
 13. Build a component ledger before export. For every HTML frame, record each rich component class and the corresponding named PPTX objects. Reject any unaccounted component or any entry mapped to a generic bullet fallback.
