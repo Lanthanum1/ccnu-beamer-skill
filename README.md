@@ -1,0 +1,180 @@
+# CCNU Beamer Skill
+
+面向华中师范大学（CCNU）学术演示的 Codex Skill，支持从同一份内容模型生成：
+
+- 响应式交互 HTML
+- Beamer / XeLaTeX PDF
+- 原生可编辑 PowerPoint（PPTX）
+
+本项目以 CCNU-Beamer 的青蓝配色、顶部 `smoothbars` 导航、圆点进度、标题栏、双层页脚和校徽为基础，并重点解决 HTML 转 PPTX 时常见的样式退化问题：卡片、强调框、统计块、代码框、流程和矩阵不会被替换成普通项目符号。
+
+## 核心能力
+
+- **三种输出模式**：HTML、XeLaTeX/PDF、原生可编辑 PPTX。
+- **同源内容模型**：用统一的 frame model 管理页序、标题、组件、资源和引用。
+- **可复用双端组件**：HTML 与 PPTX 使用对应的语义组件和统一设计令牌。
+- **HTML → PPTX 精确转换**：从浏览器提取 1280×720 下的实际 DOM 几何、样式和换行，再创建对应的可编辑 PowerPoint 对象。
+- **禁止样式平替**：不允许把卡片、callout、表格或图示降级为 generic bullet、SmartArt、整页截图或近似模板。
+- **跨格式验收**：支持逐页渲染、溢出检查、组件台账和同尺寸视觉对比。
+- **完整示例**：包含 81 页 DeepSeek-R1 HTML 与可编辑 PPTX 回归案例。
+
+## 安装
+
+将仓库克隆到 Codex 的全局 skills 目录：
+
+```bash
+git clone https://github.com/Lanthanum1/ccnu-beamer-skill.git \
+  ~/.codex/skills/ccnu-beamer-skill
+```
+
+重新开始一个 Codex 任务后即可调用：
+
+```text
+$ccnu-beamer-skill 将这份文档转换为 CCNU-Beamer 风格的学术演示，并输出 HTML 和可编辑 PPTX
+```
+
+如目标目录已经存在，请先在该目录执行 `git pull`，不要重复克隆。
+
+## 输出模式
+
+### 1. 响应式 HTML
+
+从以下资源开始：
+
+- `assets/html/ccnu-beamer-template.html`
+- `assets/html/ccnu-components.css`
+- `assets/html/ccnu-component-gallery.html`
+- `assets/logo/CCNU.jpg`
+
+使用 canonical slide model 构建：
+
+```bash
+node scripts/validate_slide_model.mjs path/to/model.json
+node scripts/build_html.mjs path/to/model.json path/to/deck.html assets/logo/CCNU.jpg
+```
+
+需要单文件离线交付时，可在图片定稿后执行：
+
+```bash
+node scripts/embed_html_assets.mjs path/to/deck.html path/to/deck-standalone.html
+```
+
+### 2. Beamer / XeLaTeX PDF
+
+复制 `assets/latex/` 下的 starter、主题和编译配置，然后运行：
+
+```bash
+latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
+```
+
+模板采用 16:9、CCNU 主题、XeCJK 和中文日期，不在 Skill 中硬编码某一天。
+
+### 3. 原生可编辑 PPTX
+
+PPTX 通过 `@oai/artifact-tool` 创建。普通文字、背景、边框、导航、卡片、表格和简单图示均为 PowerPoint 原生对象；校徽、照片和源位图保留为独立图片对象。
+
+新稿可以直接调用 `assets/pptx/ccnu-components.mjs` 中的高层组件。若 HTML 已经获批，则必须以 HTML 为唯一视觉基准：
+
+```bash
+node scripts/extract_html_layout.mjs path/to/deck.html path/to/html-layout.json
+```
+
+随后在 PPTX builder 中调用：
+
+```js
+import { renderMeasuredHtmlLayout } from "./ccnu-components.mjs";
+
+await renderMeasuredHtmlLayout(slide, htmlLayout, {
+  resolveImage: async (image, index) => ({
+    blob: await readImageBlob(resolveSource(image, index)),
+    contentType: "image/png",
+    alt: image.alt,
+    fit: image.fit,
+  }),
+});
+```
+
+该路径会根据实际 DOM 创建可编辑矩形、边框线、视觉行文本框和图片对象，不重新猜测版式。
+
+## HTML 与 PPTX 组件对应
+
+| 语义组件 | HTML | 原生 PPTX API |
+| --- | --- | --- |
+| 卡片网格 | `.card-grid` / `.card` | `addCardGrid()` |
+| 定义、结论、警告 | `.callout` | `addCallout()` |
+| 统计指标 | `.stats` / `.stat` | `addStats()` |
+| 代码块 | `.code-box` | `addCodeBox()` |
+| 分步流程 | `.step-stack` | `addStepStack()` |
+| 约束矩阵 | `.constraint-map` | `addConstraintMap()` |
+| 决策矩阵 | `.decision` | `addDecision()` |
+| 公式或阶段流 | `.formula-flow` | `addFormulaFlow()` |
+| 三段式方法 | `.big-method` | `addBigMethod()` |
+
+嵌套关系、组件数量、语义变体、位置、尺寸、颜色、边框、间距、图片裁切和视觉换行均应保持一致。若遇到未映射组件，应先补充对应实现，不能用普通项目符号代替。
+
+## DeepSeek-R1 示例
+
+[`examples/deepseek-r1/`](examples/deepseek-r1/) 是本项目的完整回归案例，包括：
+
+- 81 页交互式 HTML
+- 81 页原生可编辑 PPTX
+- canonical slide model
+- 1280×720 HTML 实测布局清单
+- PPTX 构建脚本和 38 张配图
+- 95 条 IEEE 格式在线参考文献
+
+推荐重点对照：
+
+- 第 2 页：三列 `card-grid`
+- 第 25 页：`stats` 与 definition callout
+- 第 26 页：可编辑 `decision` 矩阵
+- 第 39 页：`constraint-map` 与 takeaway callout
+- 第 70 页：`big-method`、`stats` 与 warning callout
+- 第 72 页：嵌套卡片、callout 与图片
+- 第 75–80 页：IEEE 双栏参考文献
+
+详细说明见 [`examples/deepseek-r1/EXAMPLE.md`](examples/deepseek-r1/EXAMPLE.md)。该示例是实现与回归基准，不是供新演示直接替换文字的内容模板。
+
+## 仓库结构
+
+```text
+ccnu-beamer-skill/
+├── SKILL.md                         # Codex Skill 主入口
+├── assets/
+│   ├── html/                        # HTML starter、组件 CSS 与画廊
+│   ├── latex/                       # CCNU Beamer / XeLaTeX starter
+│   ├── logo/                        # CCNU 校徽
+│   ├── pptx/                        # PPTX starter、配置与组件库
+│   └── slide-model.example.json     # canonical model 示例
+├── references/                      # 主题、工作流、组件与一致性规范
+├── scripts/                         # 构建、校验、布局提取与资源内嵌
+└── examples/deepseek-r1/            # 81 页完整回归案例
+```
+
+## 配套 Skills 与运行环境
+
+`ccnu-beamer-skill` 的 HTML 与 XeLaTeX 路径可以独立工作。以下能力按任务条件配合使用：
+
+- `pdf`：读取、渲染和比较 PDF。
+- `academic-pptx`：学术叙事、论证结构和引用纪律。
+- `presentations:Presentations`：创建、导入、渲染和检查原生 PPTX。
+- `lark-doc`：当输入来自飞书文档时获取正文和素材。
+
+本仓库中的 PPTX builder 需要能够提供 `@oai/artifact-tool` 的 Codex 演示文稿运行环境。HTML 构建和模型校验需要 Node.js；XeLaTeX 输出需要 TeX Live、XeLaTeX 与 `latexmk`。
+
+## 验收原则
+
+交付前至少确认：
+
+1. 各格式页数、页序、标题、正文、资源、引用和计数一致。
+2. HTML 无内部滚动、裁切或组件重叠。
+3. PPTX 不存在未映射的丰富组件，也没有 generic bullet fallback。
+4. PPTX 中普通文字和图形仍可分别编辑。
+5. HTML 与 PPTX 在相同尺寸下逐页对比；只接受无法避免的字体抗锯齿、hinting 或公式渲染差异。
+6. 任何不能用原生 PPTX 对象复刻的部分都必须明确记录，不能悄悄更换样式。
+
+完整流程请参阅 [`SKILL.md`](SKILL.md) 和 [`references/workflow-and-validation.md`](references/workflow-and-validation.md)。
+
+## 设计来源与使用说明
+
+本项目参照本地 CCNU-Beamer 模板整理，校徽及学校视觉资产的权利归其各自权利人所有。使用时请遵循华中师范大学相关视觉规范，并确认你有权使用源文档、图片、字体和引用材料。
