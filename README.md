@@ -175,6 +175,3 @@ ccnu-beamer-skill/
 
 完整流程请参阅 [`SKILL.md`](SKILL.md) 和 [`references/workflow-and-validation.md`](references/workflow-and-validation.md)。
 
-## 设计来源与使用说明
-
-本项目参照本地 CCNU-Beamer 模板整理，校徽及学校视觉资产的权利归其各自权利人所有。使用时请遵循华中师范大学相关视觉规范，并确认你有权使用源文档、图片、字体和引用材料。
