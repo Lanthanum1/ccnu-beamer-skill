@@ -8,3 +8,11 @@ examples/**/layout/
 examples/**/preview/
 examples/**/qa/
 examples/**/*.inspect.ndjson
+
+# Rebuildable HTML intermediates and cache directories. Keep the lightweight
+# editable deck, its external assets, canonical model, and frame workspace.
+examples/**/incremental-html-qa/
+examples/**/*.work.html
+examples/**/*.embedded.html
+examples/**/*.standalone.html
+examples/**/full/

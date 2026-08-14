@@ -1,0 +1,76 @@
+{
+  "index": 36,
+  "kind": "content",
+  "group": "deploy",
+  "title": "服务器集群：容量、带宽、互联缺一不可",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "GPU 显存 显存带宽 NVLink FP8 稠密算力 适用判断",
+    "H800 SXM 80GB 3.35TB/s 400GB/s 3958 TFLOPS* 可部署，互联受限",
+    "H100 SXM 80GB 3.35TB/s 900GB/s 3958 TFLOPS* 高性能集群",
+    "H20 96/141GB 4.0TB/s 900GB/s 296 TFLOPS 容量优势明显",
+    "H200 141GB 4.8TB/s 900GB/s 1979 TFLOPS 高容量高带宽",
+    "* 数值沿用原文表格口径；采购与合规判断应基于实际型号和当前政策。"
+  ],
+  "tables": [
+    [
+      [
+        "GPU",
+        "显存",
+        "显存带宽",
+        "NVLink",
+        "FP8 稠密算力",
+        "适用判断"
+      ],
+      [
+        "H800 SXM",
+        "80GB",
+        "3.35TB/s",
+        "400GB/s",
+        "3958 TFLOPS*",
+        "可部署，互联受限"
+      ],
+      [
+        "H100 SXM",
+        "80GB",
+        "3.35TB/s",
+        "900GB/s",
+        "3958 TFLOPS*",
+        "高性能集群"
+      ],
+      [
+        "H20",
+        "96/141GB",
+        "4.0TB/s",
+        "900GB/s",
+        "296 TFLOPS",
+        "容量优势明显"
+      ],
+      [
+        "H200",
+        "141GB",
+        "4.8TB/s",
+        "900GB/s",
+        "1979 TFLOPS",
+        "高容量高带宽"
+      ]
+    ]
+  ],
+  "references": [],
+  "images": [],
+  "notes": "一台 8×141GB H20 服务器具备 1128GB 总显存，容量上可装载 671B FP8；吞吐仍取决于算力与互联。",
+  "id": "source-036",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 36,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

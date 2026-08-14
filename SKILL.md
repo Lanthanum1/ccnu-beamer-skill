@@ -30,7 +30,7 @@ These are conditional execution dependencies. HTML and XeLaTeX generation remain
 
 ## Select the output mode
 
-- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html` and reuse `assets/html/ccnu-components.css`.
+- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html` and reuse `assets/html/ccnu-components.css`. When named profiles exist, default to the speaker-facing `presentation` profile and generate `full`/appendix output only on explicit request.
 - **Beamer/XeLaTeX**: Use when the user requests `.tex`, Beamer, or PDF. Copy `assets/latex/CCNU.sty`, `assets/latex/slide-starter.tex`, `assets/latex/latexmkrc`, and `assets/logo/CCNU.jpg`.
 - **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-components.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
 - **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Treat the HTML/XeLaTeX rendering as the pixel-level visual target for PPTX. Do not author three independent decks and do not substitute another style.
@@ -57,7 +57,7 @@ When the user provides a document, fetch or extract the complete content before 
    - For multi-format work, start from `assets/slide-model.example.json`, follow `references/slide-model.schema.json`, and run `node scripts/validate_slide_model.mjs <model.json>`.
 4. Keep one communicative job per frame. Split content rather than shrinking text.
 5. Derive the smoothbars navigation from the top-level sections. Use circular markers to show subsection or frame progress.
-6. Include a title frame, contents frame, section transitions, final synthesis, and references when supported by the source.
+6. Include a title frame, contents frame, section transitions, final synthesis, and references when supported by the source. Put appendix/reference frames in an explicit non-default profile rather than generating and hiding them at runtime.
 7. Run the academic `ghost deck` test: the frame titles alone must communicate the argument.
 
 For a speaker-led deck, prefer one claim, one diagram, one equation group, or three short bullets per frame. Do not turn source paragraphs into dense wall text.
@@ -70,10 +70,15 @@ specialized drawing skill only where a visual explains the claim more clearly
 than prose, a table, or an existing source figure. Do not force every available
 skill into a deck or add decorative filler merely to vary the pages.
 
-1. Copy `assets/html/ccnu-beamer-template.html`, `assets/html/ccnu-components.css`, and `assets/logo/CCNU.jpg` beside the output.
+1. Keep the editable HTML lightweight by default: reference local image files instead of embedding Base64/data URIs. Store assets beside the HTML in a dedicated asset directory and preserve relative URLs.
+   - Copy `assets/html/ccnu-beamer-template.html`, `assets/html/ccnu-components.css`, and `assets/logo/CCNU.jpg` beside the output when authoring from the starter.
    - Use the semantic markup in `assets/html/ccnu-component-gallery.html`; do not rewrite common cards, callouts, statistics, code blocks, process stacks, matrices, or method blocks from scratch.
-   - For a canonical JSON frame model, generate the initial standalone deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`.
-   - To make an authored HTML deck portable, run `node scripts/embed_html_assets.mjs <input.html> <output.html>` after all figures are final.
+   - For a canonical JSON frame model, generate the lightweight deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`. The builder copies the seal into `<output-name>.assets/` and rejects Base64/data URI content images.
+   - Do not read, regenerate, or use a Base64-heavy standalone HTML file as the model-editing source. Edit the canonical frame model or lightweight HTML instead.
+   - Only when the user explicitly requests a portable single-file HTML deliverable, run `node scripts/embed_html_assets.mjs <input.html> <output-standalone.html>` after all figures are final. Keep the lightweight source beside it and do not overwrite it.
+   - For iterative edits, follow [references/incremental-html-workflow.md](references/incremental-html-workflow.md): split the model into frame files, apply a frame-scoped patch into a new workspace, reassemble, and reuse dependency-hashed screenshots. Run the full visual gate before delivery or after any shared renderer/style/navigation change.
+   - Record named output variants in canonical `profiles` and put page membership in each frame's `includeIn`. Select them with `build_html.mjs --profile <name>`; default to `--profile presentation` when it exists, and generate `full` only on explicit request. Never emit every frame and then delete or hide appendix frames at runtime.
+   - When a legacy deck's approved HTML contains richer layout semantics than its old model, migrate profile membership into canonical data but compile the selected frames from the approved HTML with `build_html_profile_from_approved_html.mjs`. Do not redraw it with the simplified generic renderer merely to obtain canonical structure.
 2. Replace the sample metadata, navigation sections, frame content, and counters.
    - Do not store a fixed calendar date in the skill template.
    - If the user does not supply a date, use the current date from the execution environment in `YYYY年M月D日` form.
@@ -126,9 +131,13 @@ navigation controls, and preserves the HTML frame content and CCNU chrome. Do
 not use a generic browser Print command: the responsive deck has no inherent
 print pagination contract without this export stylesheet.
 
-After export, require the PDF page count to equal the live HTML `.frame` count,
-render the PDF pages to PNG, and visually inspect the title, representative
-content/equation/figure pages, references, and closing page. For regression
+After export, require the PDF page count to equal the live HTML `.frame` count
+and render every PDF page to PNG. Build a numbered contact sheet that includes
+every page and inspect that overview in one visual pass. If one sheet would make
+the thumbnails too small to judge layout, split the deck into the fewest
+readable, consecutive numbered sheets instead of omitting pages. Flag suspicious
+pages from the overview, then open only those pages at original resolution for
+text-, equation-, crop-, overlap-, or pixel-level diagnosis. For regression
 changes, use `examples/deepseek-r1/` and compare the reported frame count with
 the exported PDF page count; the example may intentionally filter frames at
 runtime.
@@ -169,7 +178,7 @@ For HTML, test at least:
 
 Require zero internal scrolling and no clipped text, equations, images, navigation, or footer content. Treat one-pixel browser rounding in `scrollHeight` as acceptable only when visual bounds and content-container dimensions show no clipping.
 
-For visual review, inspect pages in batches by default. Generate a readable montage or pass multiple related page images to `view_image` together so typography, spacing, and image scale can be compared across the deck. Open one page at a time only when a suspicious page needs original-resolution or pixel-precise diagnosis; do not serially open every page in the normal review loop.
+For visual review, cover every page first through a numbered contact sheet. Prefer one readable all-page sheet; when the deck is too long for legible thumbnails, use the fewest consecutive sheets that preserve useful layout visibility. Use the overview to identify suspicious pages, then open only those pages at original resolution for typography, equation, crop, overlap, or pixel-precise diagnosis. Do not serially open every full-resolution page in the normal review loop.
 
 When multiple formats are requested, render them to equal-size PNGs and compare corresponding frames. Require:
 

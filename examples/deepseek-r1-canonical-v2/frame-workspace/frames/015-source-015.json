@@ -1,0 +1,33 @@
+{
+  "index": 15,
+  "kind": "content",
+  "group": "model",
+  "title": "R1-Zero 的启示：纯 RL 可提升推理，但不等于可用",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "证明了什么",
+    "完全不做 SFT，仅依靠 RL，也能显著提升 LLM 的推理能力。",
+    "暴露了什么",
+    "输出可读性不足、语言混合，表达与人类偏好仍有差距。",
+    "R1 的选择",
+    "适度加入 SFT，再用四阶段训练兼顾推理能力、可读性和质量。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "能力与产品可用性是两个目标；SFT 主要提供格式遵循和人类语言表达。",
+  "id": "source-015",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 15,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

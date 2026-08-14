@@ -1,0 +1,40 @@
+{
+  "index": 66,
+  "kind": "content",
+  "group": "practice",
+  "title": "RL 是否真的扩展了推理能力？",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "DeepSeek-Math",
+    "RL 提升 Maj@K，却未提升 Pass@K：更像把正确答案推到更高概率，而非创造全新推理能力。",
+    "清华 + 上交研究",
+    "RL 模型的大多数推理路径已存在于 Base 模型采样分布；RL 让高奖励路径更容易被采样。",
+    "边界",
+    "RL 提升稳定性和效率，但探索边界可能仍受 Base 模型限制。",
+    "RL 对 Pass@K 与 Maj@K 的影响"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "RL 对 Pass@K 与 Maj@K 的影响",
+      "path": "assets/image-001ebcde8626.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "蒸馏可能扩展小模型的可达边界，因为它注入了来自更强模型的新轨迹。",
+  "id": "source-066",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 66,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

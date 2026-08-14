@@ -1,0 +1,3754 @@
+{
+  "profiles": {
+    "presentation": {
+      "label": "演讲版",
+      "description": "正文与结束页，不包含参考资料附录。"
+    },
+    "full": {
+      "label": "完整版",
+      "description": "包含全部参考资料附录。"
+    }
+  },
+  "metadata": {
+    "title": "DeepSeek-R1 技术解读及推理部署",
+    "subtitle": "从模型架构、训练范式到推理系统的逐层解析",
+    "author": "",
+    "institute": "华中师范大学计算机学院",
+    "shortTitle": "DeepSeek-R1 技术解读及推理部署",
+    "date": "2026年7月19日",
+    "source": {
+      "format": "deepseek-legacy-array",
+      "file": "slide-model.json",
+      "frames": 81
+    }
+  },
+  "sections": [
+    {
+      "id": "model-training",
+      "label": "模型与训练"
+    },
+    {
+      "id": "deployment-systems",
+      "label": "部署与系统"
+    },
+    {
+      "id": "comparison-practice",
+      "label": "对比与实践"
+    }
+  ],
+  "frames": [
+    {
+      "index": 1,
+      "kind": "title",
+      "group": "model",
+      "title": "DeepSeek-R1 技术解读及推理部署",
+      "subtitle": "从模型架构、训练范式到推理系统的逐层解析",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "华中师范大学计算机学院",
+      "date": "2026年7月19日",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "开场：本次分享不只介绍模型指标，而是沿着“为什么有效—如何训练—怎样部署—如何使用”建立完整技术路径。",
+      "id": "source-001",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 1,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "content",
+      "group": "model",
+      "title": "这场分享要回答什么？",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "方法",
+        "R1 如何把强化学习、冷启动数据与蒸馏组合成新的推理训练范式？",
+        "系统",
+        "MLA、MoE、FP8 与跨节点并行如何共同降低训练和推理成本？",
+        "落地",
+        "32B 与 671B 模型分别需要什么部署路径、硬件条件和使用策略？"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "面向有技术背景但并非推理模型专家的听众，先给出三条主线。",
+      "id": "source-002",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 2,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 3,
+      "kind": "contents",
+      "group": "model",
+      "title": "目录",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "01",
+        "模型与训练",
+        "R1 / MLA / MoE / GRPO / 蒸馏",
+        "→",
+        "02",
+        "部署与基础设施",
+        "vLLM / KTransformers / 开源周",
+        "03",
+        "比较与实践",
+        "QwQ / Qwen3 / o3-mini / Prompt"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "整套内容采用逐层教学结构，先理解模型与训练，再进入部署、基础设施、模型比较与实践。",
+      "id": "source-003",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 3,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 4,
+      "kind": "section",
+      "group": "model",
+      "title": "模型与训练范式",
+      "subtitle": "理解 DeepSeek-R1 的方法创新",
+      "sectionNumber": "01",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-004",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 4,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 5,
+      "kind": "content",
+      "group": "model",
+      "title": "DeepSeek：从量化背景到大模型研究",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek 是幻方量化旗下的大模型企业，成立于 2023 年 7 月。",
+        "公司目标是探索人工智能本质，并将算法、系统与硬件协同优化。",
+        "原文记录：幻方量化此前拥有一万多张 A100，用于量化投资。",
+        "DeepSeek 公司与产品概览"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek 公司与产品概览",
+          "path": "assets/image-ce183090a634.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "这里保留原文公司背景口径，不扩展未经原文验证的商业信息。",
+      "id": "source-005",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 5,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 6,
+      "kind": "content",
+      "group": "model",
+      "title": "R1 系列：三条能力获得路径",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "R1-Zero",
+        "不用 SFT，直接以大规模强化学习提升推理能力。",
+        "R1",
+        "少量 CoT 冷启动数据 SFT 后再做 RL，兼顾性能与可读性。",
+        "Distill",
+        "用 R1 生成的高质量样例微调小模型，显著降低推理成本。",
+        "DeepSeek-R1 系列模型能力对比"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1 系列模型能力对比",
+          "path": "assets/image-48f97ed52cac.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "核心记忆点：R1-Zero 证明纯 RL 可行；R1 证明少量冷启动数据能改善产品可用性。",
+      "id": "source-006",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 6,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 7,
+      "kind": "content",
+      "group": "model",
+      "title": "R1 与 V3：不是替代，而是能力叠加",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "关系",
+        "DeepSeek-R1 基于 DeepSeek-V3-Base，通过强化学习与蒸馏进一步提升推理能力。",
+        "DeepSeek-R1 与 DeepSeek-V3 的关系"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1 与 DeepSeek-V3 的关系",
+          "path": "assets/image-77cb4a4a1cc6.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "V3 提供强大的基座能力，R1 的关键贡献是后训练与推理能力塑造。",
+      "id": "source-007",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 7,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 8,
+      "kind": "content",
+      "group": "model",
+      "title": "完整训练流程：两次 SFT + 两次 RL",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "1",
+        "冷启动 SFT",
+        "数千条高质量 CoT",
+        "2",
+        "推理 RL",
+        "数学、代码与逻辑推理",
+        "3",
+        "拒绝采样 SFT",
+        "60 万推理 + 20 万非推理样本",
+        "4",
+        "全场景 RL",
+        "有用性、无害性与人类偏好",
+        "DeepSeek-R1 四阶段训练流程"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1 四阶段训练流程",
+          "path": "assets/image-67c7dae0462a.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "两个 SFT 阶段负责能力植入与表达规范，两个 RL 阶段负责推理模式泛化和偏好对齐。",
+      "id": "source-008",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 8,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 9,
+      "kind": "content",
+      "group": "model",
+      "title": "新范式不是单点突破，而是全链路协同",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "结构：MLA 压缩 KV Cache，DeepSeekMoE 减少参数冗余。",
+        "算法：GRPO 简化强化学习，无辅助损失策略改善 MoE 训练。",
+        "精度：FP8 混合精度降低显存占用并提高吞吐。",
+        "系统：DualPipe 与跨节点通信内核降低并行气泡。",
+        "数据：长思维链数据与多阶段后训练塑造推理能力。",
+        "DeepSeek-R1/V3 的突破创新"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1/V3 的突破创新",
+          "path": "assets/image-a94dbaa6372f.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "不要把 R1 的成本优势归因于某一个算法；它来自模型、训练、通信和数据的联合优化。",
+      "id": "source-009",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 9,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 10,
+      "kind": "content",
+      "group": "model",
+      "title": "MLA：低秩压缩 KV Cache",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "定义（Multi-Head Latent Attention）",
+        "对 Key 与 Value 进行低秩联合压缩，用较小潜在向量保存注意力状态。",
+        "𝑐",
+        "𝑡",
+        "𝐾",
+        "𝑉",
+        "=",
+        "𝑊",
+        "𝐷",
+        "ℎ",
+        ",",
+        "dim",
+        "⁡",
+        "(",
+        ")",
+        "≪",
+        "c",
+        "t",
+        "KV",
+        "​",
+        "=W",
+        "DKV",
+        "h",
+        ",dim(c",
+        ")≪dim(h",
+        "显著减少推理阶段 KV Cache。",
+        "保持模型性能的同时降低内存占用。",
+        "MLA 的 KV 压缩机制"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "MLA 的 KV 压缩机制",
+          "path": "assets/image-70e694385413.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "讲清直觉即可：不为每个 token 保存完整 K/V，而是保存可重建信息的低维表示。",
+      "id": "source-010",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 10,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 11,
+      "kind": "content",
+      "group": "model",
+      "title": "DeepSeekMoE：更细专家、更少冗余",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "专家负载不均会使端到端性能下降 10% 以上。",
+        "热点专家触及容量上限后丢弃 Token，会直接影响模型效果。",
+        "DeepSeek 使用“专家数量多 + 单个专家 shape 小 + 共享专家”策略。",
+        "细粒度专家分割和共享专家隔离减少冗余参数与资源消耗。",
+        "DeepSeekMoE 结构创新"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeekMoE 结构创新",
+          "path": "assets/image-c8628e0a748e.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "MoE 的价值不是总参数更少，而是每个 token 只激活一部分专家；系统难点转向路由与负载均衡。",
+      "id": "source-011",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 11,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 12,
+      "kind": "content",
+      "group": "model",
+      "title": "MTP：从逐 Token 生成到多 Token 预测",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "传统自回归生成逐个预测 Token，速度慢且容易局部最优。",
+        "多个顺序模块同时预测多个未来 Token。",
+        "大模型验证小模块给出的候选：概率高则保留，概率低则重新生成。",
+        "目标是同时改善训练收敛与推理速度。",
+        "核心直觉",
+        "从“一字一句”走向更长跨度的候选生成与验证。",
+        "MTP 多 Token 预测优化"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "MTP 多 Token 预测优化",
+          "path": "assets/image-567077b66292.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "MTP 需要与验证/接受机制配合，关键是让一次前向计算覆盖更多未来 token。",
+      "id": "source-012",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 12,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 13,
+      "kind": "content",
+      "group": "model",
+      "title": "FP8 混合精度：把数值格式纳入系统设计",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "显存",
+        "比 BF16 / FP32 更低的模型与激活占用。",
+        "吞吐",
+        "利用 Hopper 等硬件的 FP8 Tensor Core。",
+        "通信",
+        "配合 DualPipe 与通信优化，减少端到端等待。",
+        "FP8 混合精度训练框架"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "FP8 混合精度训练框架",
+          "path": "assets/image-6634ec3444c1.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "FP8 并不是简单把所有张量都降到 8 位；需要细粒度缩放、累积精度与通信格式协同。",
+      "id": "source-013",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 13,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 14,
+      "kind": "content",
+      "group": "model",
+      "title": "GRPO：让强化学习训练更“平民化”",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "变化",
+        "GRPO 将强化学习流程中原本需要维护的两个模型训练，简化为一个模型的训练。",
+        "减少额外价值模型带来的训练成本与复杂度。",
+        "通过组内相对奖励估计优势，推动策略更新。",
+        "更容易把规则奖励用于数学、代码和逻辑推理。",
+        "DeepSeek 对 GRPO 的应用"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek 对 GRPO 的应用",
+          "path": "assets/image-0bc45387063d.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "这里强调训练工程价值；原文将其概括为降低强化学习训练复杂度。",
+      "id": "source-014",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 14,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 15,
+      "kind": "content",
+      "group": "model",
+      "title": "R1-Zero 的启示：纯 RL 可提升推理，但不等于可用",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "证明了什么",
+        "完全不做 SFT，仅依靠 RL，也能显著提升 LLM 的推理能力。",
+        "暴露了什么",
+        "输出可读性不足、语言混合，表达与人类偏好仍有差距。",
+        "R1 的选择",
+        "适度加入 SFT，再用四阶段训练兼顾推理能力、可读性和质量。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "能力与产品可用性是两个目标；SFT 主要提供格式遵循和人类语言表达。",
+      "id": "source-015",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 15,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 16,
+      "kind": "content",
+      "group": "model",
+      "title": "阶段 1：少量高质量数据冷启动",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "对长 CoT 使用 few-shot，提示 R1-Zero 进行反思与验证。",
+        "由人工标注者后处理，细化回答格式和表达。",
+        "总量仅为数千样本，远少于传统大规模 SFT。",
+        "结果：显著增强可读性，并为后续 RL 提供更稳定起点。",
+        "方法价值",
+        "少量、精选、结构良好的推理样本，可以比盲目扩大 SFT 数据量更有效。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "冷启动不是为了替代 RL，而是给 RL 一个更可读、更规范的初始策略。",
+      "id": "source-016",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 16,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 17,
+      "kind": "content",
+      "group": "model",
+      "title": "阶段 2：面向推理场景的强化学习",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "任务",
+        "数学、代码与逻辑推理继续沿用 R1-Zero 的 RL 路线。",
+        "准确性奖励",
+        "规则可验证任务使用答案正确性作为主要信号。",
+        "语言一致性奖励",
+        "统计目标语言占比，抑制混合语言输出。",
+        "结果",
+        "奖励不仅塑造“答对”，也能塑造“用正确语言清晰回答”。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "语言一致性奖励是对 R1-Zero 产品问题的直接修复。",
+      "id": "source-017",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 17,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 18,
+      "kind": "content",
+      "group": "model",
+      "title": "阶段 3：拒绝采样 + SFT",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "60 万",
+        "推理样本",
+        "拒绝采样 + 规则奖励 / LLM-as-judge",
+        "20 万",
+        "非推理样本",
+        "由 DeepSeek-V3 生成",
+        "80 万",
+        "SFT 总样本",
+        "训练 2 个 epoch",
+        "过滤混合语言、超长段落和代码块式 CoT。",
+        "对无法规则验证的数据，使用 DeepSeek-V3 作为评审。",
+        "在 V3-Base 上进行第二次 SFT，增强通用能力。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "这一阶段把前一阶段模型产生的高质量推理轨迹沉淀成稳定监督数据。",
+      "id": "source-018",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 18,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 19,
+      "kind": "content",
+      "group": "model",
+      "title": "阶段 4：适配所有场景的强化学习",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "推理数据",
+        "基于规则奖励，继续提升数学、编程与逻辑推理。",
+        "通用数据",
+        "使用 DeepSeek-V3 的奖励模型进行评分。",
+        "有用性",
+        "主要评估最终总结，减少对中间推理的干扰。",
+        "无害性",
+        "评估完整响应过程，识别风险、偏见与有害内容。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "最终 RL 的目标是能力与偏好平衡，而不只是继续堆高数学指标。",
+      "id": "source-019",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 19,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 20,
+      "kind": "content",
+      "group": "model",
+      "title": "蒸馏：大模型先探索，小模型再继承",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "使用阶段 3 的高质量数据对小模型进行 SFT，无需再做 RL。",
+        "实验显示：蒸馏强模型输出，通常优于直接在小模型上做 SFT + RL。",
+        "训练大模型形成高质量推理轨迹，再用小模型承接能力，可显著降低部署成本。",
+        "经验",
+        "要做出效果好的小模型，往往先要具备把大模型做好的能力。",
+        "DeepSeek-R1 蒸馏模型评估"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1 蒸馏模型评估",
+          "path": "assets/image-fd192a1eda8e.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "蒸馏模型不是 671B R1 本体；它们是使用 R1 输出数据微调得到的推理增强模型。",
+      "id": "source-020",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 20,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 21,
+      "kind": "content",
+      "group": "model",
+      "title": "第一部分小结：R1 的方法组合",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "强基座",
+        "DeepSeek-V3",
+        "+",
+        "少量冷启动",
+        "数千 CoT",
+        "两阶段 RL",
+        "推理 → 全场景",
+        "拒绝采样",
+        "80 万 SFT",
+        "→",
+        "R1 / 蒸馏模型",
+        "核心记忆点",
+        "新范式的关键不是“不要 SFT”，而是让 SFT、RL、奖励与系统优化各自承担最适合的角色。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "在进入部署前，用一张图把训练故事收束。",
+      "id": "source-021",
+      "section": "model-training",
+      "source": {
+        "legacyIndex": 21,
+        "legacyGroup": "model"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 22,
+      "kind": "section",
+      "group": "deploy",
+      "title": "推理部署",
+      "subtitle": "从 32B 蒸馏模型到 671B 全参数模型",
+      "sectionNumber": "02",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-022",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 22,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 23,
+      "kind": "content",
+      "group": "deploy",
+      "title": "三条部署路径，对应三种资源约束",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "32B 全精度蒸馏",
+        "vLLM + LLaMA-Factory，适合单机多卡服务化。",
+        "671B 量化 / 半精度",
+        "llama.cpp / KTransformers，以内存换显存。",
+        "671B FP8 全精度",
+        "vLLM + Ray 跨机分布式，需要支持 FP8 的大显存集群。",
+        "先问目标",
+        "追求模型能力、成本、吞吐、延迟与并发，不能同时最大化；部署前先明确约束。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文实践覆盖 vLLM、llama.cpp 和 KTransformers。",
+      "id": "source-023",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 23,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 24,
+      "kind": "content",
+      "group": "deploy",
+      "title": "模型家族：只有 671B 才是 R1 本体",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "模型 总参数 激活参数 上下文",
+        "DeepSeek-R1-Zero 671B 37B 128K",
+        "DeepSeek-R1 671B 37B 128K",
+        "Distill-Qwen 1.5B / 7B / 14B / 32B 密集 依基座",
+        "Distill-Llama 8B / 70B 密集 依基座",
+        "Unsloth 动态量化模型"
+      ],
+      "tables": [
+        [
+          [
+            "模型",
+            "总参数",
+            "激活参数",
+            "上下文"
+          ],
+          [
+            "DeepSeek-R1-Zero",
+            "671B",
+            "37B",
+            "128K"
+          ],
+          [
+            "DeepSeek-R1",
+            "671B",
+            "37B",
+            "128K"
+          ],
+          [
+            "Distill-Qwen",
+            "1.5B / 7B / 14B / 32B",
+            "密集",
+            "依基座"
+          ],
+          [
+            "Distill-Llama",
+            "8B / 70B",
+            "密集",
+            "依基座"
+          ]
+        ]
+      ],
+      "references": [],
+      "images": [
+        {
+          "alt": "Unsloth 动态量化模型",
+          "path": "assets/image-acfb26ea27e7.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "蒸馏模型本质是基座模型使用 R1 数据进行微调；命名中含 R1 不代表架构就是 R1。",
+      "id": "source-024",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 24,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 25,
+      "kind": "content",
+      "group": "deploy",
+      "title": "效果评估：R1 的优势集中在高难度推理",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "79.8",
+        "AIME 2024 Pass@1",
+        "原文评估表",
+        "97.3",
+        "MATH-500 Pass@1",
+        "65.9",
+        "LiveCodeBench Pass@1-COT",
+        "2029",
+        "Codeforces Rating",
+        "接近 o1-1217",
+        "评估设置",
+        "最大生成 32768 tokens；采样基准 temperature=0.6、top-p=0.95，并为每个查询生成 64 个响应估计 pass@1。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "完整评估表保留在飞书原文，这里选取最能体现推理能力的指标。",
+      "id": "source-025",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 25,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 26,
+      "kind": "content",
+      "group": "deploy",
+      "title": "部署决策：先看模型体量，再看精度与并发",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "模型体量",
+        "≤32B",
+        "671B",
+        "精度",
+        "BF16 / FP16",
+        "Q4 / 动态量化 / FP8",
+        "硬件",
+        "单机多卡",
+        "大内存异构 / H 系列集群",
+        "框架",
+        "vLLM",
+        "KTransformers / vLLM + Ray",
+        "服务目标",
+        "高并发、低运维",
+        "能力优先、成本可控"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "这张是后续部署内容的索引。",
+      "id": "source-026",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 26,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 27,
+      "kind": "content",
+      "group": "deploy",
+      "title": "32B：容器化推理服务栈",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "部署流程（节选）",
+        "# NVIDIA PyTorch 基础镜像",
+        "FROM nvcr.io/nvidia/pytorch:24.01-py3",
+        "# 安装 LLaMA-Factory / FlashAttention / vLLM",
+        "WORKDIR /app",
+        "RUN pip install -e .",
+        "# 启动 OpenAI 兼容服务",
+        "vllm serve DeepSeek-R1-Distill-Qwen-32B",
+        "用 NVIDIA 官方 PyTorch 镜像固定 CUDA 与框架环境。",
+        "重编译 FlashAttention 与 vLLM，匹配目标显卡与 CUDA。",
+        "通过 LLaMA-Factory 模板或 vLLM 提供 OpenAI 兼容接口。",
+        "容器化便于复现、回滚和多环境部署。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文包含完整 Dockerfile 与命令；演讲页只保留部署骨架。",
+      "id": "source-027",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 27,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 28,
+      "kind": "content",
+      "group": "deploy",
+      "title": "32B：显存占用与服务可行性",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek-R1-Distill-Qwen-32B 推理服务显存占用",
+        "模型",
+        "32B 蒸馏模型保留较强推理能力，成本远低于 671B。",
+        "框架",
+        "vLLM 利用 PagedAttention、连续批处理提升吞吐。",
+        "适用",
+        "企业内部服务、研发验证和中等并发场景。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek-R1-Distill-Qwen-32B 推理服务显存占用",
+          "path": "assets/image-83ee1b998076.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "显存占用受上下文长度、并发、KV Cache 和精度共同影响。",
+      "id": "source-028",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 28,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 29,
+      "kind": "content",
+      "group": "deploy",
+      "title": "蒸馏模型的 think 标签问题",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "早期模板可能只输出结束标签 ``，没有开始标签 ``。",
+        "仅补开始标签但缺少结束标签仍会影响解析。",
+        "新版 LLaMA-Factory 已支持 Distill-Qwen-32B 模板。",
+        "模板能保证标签结构，但思考区域可能为空：格式正确不等于一定进行了长推理。",
+        "R1 蒸馏模型的思考过程示例"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "R1 蒸馏模型的思考过程示例",
+          "path": "assets/image-2e074aba2be3.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "服务端需要对模型输出协议做健壮解析，不能只依赖字符串截取。",
+      "id": "source-029",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 29,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 30,
+      "kind": "content",
+      "group": "deploy",
+      "title": "KTransformers：用异构计算降低显存门槛",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "稀疏 MoE 专家参数卸载到 CPU 内存，GPU 只承担关键计算。",
+        "多线程、NUMA 感知与 Intel AMX 优化 CPU 路径。",
+        "动态平衡内存与显存，并允许结合量化策略。",
+        "目标是在资源受限环境运行千亿级 MoE 模型。",
+        "KTransformers 框架"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "KTransformers 框架",
+          "path": "assets/image-57289edc44da.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "低显存不等于低硬件要求：它把压力从显存转移到内存容量、带宽和 CPU 指令集。",
+      "id": "source-030",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 30,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 31,
+      "kind": "content",
+      "group": "deploy",
+      "title": "推理系统范式：从 GPU 中心到全系统协同",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "传统",
+        "GPU 提供高算力与高带宽，模型与 KV Cache 尽量留在显存中。",
+        "异构",
+        "外部内存和磁盘容量更大、成本更低，但需要极致调度来弥补算力与带宽差距。",
+        "核心理念",
+        "以存换算：让数据分层放置，并把计算安排在最合适的硬件上。",
+        "GPU 缓存与外部存储层次"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "GPU 缓存与外部存储层次",
+          "path": "assets/image-7363a3c31707.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "KTransformers 的价值在于显式编排 CPU、GPU、内存和存储。",
+      "id": "source-031",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 31,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 32,
+      "kind": "content",
+      "group": "deploy",
+      "title": "KTransformers 实测：硬件细节决定 Token 速度",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "8×A800",
+        "GPU",
+        "80GB / 卡",
+        "1 TB",
+        "内存",
+        "DDR4",
+        "1.3 tok/s",
+        "实测生成速度",
+        "Q4 671B，早期版本",
+        "CPU：Intel Xeon Platinum 8358，不支持 AMX。",
+        "DDR4 内存带宽低于官方 DDR5 环境。",
+        "内存与显存占用符合预期，但速度明显受内存带宽限制。",
+        "早期版本还出现过量化与 MLA 矩阵吸收相关的回答异常。",
+        "KTransformers 实际推理速度"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "KTransformers 实际推理速度",
+          "path": "assets/image-bd6aee461a61.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "原文明确提醒：这不是对框架上限的判断，而是特定服务器与早期版本的实测。",
+      "id": "source-032",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 32,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 33,
+      "kind": "content",
+      "group": "deploy",
+      "title": "“单张 4090 跑满血 R1”为什么容易误导？",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "显存换内存",
+        "14GB VRAM 的同时仍可能需要约 382GB DRAM。",
+        "Q4 不是 FP8",
+        "可运行的往往是 4 位量化版本，不是原生 8 位精度。",
+        "速度依赖带宽",
+        "AMX、DDR5 与 NUMA 配置会直接影响 Token 速度。",
+        "并发曾受限",
+        "早期版本更适合个人或小团队；v0.2.4 后增加异步调度和多并发。",
+        "判断原则",
+        "看到“低显存”宣传时，同时询问内存容量、内存带宽、量化精度、并发与 TTFT。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "KTransformers 是有价值的框架，但需要完整披露硬件和服务指标。",
+      "id": "source-033",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 33,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 34,
+      "kind": "content",
+      "group": "deploy",
+      "title": "671B FP8：先算显存，再谈分布式",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "𝑀",
+        "=",
+        "𝑃",
+        "×",
+        "4",
+        "32",
+        "/",
+        "𝑄",
+        "1.2",
+        "M=",
+        "32/Q",
+        "P×4",
+        "​",
+        "×1.2",
+        "M：显存 GB；",
+        "P：参数量（B）；",
+        "Q：精度位数。",
+        "671B、Q8 按保守公式约需 805.2GB 显存。",
+        "额外开销来自模型副本、上下文与 KV Cache。",
+        "单机无法装载时，可采用 vLLM + Ray 跨机分布式推理。",
+        "671B",
+        "总参数",
+        "37B",
+        "激活参数",
+        "≈805GB",
+        "保守显存估计"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "公式是容量规划起点，不代表实际最终占用；上下文和并发会进一步改变 KV Cache。",
+      "id": "source-034",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 34,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 35,
+      "kind": "content",
+      "group": "deploy",
+      "title": "FP8 部署的两个血泪坑",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "显卡必须支持 FP8",
+        "A100 / A800 不支持原生 FP8 推理；H100 / H800 支持。",
+        "卡数与并行拓扑",
+        "原文实践提醒使用 2 的指数张数，避免某些张量并行配置失败。",
+        "BF16 兜底",
+        "不支持 FP8 时可转换 BF16，但显存占用约翻倍。",
+        "A100 与 A800 不支持 FP8 推理"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "A100 与 A800 不支持 FP8 推理",
+          "path": "assets/image-11ecc90e921d.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "满足总显存只是第一步，数据类型支持与并行拓扑同样决定能否启动。",
+      "id": "source-035",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 35,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 36,
+      "kind": "content",
+      "group": "deploy",
+      "title": "服务器集群：容量、带宽、互联缺一不可",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "GPU 显存 显存带宽 NVLink FP8 稠密算力 适用判断",
+        "H800 SXM 80GB 3.35TB/s 400GB/s 3958 TFLOPS* 可部署，互联受限",
+        "H100 SXM 80GB 3.35TB/s 900GB/s 3958 TFLOPS* 高性能集群",
+        "H20 96/141GB 4.0TB/s 900GB/s 296 TFLOPS 容量优势明显",
+        "H200 141GB 4.8TB/s 900GB/s 1979 TFLOPS 高容量高带宽",
+        "* 数值沿用原文表格口径；采购与合规判断应基于实际型号和当前政策。"
+      ],
+      "tables": [
+        [
+          [
+            "GPU",
+            "显存",
+            "显存带宽",
+            "NVLink",
+            "FP8 稠密算力",
+            "适用判断"
+          ],
+          [
+            "H800 SXM",
+            "80GB",
+            "3.35TB/s",
+            "400GB/s",
+            "3958 TFLOPS*",
+            "可部署，互联受限"
+          ],
+          [
+            "H100 SXM",
+            "80GB",
+            "3.35TB/s",
+            "900GB/s",
+            "3958 TFLOPS*",
+            "高性能集群"
+          ],
+          [
+            "H20",
+            "96/141GB",
+            "4.0TB/s",
+            "900GB/s",
+            "296 TFLOPS",
+            "容量优势明显"
+          ],
+          [
+            "H200",
+            "141GB",
+            "4.8TB/s",
+            "900GB/s",
+            "1979 TFLOPS",
+            "高容量高带宽"
+          ]
+        ]
+      ],
+      "references": [],
+      "images": [],
+      "notes": "一台 8×141GB H20 服务器具备 1128GB 总显存，容量上可装载 671B FP8；吞吐仍取决于算力与互联。",
+      "id": "source-036",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 36,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 37,
+      "kind": "content",
+      "group": "deploy",
+      "title": "官方推荐的推理参数",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Temperature",
+        "0.5–0.7，建议 0.6，避免重复或不连贯输出。",
+        "Top-p",
+        "评估设置中使用 0.95；实际服务结合任务调优。",
+        "System Prompt",
+        "原文建议避免，将 instructions 放入 user prompt。",
+        "数学答案",
+        "可要求逐步推理，并把最终答案放入 `\\boxed{}`。",
+        "评估",
+        "进行多次测试并取平均，不用单次样本下结论。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "这些建议来自原文记录的 DeepSeek 官方推荐设置。",
+      "id": "source-037",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 37,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 38,
+      "kind": "content",
+      "group": "deploy",
+      "title": "文件与搜索场景：Prompt 要把上下文边界写清",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "文件上传模板",
+        "[file name]: {file_name}",
+        "[file content begin]",
+        "{file_content}",
+        "[file content end]",
+        "{question}",
+        "搜索问答模板（简化展示）",
+        "# 以下内容来自搜索结果",
+        "{search_results}",
+        "要求：",
+        "- 结合当前日期 {cur_date}",
+        "- 筛选与问题最相关的内容",
+        "- 在对应句末使用 [citation:X]",
+        "- 回答语言与用户问题一致",
+        "用户消息：{question}"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文提供了更完整的中英文搜索模板；这里保留结构核心，避免整页塞入长 Prompt。",
+      "id": "source-038",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 38,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 39,
+      "kind": "content",
+      "group": "deploy",
+      "title": "第二部分小结：部署是约束优化问题",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "模型能力",
+        "显存容量",
+        "内存带宽",
+        "首 Token 延迟",
+        "部署方案",
+        "输出吞吐",
+        "并发规模",
+        "精度损失",
+        "运维复杂度",
+        "实践顺序",
+        "先用 32B 验证业务价值，再根据质量差距评估是否值得升级到量化 671B 或 FP8 集群。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "不要从“我有几张卡”出发，先从业务目标与服务指标出发。",
+      "id": "source-039",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 39,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 40,
+      "kind": "section",
+      "group": "deploy",
+      "title": "开源基础设施",
+      "subtitle": "五个代码库与一套推理系统",
+      "sectionNumber": "03",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-040",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 40,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 41,
+      "kind": "content",
+      "group": "deploy",
+      "title": "开源周：覆盖 AI 全链路",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "2025.2.24–2.28 连续五天开源核心代码库与技术文档。",
+        "从注意力与矩阵计算，延伸到专家通信、流水线、负载均衡与存储。",
+        "核心项目：FlashMLA、DeepEP、DeepGEMM、DualPipe / EPLB、3FS / Smallpond。",
+        "它们共同解释了 DeepSeek 的成本效率从何而来。",
+        "DeepSeek 开源周发布内容"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek 开源周发布内容",
+          "path": "assets/image-bfe31c31be73.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "这一章把模型侧创新连接到基础设施实现。",
+      "id": "source-041",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 41,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 42,
+      "kind": "content",
+      "group": "deploy",
+      "title": "FlashMLA：为 Hopper 优化的 MLA 解码内核",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "3000 GB/s",
+        "内存带宽",
+        "原文记录",
+        "580 TFLOPS",
+        "计算性能",
+        "H800 SXM5 场景",
+        "变长序列",
+        "重点优化",
+        "长文档与长对话",
+        "借鉴 FlashAttention 的分块 Tiling 与“以算代存”。",
+        "低秩 KV 压缩、Split-KV、多 SM 合并 partial 结果。",
+        "利用 SM90 Tensor Core、TMA 与共享内存细粒度优化。",
+        "通过调度元数据支持变长序列并行，缓解负载不均。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "FlashMLA 把 MLA 的算法优势转化为 Hopper GPU 上的实际吞吐。",
+      "id": "source-042",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 42,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 43,
+      "kind": "content",
+      "group": "deploy",
+      "title": "DeepEP：MoE 的高性能通信层",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "节点内",
+        "优化 NVLink 传输，普通模式可达 158GB/s。",
+        "跨节点",
+        "优化 RDMA，原文测试为 43–47GB/s。",
+        "低延迟",
+        "低延迟模式可到 163μs，并保持 39–46GB/s RDMA。",
+        "DeepEP 性能测试"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepEP 性能测试",
+          "path": "assets/image-0ac7acacd066.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "实现层包括预分配缓冲区、CUDA IPC、NVSHMEM、独立通信流、双缓冲与 TMA。",
+      "id": "source-043",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 43,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 44,
+      "kind": "content",
+      "group": "deploy",
+      "title": "DeepGEMM：轻量但高度专用的 FP8 GEMM",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "面向 FP8 常规 GEMM 与 MoE 分组 GEMM。",
+        "运行时 JIT 生成内核，不需要安装时编译。",
+        "两级累积缓解 FP8 Tensor Core 累积精度问题。",
+        "持久化 warp 特化、TMA、stmatrix PTX 与寄存器控制。",
+        "核心内核约 300 行，目标是在简洁实现中达到专家级性能。",
+        "DeepGEMM 技术细节"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepGEMM 技术细节",
+          "path": "assets/image-97413409524d.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "目前原文描述其主要支持 NVIDIA Hopper Tensor Core。",
+      "id": "source-044",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 44,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 45,
+      "kind": "content",
+      "group": "deploy",
+      "title": "DualPipe：让计算与通信真正重叠",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "前向与后向阶段尽可能完全重叠计算和通信。",
+        "从流水线两端同时输入 micro-batch，减少 Pipeline Bubble。",
+        "适配跨节点专家并行，在扩大模型规模时维持较低通信开销。",
+        "浅层与深层部署到同一 PP Rank，复用参数与梯度、降低显存。",
+        "DualPipe 双向流水线"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DualPipe 双向流水线",
+          "path": "assets/image-a2cacdb7d675.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "原文指出 DualPipe 目前面向 NVIDIA H 系列环境。",
+      "id": "source-045",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 45,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 46,
+      "kind": "content",
+      "group": "deploy",
+      "title": "EPLB：为热点专家增加“分身”",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "复制高负载专家，形成冗余专家副本。",
+        "启发式调整专家在 GPU 与节点间的分配。",
+        "尽量把同组专家放在同一节点，减少跨节点传输。",
+        "适配不同规模 MoE，不只服务于 DeepSeek 模型。",
+        "多节点专家分布示例"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "多节点专家分布示例",
+          "path": "assets/image-5ad1fad51b82.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "EPLB 解决的是路由后的物理放置问题：让专家计算量和通信量更均衡。",
+      "id": "source-046",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 46,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 47,
+      "kind": "content",
+      "group": "deploy",
+      "title": "DualPipe + EPLB：编排时间，也编排负载",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DualPipe",
+        "像多条双向生产线，用别的任务填补等待时间。",
+        "EPLB",
+        "像专家排班系统，给热门专家增加副本并均衡分工。",
+        "共同目标",
+        "减少 GPU 空转，让扩展更多节点真正带来吞吐提升。",
+        "系统观点",
+        "大模型性能不仅取决于单卡算力，更取决于调度能否把计算、通信和负载拼成连续流水。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "用通俗类比帮助非专家建立系统直觉。",
+      "id": "source-047",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 47,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 48,
+      "kind": "content",
+      "group": "deploy",
+      "title": "3FS：为训练与推理提供共享存储层",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "180",
+        "存储节点",
+        "大型压测集群",
+        "500+",
+        "客户端节点",
+        "≈6.6TB/s",
+        "聚合读吞吐",
+        "训练背景流量下",
+        "大型 3FS 集群读压测吞吐"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "大型 3FS 集群读压测吞吐",
+          "path": "assets/image-69c4f2902eb1.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "3FS 利用 NVMe SSD 与 RDMA，提供去中心化、高吞吐、低延迟的共享文件系统。",
+      "id": "source-048",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 48,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 49,
+      "kind": "content",
+      "group": "deploy",
+      "title": "Smallpond：把数据准备变成训练流水线的一部分",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "分析引擎",
+        "基于 DuckDB 的列式存储与向量化执行。",
+        "与 3FS 协同",
+        "直接利用共享存储，避免反复搬迁数据。",
+        "GraySort 实测",
+        "110.5TB 数据排序耗时 30分14秒，平均 3.66TB/分钟。",
+        "范式变化",
+        "从“先处理后训练”转向“边处理边训练”。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文测试集群包含 25 个存储节点与 50 个计算节点。",
+      "id": "source-049",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 49,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 50,
+      "kind": "content",
+      "group": "deploy",
+      "title": "V3 / R1 在线推理：大规模跨节点专家并行",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "优化目标：更大吞吐、更低延迟。",
+        "Prefill：路由专家 EP32，MLA 与共享专家 DP32；部署单元为 4 节点。",
+        "Decode：路由专家 EP144，MLA 与共享专家 DP144；部署单元为 18 节点。",
+        "更大 overall batch 为每个专家提供足够 expert batch，提高 GEMM 效率。",
+        "DeepSeek 推理系统架构"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek 推理系统架构",
+          "path": "assets/image-b8ee87a27021.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "高度稀疏的 MoE 需要大 batch 才能让每个专家吃饱；这推动了跨节点 EP。",
+      "id": "source-050",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 50,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 51,
+      "kind": "content",
+      "group": "deploy",
+      "title": "计算通信重叠：Prefill 与 Decode 分别编排",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Prefill：双 batch 交错计算与通信",
+        "Decode：拆成五阶段流水线",
+        "思路",
+        "一个 batch 计算时掩盖另一个 batch 的通信；Decode 再把 Attention 拆阶段以匹配不同耗时。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "Prefill：双 batch 交错计算与通信",
+          "path": "assets/image-097823e9ff5e.png",
+          "contentType": "image/png"
+        },
+        {
+          "alt": "Decode：拆成五阶段流水线",
+          "path": "assets/image-6c2bccd11262.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "多机多卡引入通信不可避免，目标是把通信藏在有用计算后面。",
+      "id": "source-051",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 51,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 52,
+      "kind": "content",
+      "group": "deploy",
+      "title": "三类负载均衡器",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Prefill LB",
+        "均衡各 DP 的 core-attention 计算量与输入 token 数。",
+        "Decode LB",
+        "均衡 KV Cache 占用与请求数量。",
+        "Expert LB",
+        "均衡每张 GPU 接收的专家 dispatch 量，处理天然热点专家。",
+        "为什么重要",
+        "一个 GPU 过载会让其他 GPU 等待，集群性能由最慢的那个节点决定。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "计算负载、通信负载和 KV Cache 占用都需要动态平衡。",
+      "id": "source-052",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 52,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 53,
+      "kind": "content",
+      "group": "deploy",
+      "title": "线上规模：节点随昼夜负载动态调整",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "278",
+        "峰值节点",
+        "每节点 8×H800",
+        "226.75",
+        "平均节点",
+        "$87,072/天",
+        "假定租赁成本",
+        "$2 / GPU·小时",
+        "推理服务 H800 节点数量"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "推理服务 H800 节点数量",
+          "path": "assets/image-ff18a4dd747c.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "白天节点服务推理，夜间减少推理节点并释放给研究与训练。",
+      "id": "source-053",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 53,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 54,
+      "kind": "content",
+      "group": "deploy",
+      "title": "线上 Token 统计与理论收益",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "608B",
+        "输入 Token",
+        "56.3%",
+        "命中 KVCache 硬盘缓存",
+        "168B",
+        "输出 Token",
+        "20–22 tps",
+        "平均输出速率",
+        "原文估算",
+        "若全部 Token 按 R1 定价，理论日收入为 562,027 美元，成本利润率 545%；实际收入会因 V3 低价、免费流量与夜间折扣明显更低。",
+        "DeepSeek 成本与理论收益"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "DeepSeek 成本与理论收益",
+          "path": "assets/image-ad0e41f57732.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "明确区分理论收入估算与实际商业收入。",
+      "id": "source-054",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 54,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 55,
+      "kind": "content",
+      "group": "deploy",
+      "title": "第三部分小结：开源的是一套“效率栈”",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "模型",
+        "MLA · MoE · MTP",
+        "算子",
+        "FlashMLA · DeepGEMM",
+        "通信",
+        "DeepEP",
+        "调度",
+        "DualPipe · EPLB · Load Balancer",
+        "数据",
+        "3FS · Smallpond",
+        "核心记忆点",
+        "DeepSeek 的效率不是“便宜显卡训练出的奇迹”，而是从算法到基础设施逐层消除浪费。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "将开源周内容重新放回全栈结构中。",
+      "id": "source-055",
+      "section": "deployment-systems",
+      "source": {
+        "legacyIndex": 55,
+        "legacyGroup": "deploy"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 56,
+      "kind": "section",
+      "group": "practice",
+      "title": "其他推理模型",
+      "subtitle": "从架构差异到部署选型",
+      "sectionNumber": "04",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-056",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 56,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 57,
+      "kind": "content",
+      "group": "practice",
+      "title": "QwQ-32B：密集模型的本地推理路线",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "32B 密集模型，在数学、编程、通用能力、指令遵循与函数调用上表现突出。",
+        "集成 Agent 能力，可在工具使用和环境反馈中继续推理。",
+        "原文判断：能力可接近 DeepSeek-R1 与 o1-mini，且更适合本地部署。",
+        "在缺少 671B 算力时，原文建议优先考虑 QwQ-32B，而非 R1 蒸馏 32B。",
+        "QwQ-32B 基准测试"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "QwQ-32B 基准测试",
+          "path": "assets/image-bea607fb8fc0.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "该结论基于原文当时的模型与测试口径。",
+      "id": "source-057",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 57,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 58,
+      "kind": "content",
+      "group": "practice",
+      "title": "密集模型 vs MoE：没有绝对优劣",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "维度 密集模型（QwQ-32B） MoE（DeepSeek-R1）",
+        "计算 所有神经元参与，单 Token 计算成本高 只激活部分专家，计算效率高",
+        "连贯性 全模型共同处理上下文，推理连贯 依赖路由与专家协同",
+        "容量 参数扩展受算力与存储限制 可通过增加专家扩大总容量",
+        "系统 部署相对简单，适合本地 路由、负载均衡和通信复杂",
+        "场景 深度推理、阅读、算法设计 知识密集、大规模数据与云端服务"
+      ],
+      "tables": [
+        [
+          [
+            "维度",
+            "密集模型（QwQ-32B）",
+            "MoE（DeepSeek-R1）"
+          ],
+          [
+            "计算",
+            "所有神经元参与，单 Token 计算成本高",
+            "只激活部分专家，计算效率高"
+          ],
+          [
+            "连贯性",
+            "全模型共同处理上下文，推理连贯",
+            "依赖路由与专家协同"
+          ],
+          [
+            "容量",
+            "参数扩展受算力与存储限制",
+            "可通过增加专家扩大总容量"
+          ],
+          [
+            "系统",
+            "部署相对简单，适合本地",
+            "路由、负载均衡和通信复杂"
+          ],
+          [
+            "场景",
+            "深度推理、阅读、算法设计",
+            "知识密集、大规模数据与云端服务"
+          ]
+        ]
+      ],
+      "references": [],
+      "images": [],
+      "notes": "选择模型时同时考虑任务、数据、资源、预算与实时性。",
+      "id": "source-058",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 58,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 59,
+      "kind": "content",
+      "group": "practice",
+      "title": "Qwen3：把“思考”变成可切换模式",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "2025.4.29 开源：2 个 MoE 模型与 6 个稠密模型。",
+        "覆盖 0.6B–32B，以及 30B-A3B、235B-A22B 两个 MoE。",
+        "支持思考 / 非思考模式切换，由用户控制推理深度。",
+        "支持 MCP 与 Agent，覆盖 119 种语言和方言。",
+        "Qwen3 系列模型"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "Qwen3 系列模型",
+          "path": "assets/image-16f201e2c7bb.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "Qwen3 的混合思考模式把“规划者”和“执行者”能力放进同一模型。",
+      "id": "source-059",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 59,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 60,
+      "kind": "content",
+      "group": "practice",
+      "title": "Qwen3 选型：从端侧到云端",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "应用场景 模型 选择理由",
+        "本地测试 / 科研 0.6B / 1.7B 硬件要求低，快速实验",
+        "手机端侧 4B 性能与效率平衡",
+        "电脑 / 汽车端 8B 适合对话、语音助手",
+        "企业落地 14B / 32B 复杂任务能力更强",
+        "云端高并发 30B-A3B / 235B-A22B MoE 激活参数低，速度或能力优先",
+        "选型原则",
+        "端侧优先参数规模与延迟；企业优先任务质量；云端优先激活参数、吞吐与并发。"
+      ],
+      "tables": [
+        [
+          [
+            "应用场景",
+            "模型",
+            "选择理由"
+          ],
+          [
+            "本地测试 / 科研",
+            "0.6B / 1.7B",
+            "硬件要求低，快速实验"
+          ],
+          [
+            "手机端侧",
+            "4B",
+            "性能与效率平衡"
+          ],
+          [
+            "电脑 / 汽车端",
+            "8B",
+            "适合对话、语音助手"
+          ],
+          [
+            "企业落地",
+            "14B / 32B",
+            "复杂任务能力更强"
+          ],
+          [
+            "云端高并发",
+            "30B-A3B / 235B-A22B",
+            "MoE 激活参数低，速度或能力优先"
+          ]
+        ]
+      ],
+      "references": [],
+      "images": [],
+      "notes": "表格沿用原文的场景划分。",
+      "id": "source-060",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 60,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 61,
+      "kind": "content",
+      "group": "practice",
+      "title": "o3-mini：用推理强度交换质量与延迟",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "56%",
+        "人类偏好度",
+        "相对 o1-mini",
+        "−39%",
+        "重大错误率",
+        "复杂现实问题",
+        "7.7s",
+        "平均响应时间",
+        "比 o1-mini 快 24%",
+        "针对 STEM 优化，提供 low / medium / high 推理强度。",
+        "高推理强度在数学、科学与编码任务上明显提升。",
+        "结合 Python 工具可进一步提升 FrontierMath 表现。",
+        "o3-mini 数学能力"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "o3-mini 数学能力",
+          "path": "assets/image-d754acda54f5.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "数据来自原文引用的 o3-mini System Card 与官方资料。",
+      "id": "source-061",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 61,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 62,
+      "kind": "content",
+      "group": "practice",
+      "title": "模型比较：部署选择比榜单排名更重要",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek-R1 671B",
+        "能力与系统研究价值高；部署门槛、并行与运维复杂。",
+        "QwQ-32B",
+        "密集模型，本地落地友好；连贯推理强但计算成本不低。",
+        "Qwen3",
+        "参数范围广、混合思考与 Agent 能力，覆盖端侧到云端。",
+        "o3-mini",
+        "托管服务，推理强度可调；无需自建基础设施。",
+        "决策问题",
+        "是要掌控权重与数据、降低首 Token 延迟、提高高难任务准确率，还是减少部署与运维成本？"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "把模型选择从单一能力榜单转回真实业务约束。",
+      "id": "source-062",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 62,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 63,
+      "kind": "section",
+      "group": "practice",
+      "title": "理论研究与最佳实践",
+      "subtitle": "推理能力从哪里来，怎样用得更好",
+      "sectionNumber": "05",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-063",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 63,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 64,
+      "kind": "content",
+      "group": "practice",
+      "title": "优秀推理模型的五个条件",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "强 Base",
+        "基座模型必须先具备足够知识与潜在推理路径。",
+        "高质量数据",
+        "覆盖全面、难度均衡、结果可验证。",
+        "预训练渗透",
+        "在预训练后期加入推理数据。",
+        "奖励模型",
+        "能对结果乃至 CoT 进行针对性评分。",
+        "后训练",
+        "SFT 与 RL 都加入推理任务，兼顾能力与行为。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文综合 R1、Seed、Kimi 与 Qwen3 得出的训练要点。",
+      "id": "source-064",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 64,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 65,
+      "kind": "content",
+      "group": "practice",
+      "title": "四条训练路径的共同结构",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek-R1",
+        "R1-Zero → 冷启动 SFT → 推理 RL → 80万 SFT → 通用 RL",
+        "Seed-Thinking-v1.5",
+        "重投入训练数据、奖励模型、RL 算法与基础设施",
+        "Kimi-K1.5",
+        "多模态；强调覆盖、难度平衡与可客观评估的 RL Prompt",
+        "Qwen3",
+        "Long CoT 冷启动 → 推理 RL → 思考模式融合 → 通用 RL",
+        "共同点",
+        "强基座提供边界，数据定义问题空间，奖励塑造分布，SFT 与 RL 决定可用行为。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "不同团队的流程不同，但都围绕数据、奖励和多阶段后训练组织。",
+      "id": "source-065",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 65,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 66,
+      "kind": "content",
+      "group": "practice",
+      "title": "RL 是否真的扩展了推理能力？",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek-Math",
+        "RL 提升 Maj@K，却未提升 Pass@K：更像把正确答案推到更高概率，而非创造全新推理能力。",
+        "清华 + 上交研究",
+        "RL 模型的大多数推理路径已存在于 Base 模型采样分布；RL 让高奖励路径更容易被采样。",
+        "边界",
+        "RL 提升稳定性和效率，但探索边界可能仍受 Base 模型限制。",
+        "RL 对 Pass@K 与 Maj@K 的影响"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "RL 对 Pass@K 与 Maj@K 的影响",
+          "path": "assets/image-001ebcde8626.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "蒸馏可能扩展小模型的可达边界，因为它注入了来自更强模型的新轨迹。",
+      "id": "source-066",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 66,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 67,
+      "kind": "content",
+      "group": "practice",
+      "title": "Underthinking：更长不一定更对",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "+225%",
+        "错误答案 Token 消耗",
+        "相对正确答案",
+        "+418%",
+        "错误答案思路切换",
+        "频率增加",
+        "正确与错误回答的 Token 与思路切换",
+        "现象",
+        "模型可能很早就走上正确路线，却浅尝辄止、频繁换路，后续数千 Token 只增加成本而不增加正确率。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "正确与错误回答的 Token 与思路切换",
+          "path": "assets/image-9d14957b2593.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "数据来自原文引用的 MATH500、GPQA Diamond 与 AIME2024 实验。",
+      "id": "source-067",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 67,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 68,
+      "kind": "content",
+      "group": "practice",
+      "title": "错误回答中，常常已经出现正确思路",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        ">70%",
+        "错误回答",
+        "至少包含一个正确思路",
+        ">50%",
+        "10%以上思路正确",
+        "错误回答中存在正确推理路径",
+        "问题不是完全不会",
+        "模型需要学会识别值得继续的路径，并减少过早放弃。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "错误回答中存在正确推理路径",
+          "path": "assets/image-c0c0624c490a.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "这为解码阶段干预提供了空间：不改模型参数，也可能改善答案质量。",
+      "id": "source-068",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 68,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 69,
+      "kind": "content",
+      "group": "practice",
+      "title": "TIP：对过早思路切换施加惩罚",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Thought Switching Penalty 类似“至少沿当前方法再尝试一会儿”。",
+        "检测 “Alternatively…” 等切换关键词，降低其生成概率。",
+        "通过惩罚强度 α 与持续时间 β 控制抑制程度。",
+        "无需重新训练，只调整解码过程。",
+        "41.7→45.8%",
+        "AIME2024 准确率",
+        "72.4→68.2",
+        "UT Score",
+        "TIP 提高推理专注度"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "TIP 提高推理专注度",
+          "path": "assets/image-7ca4533fa4d7.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "原文实验对象为 QwQ-32B-Preview。",
+      "id": "source-069",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 69,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 70,
+      "kind": "content",
+      "group": "practice",
+      "title": "简洁解码：并行生成，选择最短答案",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "1",
+        "同一问题并行运行模型 5 次",
+        "2",
+        "比较候选答案的 Token 数",
+        "3",
+        "选择最短且满足格式要求的答案",
+        "+6%–7%",
+        "AIME2024 准确率",
+        "原文初步实验",
+        "更快",
+        "相对 Consensus Decoding",
+        "提醒",
+        "“短”只是统计启发式，不是普适真理；实际系统仍需结合可验证性、格式与安全约束。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "该观察来自 Alex Dimakis：推理模型的错误答案往往更长。",
+      "id": "source-070",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 70,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 71,
+      "kind": "content",
+      "group": "practice",
+      "title": "推理模型 Prompt：目标清楚，比“请逐步思考”更重要",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "简洁明确",
+        "直接说明目标，不堆叠无关角色设定与冗长背景。",
+        "避免 CoT 提示",
+        "模型已内置推理能力，不必反复要求“一步一步思考”。",
+        "清楚分隔",
+        "用 Markdown、XML 标签和标题区分输入区域。",
+        "先零样本",
+        "复杂格式需要时再增加严格匹配的示例。",
+        "明确约束",
+        "列出预算、长度、工具、格式与禁止项。",
+        "定义成功",
+        "说明可验证的完成标准，让模型围绕目标优化。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "原文还提到 developer message 与 Markdown 输出开关，这些依具体 API 版本而定。",
+      "id": "source-071",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 71,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 72,
+      "kind": "content",
+      "group": "practice",
+      "title": "推理模型做规划，非推理模型做执行",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "推理模型",
+        "适合模糊问题、复杂决策、可靠性要求高的规划任务。",
+        "非推理模型",
+        "适合定义清楚、延迟敏感、成本优先的大规模执行任务。",
+        "组合工作流",
+        "让推理模型拆解与验收，让非推理模型批量执行；把昂贵推理用在真正困难的节点。",
+        "推理模型与非推理模型组合"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "推理模型与非推理模型组合",
+          "path": "assets/image-c9c3caa8fc71.png",
+          "contentType": "image/png"
+        }
+      ],
+      "notes": "两类模型没有绝对优劣，关键是把任务分层。",
+      "id": "source-072",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 72,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 73,
+      "kind": "content",
+      "group": "practice",
+      "title": "最终记住这四点",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "① 方法",
+        "R1 用少量冷启动、两阶段 RL、拒绝采样 SFT 与蒸馏形成新训练范式。",
+        "② 系统",
+        "MLA、MoE、FP8 与开源基础设施共同消除显存、通信和调度浪费。",
+        "③ 部署",
+        "32B、量化 671B 与 FP8 671B 是三种完全不同的工程问题。",
+        "④ 实践",
+        "更长思考不必然更正确；清楚目标、合理选模与解码策略同样重要。"
+      ],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "结束主体内容，随后进入参考资料附录。",
+      "id": "source-073",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 73,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    },
+    {
+      "index": 74,
+      "kind": "section",
+      "group": "practice",
+      "title": "参考资料附录",
+      "subtitle": "来源与延伸阅读",
+      "sectionNumber": "A",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [],
+      "notes": "",
+      "id": "source-074",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 74,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 75,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 1–16",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "DeepSeek-R1论文速读 from 吃果冻不吐果冻皮",
+        "打开来源 ↗",
+        "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning from Arxiv",
+        "新研究揭示DeepSeek/o3弱点：频繁切换思路放弃正确方向，最短答案往往就是对的 from 微信公众号",
+        "DeepSeek独立发现o1核心思路，OpenAI首席研究官亲自证实 from 微信公众号",
+        "OpenAl o3-mini System Card from OpenAI官网",
+        "OpenAI推o3-mini新模型，被DeepSeek逼急？定价仍打不过 from 微信公众号",
+        "o3-mini上线，性能未能全面超越DeepSeek R1 from PConline要闻",
+        "OpenAI o3-mini 系统说明书（中文）from 首席AI分享圈",
+        "OpenAI o3-mini from OpenAI官网",
+        "首个OpenAI免费推理模型o3-mini发布 from 量子位",
+        "仅需一万块钱！清华团队靠强化学习让 7B模型数学打败GPT-4o from 微信公众号",
+        "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+        "OpenAI紧急直播，ChatGPT疯狂开挂「深度研究」！10分钟爆肝万字现AGI雏形，刷榜人类最后考试 from 微信公众号",
+        "KTransformers v0.2.4: 多并发支持，Xeon6+MRDIMM 加持下单机单卡环境下四并发超过 40 tokens/s from 知乎",
+        "Thoughts Are All Over the Place: On the Underthinking of o1-Like LLMs from Arxiv",
+        "聊聊DeepSeek-R1的技术路径 from 吃果冻不吐果冻皮"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "DeepSeek-R1论文速读 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/w_o-HmYJFU4iz6UQ-qdkRg",
+          "number": 1
+        },
+        {
+          "text": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning from Arxiv",
+          "url": "https://arxiv.org/pdf/2501.12948",
+          "number": 2
+        },
+        {
+          "text": "新研究揭示DeepSeek/o3弱点：频繁切换思路放弃正确方向，最短答案往往就是对的 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/6oejP8sKLAHGeD2esUZPcA",
+          "number": 3
+        },
+        {
+          "text": "DeepSeek独立发现o1核心思路，OpenAI首席研究官亲自证实 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/jouZV3XxtljuRXJh42_q-A",
+          "number": 4
+        },
+        {
+          "text": "OpenAl o3-mini System Card from OpenAI官网",
+          "url": "https://cdn.openai.com/o3-mini-system-card.pdf",
+          "number": 5
+        },
+        {
+          "text": "OpenAI推o3-mini新模型，被DeepSeek逼急？定价仍打不过 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/amwvaACr6WvWwjeAdRWa5g",
+          "number": 6
+        },
+        {
+          "text": "o3-mini上线，性能未能全面超越DeepSeek R1 from PConline要闻",
+          "url": "https://www.pconline.com.cn/focus/1875/18753020.html",
+          "number": 7
+        },
+        {
+          "text": "OpenAI o3-mini 系统说明书（中文）from 首席AI分享圈",
+          "url": "https://www.aisharenet.com/openai-o3-mini-xiban/",
+          "number": 8
+        },
+        {
+          "text": "OpenAI o3-mini from OpenAI官网",
+          "url": "https://openai.com/index/openai-o3-mini/",
+          "number": 9
+        },
+        {
+          "text": "首个OpenAI免费推理模型o3-mini发布 from 量子位",
+          "url": "https://www.qbitai.com/2025/02/249929.html",
+          "number": 10
+        },
+        {
+          "text": "仅需一万块钱！清华团队靠强化学习让 7B模型数学打败GPT-4o from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/s-DeQCAX1gth82YkABxLLA",
+          "number": 11
+        },
+        {
+          "text": "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/jJgStm-BrbROrK0wb2m3hg",
+          "number": 12
+        },
+        {
+          "text": "OpenAI紧急直播，ChatGPT疯狂开挂「深度研究」！10分钟爆肝万字现AGI雏形，刷榜人类最后考试 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/9eEBM7U7FBfpOGtLXeUfEw",
+          "number": 13
+        },
+        {
+          "text": "KTransformers v0.2.4: 多并发支持，Xeon6+MRDIMM 加持下单机单卡环境下四并发超过 40 tokens/s from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1890755315215095344",
+          "number": 14
+        },
+        {
+          "text": "Thoughts Are All Over the Place: On the Underthinking of o1-Like LLMs from Arxiv",
+          "url": "https://arxiv.org/abs/2501.18585",
+          "number": 15
+        },
+        {
+          "text": "聊聊DeepSeek-R1的技术路径 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/LcsL7gRe4MtIRWCk2fJ0KQ",
+          "number": 16
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-075",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 75,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 76,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 17–32",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Run DeepSeek R1Dynamic 1.58-bit from Unsloth AI",
+        "打开来源 ↗",
+        "如何评价DeepSeek等大模型在中科院物理所理论竞赛中的表现 from 知乎",
+        "部署满血DeepSeek R1的避坑指南-vLLM 0.7.1 from 微信公众号",
+        "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+        "昇腾 910B 部署满血 DeepSeek-R1 from 吃果冻不吐果冻皮",
+        "Ollama vs. llama.cpp实测对比 from Software 2.0",
+        "4090单卡跑满血版DeepSeek-R1，清华团队开源项目再破大模型推理门槛 from 微信公众号",
+        "什么配置能本地部署并运行满血617B的DeepSeek-R1？from 知乎",
+        "DeepSeek-R1模型推理 from 昇腾社区",
+        "DeepSeek-R1满血蒸馏全适配：国产 GPU 、全平台 & 多机分布式 from 吃果冻不吐果冻皮",
+        "清华开源KTransformers-让24GB显卡流畅运行满血DeepSeek-R1 from 吃果冻不吐果冻皮",
+        "deepseek技术解读：从V3到R1的MoE架构创新 from 知乎",
+        "DeepSeek揭秘R1官方同款部署设置，温度=0.6！OpenAI推理指南同时上线 from 微信公众号",
+        "部署DeepSeek-R1最佳体验而推荐的设置 from Twitter",
+        "Reasoning best practices from OpenAI官方文档",
+        "GPT-4/o1-level Local VSCode Copilot on a Desktop with only 24GB VRAM from Github"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "Run DeepSeek R1Dynamic 1.58-bit from Unsloth AI",
+          "url": "https://unsloth.ai/blog/deepseekr1-dynamic",
+          "number": 17
+        },
+        {
+          "text": "如何评价DeepSeek等大模型在中科院物理所理论竞赛中的表现 from 知乎",
+          "url": "https://www.zhihu.com/question/10879827313/answer/89661484087",
+          "number": 18
+        },
+        {
+          "text": "部署满血DeepSeek R1的避坑指南-vLLM 0.7.1 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/Fdh80BW9_1umCVQFyYIvCA",
+          "number": 19
+        },
+        {
+          "text": "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/M1PkDDK3MkoiJ5SXvbzPVA",
+          "number": 20
+        },
+        {
+          "text": "昇腾 910B 部署满血 DeepSeek-R1 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/nMCzOOo_5D5uCeV7oVrOpg",
+          "number": 21
+        },
+        {
+          "text": "Ollama vs. llama.cpp实测对比 from Software 2.0",
+          "url": "http://www.hubwiz.com/blog/ollama-vs-llama-cpp-performance-comparison/",
+          "number": 22
+        },
+        {
+          "text": "4090单卡跑满血版DeepSeek-R1，清华团队开源项目再破大模型推理门槛 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/UjsaPDeCfW8QUYTCUZmVxA",
+          "number": 23
+        },
+        {
+          "text": "什么配置能本地部署并运行满血617B的DeepSeek-R1？from 知乎",
+          "url": "https://www.zhihu.com/question/12032876690/answer/99802795670",
+          "number": 24
+        },
+        {
+          "text": "DeepSeek-R1模型推理 from 昇腾社区",
+          "url": "https://www.hiascend.com/software/modelzoo/models/detail/68457b8a51324310aad9a0f55c3e56e3",
+          "number": 25
+        },
+        {
+          "text": "DeepSeek-R1满血蒸馏全适配：国产 GPU 、全平台 & 多机分布式 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/kcMEJU6AAo1-RvqYGseyVA",
+          "number": 26
+        },
+        {
+          "text": "清华开源KTransformers-让24GB显卡流畅运行满血DeepSeek-R1 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/IOAm_H-r6GpLuB5QcXLffQ",
+          "number": 27
+        },
+        {
+          "text": "deepseek技术解读：从V3到R1的MoE架构创新 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/22496725607",
+          "number": 28
+        },
+        {
+          "text": "DeepSeek揭秘R1官方同款部署设置，温度=0.6！OpenAI推理指南同时上线 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/M7DOriZntI5RjxCliUVyug",
+          "number": 29
+        },
+        {
+          "text": "部署DeepSeek-R1最佳体验而推荐的设置 from Twitter",
+          "url": "https://x.com/deepseek_ai/status/1890324295181824107",
+          "number": 30
+        },
+        {
+          "text": "Reasoning best practices from OpenAI官方文档",
+          "url": "https://platform.openai.com/docs/guides/reasoning-best-practices",
+          "number": 31
+        },
+        {
+          "text": "GPT-4/o1-level Local VSCode Copilot on a Desktop with only 24GB VRAM from Github",
+          "url": "https://github.com/kvcache-ai/ktransformers/blob/main/doc/en/DeepseekR1_V3_tutorial.md",
+          "number": 32
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-076",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 76,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 77,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 33–48",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "配这种CPU，GPU单卡就能跑满血DeepSeek-R1，至强+AMX让预填充速度起飞 from 量子位",
+        "打开来源 ↗",
+        "什么配置能本地部署并运行满血671B的DeepSeek-R1？from 知乎",
+        "全新混合架构，显卡需求超低！教你轻松部署DeepSeek-R1全参数Q4量化，这就是Ktransformers from Bilibili",
+        "vLLM 部署DeepSeek-R1 from MKY-技术驿站",
+        "本地部署DeepSeek-R1-Distill-Qwen-32B，输出仅有</think>，没有<think> from Github issues",
+        "deepseek r1满血版本部署 from 微信公众号",
+        "如何在本地部署DeepSeek-R1模型？from 知乎",
+        "r1满血版部署后推理很慢 from Github issues",
+        "英伟达系列显卡大解析，应当如何选择，含架构技术和性能对比带你解决疑惑 from 博客园",
+        "算力平台：Nvidia H20 的实用价值 from CSDN",
+        "分布式推理和服务 from vLLM官方文档",
+        "Eval-Scope大模型压力测试 from 知乎",
+        "DeepSeek发新成果。梁文锋亲自参与，实习生挑大梁，显著加速AI训练推理 from 微信公众号",
+        "实测告诉你：DeepSeek-R1 7B、32B、671B差距有多大？from 微信公众号",
+        "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+        "美团开源首发INT8无损满血版DeepSeek R1 from 吃果冻不吐果冻皮"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "配这种CPU，GPU单卡就能跑满血DeepSeek-R1，至强+AMX让预填充速度起飞 from 量子位",
+          "url": "https://www.qbitai.com/2025/02/254031.html",
+          "number": 33
+        },
+        {
+          "text": "什么配置能本地部署并运行满血671B的DeepSeek-R1？from 知乎",
+          "url": "https://www.zhihu.com/question/12032876690/answer/99802795670",
+          "number": 34
+        },
+        {
+          "text": "全新混合架构，显卡需求超低！教你轻松部署DeepSeek-R1全参数Q4量化，这就是Ktransformers from Bilibili",
+          "url": "https://www.bilibili.com/video/BV1qRK7eDEXT",
+          "number": 35
+        },
+        {
+          "text": "vLLM 部署DeepSeek-R1 from MKY-技术驿站",
+          "url": "https://www.cnblogs.com/menkeyi/p/18707043",
+          "number": 36
+        },
+        {
+          "text": "本地部署DeepSeek-R1-Distill-Qwen-32B，输出仅有</think>，没有<think> from Github issues",
+          "url": "https://github.com/deepseek-ai/DeepSeek-R1/issues/352",
+          "number": 37
+        },
+        {
+          "text": "deepseek r1满血版本部署 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/kUwgNtDN16qm82h8FWu31g",
+          "number": 38
+        },
+        {
+          "text": "如何在本地部署DeepSeek-R1模型？from 知乎",
+          "url": "https://www.zhihu.com/question/10630134422/answer/88536525709",
+          "number": 39
+        },
+        {
+          "text": "r1满血版部署后推理很慢 from Github issues",
+          "url": "https://github.com/deepseek-ai/DeepSeek-R1/issues/346",
+          "number": 40
+        },
+        {
+          "text": "英伟达系列显卡大解析，应当如何选择，含架构技术和性能对比带你解决疑惑 from 博客园",
+          "url": "https://www.cnblogs.com/ting1/p/17994913",
+          "number": 41
+        },
+        {
+          "text": "算力平台：Nvidia H20 的实用价值 from CSDN",
+          "url": "https://blog.csdn.net/Ai17316391579/article/details/142926565",
+          "number": 42
+        },
+        {
+          "text": "分布式推理和服务 from vLLM官方文档",
+          "url": "https://docs.vllm.ai/en/latest/serving/distributed_serving.html",
+          "number": 43
+        },
+        {
+          "text": "Eval-Scope大模型压力测试 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/24211984632",
+          "number": 44
+        },
+        {
+          "text": "DeepSeek发新成果。梁文锋亲自参与，实习生挑大梁，显著加速AI训练推理 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/n2Yey25xlkivxCTZjYgcSw",
+          "number": 45
+        },
+        {
+          "text": "实测告诉你：DeepSeek-R1 7B、32B、671B差距有多大？from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/AHHKXUSHrhfKNArX7c8ikg",
+          "number": 46
+        },
+        {
+          "text": "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/OZmMTW4JyiP4GWkzShlqAg",
+          "number": 47
+        },
+        {
+          "text": "美团开源首发INT8无损满血版DeepSeek R1 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/qrFuU2dRkGQf1Y6-yGf8hQ",
+          "number": 48
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-077",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 77,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 78,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 49–64",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "Qwen开源QwQ-32B，“小”模型性能比肩DeepSeek-R1 from 微信公众号",
+        "打开来源 ↗",
+        "阿里发布开源推理模型 QwQ-32B，支持消费级显卡本地部署，有哪些技术亮点？from 知乎",
+        "QwQ-32B: Embracing the Power of Reinforcement Learning from Qwen官方文档",
+        "通义QwQ-32B+Milvus，消费级显卡布满血大模型与RAG的时代来了 from 微信公众号",
+        "DeepSeek推理成本需要的相关概念：Throughput、TPOT、TTFT from 吃果冻不吐果冻皮",
+        "H20 141GB DeepSeek实测数据，性价比最高的原生满血版一体机 from 微信公众号",
+        "实测单卡5090D部署满血DeepSeek-R1过程 from 知乎",
+        "DeepSeek R1私有部署GPU选择指南（英伟达A100、H100、A800、H800、H20系列）from 微信公众号",
+        "满血DeepSeek-R1 671B 英伟达H20单机/双机FP8精度并发压力测试 from 微信公众号",
+        "吞吐量破10000tokens/s，VLLM 0.8.1版本驱动下的Deepseek-r1 671B from 微信公众号",
+        "DeepSeek昨夜上新！新旧版V3对比实测，代码能力飙升，震惊海外用户 from 微信公众号",
+        "AMD跑DeepSeek性能超H200！128并发Token间延迟不超50ms，吞吐量达H200五倍 from 微信公众号",
+        "深入QwQ，工具调用、压测和调优 from 微信公众号",
+        "一文了解DeepSeek及应用场景 from 吃果冻不吐果冻皮",
+        "企业级模型推理部署工具vllm使用指南 - 部署最新deepseek-v3-0324模型 from 微信公众号",
+        "DS推理：原生FP8、4算力，B200是h200的5倍 from 微信公众号"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "Qwen开源QwQ-32B，“小”模型性能比肩DeepSeek-R1 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/kcifPYZ9xErdj8Irnb0Qww",
+          "number": 49
+        },
+        {
+          "text": "阿里发布开源推理模型 QwQ-32B，支持消费级显卡本地部署，有哪些技术亮点？from 知乎",
+          "url": "https://www.zhihu.com/question/14188303635/answer/117450083650",
+          "number": 50
+        },
+        {
+          "text": "QwQ-32B: Embracing the Power of Reinforcement Learning from Qwen官方文档",
+          "url": "https://qwenlm.github.io/zh/blog/qwq-32b/",
+          "number": 51
+        },
+        {
+          "text": "通义QwQ-32B+Milvus，消费级显卡布满血大模型与RAG的时代来了 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/hECwWx1AOF0HM8TCpNZo8Q",
+          "number": 52
+        },
+        {
+          "text": "DeepSeek推理成本需要的相关概念：Throughput、TPOT、TTFT from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/2MlMjmF1I9H2jzHcgEGU3A",
+          "number": 53
+        },
+        {
+          "text": "H20 141GB DeepSeek实测数据，性价比最高的原生满血版一体机 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/AGCYnNNXPRUCvvPR7VW4Fg",
+          "number": 54
+        },
+        {
+          "text": "实测单卡5090D部署满血DeepSeek-R1过程 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/30877637895",
+          "number": 55
+        },
+        {
+          "text": "DeepSeek R1私有部署GPU选择指南（英伟达A100、H100、A800、H800、H20系列）from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/l3OZkrWERGv6US2PRgkYsQ",
+          "number": 56
+        },
+        {
+          "text": "满血DeepSeek-R1 671B 英伟达H20单机/双机FP8精度并发压力测试 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/a6I6qS03Y2T4awfxOmempA",
+          "number": 57
+        },
+        {
+          "text": "吞吐量破10000tokens/s，VLLM 0.8.1版本驱动下的Deepseek-r1 671B from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/T4lcp5go26NCkgskKP1Nzg",
+          "number": 58
+        },
+        {
+          "text": "DeepSeek昨夜上新！新旧版V3对比实测，代码能力飙升，震惊海外用户 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/zNgniCBrXDqx1inQJ9bEdA",
+          "number": 59
+        },
+        {
+          "text": "AMD跑DeepSeek性能超H200！128并发Token间延迟不超50ms，吞吐量达H200五倍 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/dtw0nXl5WVKeC_nrhUSYkg",
+          "number": 60
+        },
+        {
+          "text": "深入QwQ，工具调用、压测和调优 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/twU0icBPmt27pqL8GcIw7Q",
+          "number": 61
+        },
+        {
+          "text": "一文了解DeepSeek及应用场景 from 吃果冻不吐果冻皮",
+          "url": "https://mp.weixin.qq.com/s/rTwtVAcMYPaSx570TRhYqA",
+          "number": 62
+        },
+        {
+          "text": "企业级模型推理部署工具vllm使用指南 - 部署最新deepseek-v3-0324模型 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/oUltX6VIfqhgdOVGxV_MOA",
+          "number": 63
+        },
+        {
+          "text": "DS推理：原生FP8、4算力，B200是h200的5倍 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/eq9ae0bhBATRD0LTjiKQhA",
+          "number": 64
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-078",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 78,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 79,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 65–80",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "K8s + vLLM & Ray：DeepSeek-r1 671B 分布式推理部署实践 from 微信公众号",
+        "打开来源 ↗",
+        "H200部署DeepSeek R1，SGLang调优性能提升2倍，每秒狂飙4000+ Tokens from 知乎",
+        "Understanding Reasoning LLMs from magazine",
+        "图解推理大模型 from 知乎",
+        "大模型慢思考技术探讨 from 微信公众号",
+        "DeepSeek开源周技术全景 from 博客园",
+        "DeepSeek开源周总结和感悟 from 知乎",
+        "Deepseek开源周解读 from 芯语",
+        "DeepSeek: FlashMLA代码解析 from 知乎",
+        "DeepSeek 开源 DeepGEMM——极致高效的 FP8 矩阵计算库 from 知乎",
+        "DeepSeek-V3 / R1 推理系统概览 from 知乎",
+        "陈巍：DeepSeek 开源Day（1）-FlashMLA 深入分析 from 知乎",
+        "陈巍：DeepSeek 开源Day（2）DeepEP深入分析 from 知乎",
+        "陈巍：DeepSeek 开源Day（3）DeepGEMM深入分析 from 知乎",
+        "陈巍：DeepSeek 开源Day（4）DualPipe&EPLB深入分析 from 知乎",
+        "陈巍：DeepSeek 开源Day（5）3FS&smallpond深入分析 from 知乎"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "K8s + vLLM & Ray：DeepSeek-r1 671B 分布式推理部署实践 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/VLW9WruGA8v2Y005fEUTtQ",
+          "number": 65
+        },
+        {
+          "text": "H200部署DeepSeek R1，SGLang调优性能提升2倍，每秒狂飙4000+ Tokens from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/30270477130",
+          "number": 66
+        },
+        {
+          "text": "Understanding Reasoning LLMs from magazine",
+          "url": "https://magazine.sebastianraschka.com/p/understanding-reasoning-llms",
+          "number": 67
+        },
+        {
+          "text": "图解推理大模型 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/22625849976",
+          "number": 68
+        },
+        {
+          "text": "大模型慢思考技术探讨 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/QZowALF-wQAu7cta-uT7Qg",
+          "number": 69
+        },
+        {
+          "text": "DeepSeek开源周技术全景 from 博客园",
+          "url": "https://www.cnblogs.com/txw1958/p/18743468",
+          "number": 70
+        },
+        {
+          "text": "DeepSeek开源周总结和感悟 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26608701724",
+          "number": 71
+        },
+        {
+          "text": "Deepseek开源周解读 from 芯语",
+          "url": "https://www.eet-china.com/mp/a385985.html",
+          "number": 72
+        },
+        {
+          "text": "DeepSeek: FlashMLA代码解析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26269071923",
+          "number": 73
+        },
+        {
+          "text": "DeepSeek 开源 DeepGEMM——极致高效的 FP8 矩阵计算库 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26441187314",
+          "number": 74
+        },
+        {
+          "text": "DeepSeek-V3 / R1 推理系统概览 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/27181462601",
+          "number": 75
+        },
+        {
+          "text": "陈巍：DeepSeek 开源Day（1）-FlashMLA 深入分析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26031898869",
+          "number": 76
+        },
+        {
+          "text": "陈巍：DeepSeek 开源Day（2）DeepEP深入分析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26204046487",
+          "number": 77
+        },
+        {
+          "text": "陈巍：DeepSeek 开源Day（3）DeepGEMM深入分析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26437292382",
+          "number": 78
+        },
+        {
+          "text": "陈巍：DeepSeek 开源Day（4）DualPipe&EPLB深入分析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26744800336",
+          "number": 79
+        },
+        {
+          "text": "陈巍：DeepSeek 开源Day（5）3FS&smallpond深入分析 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26958884790",
+          "number": 80
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-079",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 79,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 80,
+      "kind": "references",
+      "group": "practice",
+      "title": "参考资料 81–95",
+      "subtitle": "",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [
+        "陈巍：DeepSeek 开源Day（6）推理系统概览解读 from 知乎",
+        "打开来源 ↗",
+        "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+        "DeepSeek 开源周，简单解读第二篇开源工作：DeepEP from 知乎",
+        "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+        "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+        "阿里Qwen3深夜开源！8款模型、集成MCP，性能超DeepSeek-R1 from 知乎",
+        "Qwen3 技术报告解读 from 微信公众号",
+        "字节开源深度研究助手 DeerFlow from 知乎",
+        "Lilian Weng 最新万字长文：揭秘大模型「思考」的奥秘 from 知乎",
+        "DeepSeek-V3再发论文，梁文锋署名，低成本训练大模型的秘密揭开了 from 微信公众号",
+        "Qwen3技术报告首次全公开！“混合推理模型”是这样炼成的 from 知乎",
+        "新版DeepSeek-R1编程能力暴涨，实测直逼Claude 4 from 微信公众号",
+        "你永远叫不醒装睡的大模型！多轮对话全军覆没，性能暴跌39% from 微信公众号"
+      ],
+      "tables": [],
+      "references": [
+        {
+          "text": "陈巍：DeepSeek 开源Day（6）推理系统概览解读 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/27264662709",
+          "number": 81
+        },
+        {
+          "text": "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/OZmMTW4JyiP4GWkzShlqAg",
+          "number": 82
+        },
+        {
+          "text": "DeepSeek 开源周，简单解读第二篇开源工作：DeepEP from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/26177800424",
+          "number": 83
+        },
+        {
+          "text": "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/W9tmlnlb70NetSouv7uh3A",
+          "number": 84
+        },
+        {
+          "text": "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/Bct9trDxvOYzoHsCchJ-ow",
+          "number": 85
+        },
+        {
+          "text": "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/W9tmlnlb70NetSouv7uh3A",
+          "number": 86
+        },
+        {
+          "text": "阿里Qwen3深夜开源！8款模型、集成MCP，性能超DeepSeek-R1 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1900514008089494066",
+          "number": 87
+        },
+        {
+          "text": "Qwen3 技术报告解读 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/PLf6nHyvhh2gU-Ip-eqEcg",
+          "number": 88
+        },
+        {
+          "text": "字节开源深度研究助手 DeerFlow from 知乎",
+          "url": "https://www.zhihu.com/pin/1905048590931456649",
+          "number": 89
+        },
+        {
+          "text": "Lilian Weng 最新万字长文：揭秘大模型「思考」的奥秘 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1907237397969764822",
+          "number": 90
+        },
+        {
+          "text": "DeepSeek-V3再发论文，梁文锋署名，低成本训练大模型的秘密揭开了 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/QHdKBoHfIwhU4j6f5UoRBw",
+          "number": 91
+        },
+        {
+          "text": "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/Bct9trDxvOYzoHsCchJ-ow",
+          "number": 92
+        },
+        {
+          "text": "Qwen3技术报告首次全公开！“混合推理模型”是这样炼成的 from 知乎",
+          "url": "https://zhuanlan.zhihu.com/p/1906057666490507847",
+          "number": 93
+        },
+        {
+          "text": "新版DeepSeek-R1编程能力暴涨，实测直逼Claude 4 from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/lzrhUmzRUN41rIFq606urg",
+          "number": 94
+        },
+        {
+          "text": "你永远叫不醒装睡的大模型！多轮对话全军覆没，性能暴跌39% from 微信公众号",
+          "url": "https://mp.weixin.qq.com/s/MkhQseSajFnnrn0M_EtCSg",
+          "number": 95
+        }
+      ],
+      "images": [],
+      "notes": "参考资料标题与链接来自飞书原文。",
+      "id": "source-080",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 80,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "full"
+      ]
+    },
+    {
+      "index": 81,
+      "kind": "closing",
+      "group": "practice",
+      "title": "Thanks",
+      "subtitle": "问题与讨论",
+      "sectionNumber": "",
+      "author": "",
+      "institute": "",
+      "date": "",
+      "lines": [],
+      "tables": [],
+      "references": [],
+      "images": [
+        {
+          "alt": "华中师范大学校徽",
+          "path": "assets/image-45124941043e.jpg",
+          "contentType": "image/jpeg"
+        }
+      ],
+      "notes": "可围绕训练范式、部署硬件、系统优化与模型选型展开讨论。",
+      "id": "source-081",
+      "section": "comparison-practice",
+      "source": {
+        "legacyIndex": 81,
+        "legacyGroup": "practice"
+      },
+      "includeIn": [
+        "presentation",
+        "full"
+      ]
+    }
+  ]
+}

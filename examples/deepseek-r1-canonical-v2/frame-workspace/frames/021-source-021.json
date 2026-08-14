@@ -1,0 +1,40 @@
+{
+  "index": 21,
+  "kind": "content",
+  "group": "model",
+  "title": "第一部分小结：R1 的方法组合",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "强基座",
+    "DeepSeek-V3",
+    "+",
+    "少量冷启动",
+    "数千 CoT",
+    "两阶段 RL",
+    "推理 → 全场景",
+    "拒绝采样",
+    "80 万 SFT",
+    "→",
+    "R1 / 蒸馏模型",
+    "核心记忆点",
+    "新范式的关键不是“不要 SFT”，而是让 SFT、RL、奖励与系统优化各自承担最适合的角色。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "在进入部署前，用一张图把训练故事收束。",
+  "id": "source-021",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 21,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

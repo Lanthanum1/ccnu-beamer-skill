@@ -1,0 +1,38 @@
+{
+  "index": 29,
+  "kind": "content",
+  "group": "deploy",
+  "title": "蒸馏模型的 think 标签问题",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "早期模板可能只输出结束标签 ``，没有开始标签 ``。",
+    "仅补开始标签但缺少结束标签仍会影响解析。",
+    "新版 LLaMA-Factory 已支持 Distill-Qwen-32B 模板。",
+    "模板能保证标签结构，但思考区域可能为空：格式正确不等于一定进行了长推理。",
+    "R1 蒸馏模型的思考过程示例"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "R1 蒸馏模型的思考过程示例",
+      "path": "assets/image-2e074aba2be3.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "服务端需要对模型输出协议做健壮解析，不能只依赖字符串截取。",
+  "id": "source-029",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 29,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

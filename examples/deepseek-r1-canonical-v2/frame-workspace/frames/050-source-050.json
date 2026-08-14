@@ -1,0 +1,38 @@
+{
+  "index": 50,
+  "kind": "content",
+  "group": "deploy",
+  "title": "V3 / R1 在线推理：大规模跨节点专家并行",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "优化目标：更大吞吐、更低延迟。",
+    "Prefill：路由专家 EP32，MLA 与共享专家 DP32；部署单元为 4 节点。",
+    "Decode：路由专家 EP144，MLA 与共享专家 DP144；部署单元为 18 节点。",
+    "更大 overall batch 为每个专家提供足够 expert batch，提高 GEMM 效率。",
+    "DeepSeek 推理系统架构"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "DeepSeek 推理系统架构",
+      "path": "assets/image-b8ee87a27021.jpg",
+      "contentType": "image/jpeg"
+    }
+  ],
+  "notes": "高度稀疏的 MoE 需要大 batch 才能让每个专家吃饱；这推动了跨节点 EP。",
+  "id": "source-050",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 50,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

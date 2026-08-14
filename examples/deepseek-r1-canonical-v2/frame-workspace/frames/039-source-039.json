@@ -1,0 +1,38 @@
+{
+  "index": 39,
+  "kind": "content",
+  "group": "deploy",
+  "title": "第二部分小结：部署是约束优化问题",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "模型能力",
+    "显存容量",
+    "内存带宽",
+    "首 Token 延迟",
+    "部署方案",
+    "输出吞吐",
+    "并发规模",
+    "精度损失",
+    "运维复杂度",
+    "实践顺序",
+    "先用 32B 验证业务价值，再根据质量差距评估是否值得升级到量化 671B 或 FP8 集群。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "不要从“我有几张卡”出发，先从业务目标与服务指标出发。",
+  "id": "source-039",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 39,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

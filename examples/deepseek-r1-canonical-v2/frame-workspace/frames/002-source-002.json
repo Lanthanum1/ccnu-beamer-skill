@@ -1,0 +1,33 @@
+{
+  "index": 2,
+  "kind": "content",
+  "group": "model",
+  "title": "这场分享要回答什么？",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "方法",
+    "R1 如何把强化学习、冷启动数据与蒸馏组合成新的推理训练范式？",
+    "系统",
+    "MLA、MoE、FP8 与跨节点并行如何共同降低训练和推理成本？",
+    "落地",
+    "32B 与 671B 模型分别需要什么部署路径、硬件条件和使用策略？"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "面向有技术背景但并非推理模型专家的听众，先给出三条主线。",
+  "id": "source-002",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 2,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

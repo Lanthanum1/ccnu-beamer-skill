@@ -1,0 +1,40 @@
+{
+  "index": 13,
+  "kind": "content",
+  "group": "model",
+  "title": "FP8 混合精度：把数值格式纳入系统设计",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "显存",
+    "比 BF16 / FP32 更低的模型与激活占用。",
+    "吞吐",
+    "利用 Hopper 等硬件的 FP8 Tensor Core。",
+    "通信",
+    "配合 DualPipe 与通信优化，减少端到端等待。",
+    "FP8 混合精度训练框架"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "FP8 混合精度训练框架",
+      "path": "assets/image-6634ec3444c1.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "FP8 并不是简单把所有张量都降到 8 位；需要细粒度缩放、累积精度与通信格式协同。",
+  "id": "source-013",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 13,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "index": 53,
+  "kind": "content",
+  "group": "deploy",
+  "title": "线上规模：节点随昼夜负载动态调整",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "278",
+    "峰值节点",
+    "每节点 8×H800",
+    "226.75",
+    "平均节点",
+    "$87,072/天",
+    "假定租赁成本",
+    "$2 / GPU·小时",
+    "推理服务 H800 节点数量"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "推理服务 H800 节点数量",
+      "path": "assets/image-ff18a4dd747c.jpg",
+      "contentType": "image/jpeg"
+    }
+  ],
+  "notes": "白天节点服务推理，夜间减少推理节点并释放给研究与训练。",
+  "id": "source-053",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 53,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "index": 19,
+  "kind": "content",
+  "group": "model",
+  "title": "阶段 4：适配所有场景的强化学习",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "推理数据",
+    "基于规则奖励，继续提升数学、编程与逻辑推理。",
+    "通用数据",
+    "使用 DeepSeek-V3 的奖励模型进行评分。",
+    "有用性",
+    "主要评估最终总结，减少对中间推理的干扰。",
+    "无害性",
+    "评估完整响应过程，识别风险、偏见与有害内容。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "最终 RL 的目标是能力与偏好平衡，而不只是继续堆高数学指标。",
+  "id": "source-019",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 19,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

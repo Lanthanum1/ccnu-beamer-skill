@@ -1,0 +1,33 @@
+{
+  "index": 16,
+  "kind": "content",
+  "group": "model",
+  "title": "阶段 1：少量高质量数据冷启动",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "对长 CoT 使用 few-shot，提示 R1-Zero 进行反思与验证。",
+    "由人工标注者后处理，细化回答格式和表达。",
+    "总量仅为数千样本，远少于传统大规模 SFT。",
+    "结果：显著增强可读性，并为后续 RL 提供更稳定起点。",
+    "方法价值",
+    "少量、精选、结构良好的推理样本，可以比盲目扩大 SFT 数据量更有效。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "冷启动不是为了替代 RL，而是给 RL 一个更可读、更规范的初始策略。",
+  "id": "source-016",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 16,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

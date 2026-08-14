@@ -1,0 +1,40 @@
+{
+  "index": 6,
+  "kind": "content",
+  "group": "model",
+  "title": "R1 系列：三条能力获得路径",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "R1-Zero",
+    "不用 SFT，直接以大规模强化学习提升推理能力。",
+    "R1",
+    "少量 CoT 冷启动数据 SFT 后再做 RL，兼顾性能与可读性。",
+    "Distill",
+    "用 R1 生成的高质量样例微调小模型，显著降低推理成本。",
+    "DeepSeek-R1 系列模型能力对比"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "DeepSeek-R1 系列模型能力对比",
+      "path": "assets/image-48f97ed52cac.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "核心记忆点：R1-Zero 证明纯 RL 可行；R1 证明少量冷启动数据能改善产品可用性。",
+  "id": "source-006",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 6,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

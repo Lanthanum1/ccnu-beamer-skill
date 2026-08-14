@@ -1,0 +1,116 @@
+{
+  "index": 80,
+  "kind": "references",
+  "group": "practice",
+  "title": "参考资料 81–95",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "陈巍：DeepSeek 开源Day（6）推理系统概览解读 from 知乎",
+    "打开来源 ↗",
+    "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+    "DeepSeek 开源周，简单解读第二篇开源工作：DeepEP from 知乎",
+    "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+    "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+    "阿里Qwen3深夜开源！8款模型、集成MCP，性能超DeepSeek-R1 from 知乎",
+    "Qwen3 技术报告解读 from 微信公众号",
+    "字节开源深度研究助手 DeerFlow from 知乎",
+    "Lilian Weng 最新万字长文：揭秘大模型「思考」的奥秘 from 知乎",
+    "DeepSeek-V3再发论文，梁文锋署名，低成本训练大模型的秘密揭开了 from 微信公众号",
+    "Qwen3技术报告首次全公开！“混合推理模型”是这样炼成的 from 知乎",
+    "新版DeepSeek-R1编程能力暴涨，实测直逼Claude 4 from 微信公众号",
+    "你永远叫不醒装睡的大模型！多轮对话全军覆没，性能暴跌39% from 微信公众号"
+  ],
+  "tables": [],
+  "references": [
+    {
+      "text": "陈巍：DeepSeek 开源Day（6）推理系统概览解读 from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/27264662709",
+      "number": 81
+    },
+    {
+      "text": "DeepSeek突破H800性能上限，FlashMLA重磅开源，算力成本还能降 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/OZmMTW4JyiP4GWkzShlqAg",
+      "number": 82
+    },
+    {
+      "text": "DeepSeek 开源周，简单解读第二篇开源工作：DeepEP from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/26177800424",
+      "number": 83
+    },
+    {
+      "text": "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/W9tmlnlb70NetSouv7uh3A",
+      "number": 84
+    },
+    {
+      "text": "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/Bct9trDxvOYzoHsCchJ-ow",
+      "number": 85
+    },
+    {
+      "text": "从DeepSeek->Kimi->豆包->Qwen3，看Reasoning model之路 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/W9tmlnlb70NetSouv7uh3A",
+      "number": 86
+    },
+    {
+      "text": "阿里Qwen3深夜开源！8款模型、集成MCP，性能超DeepSeek-R1 from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/1900514008089494066",
+      "number": 87
+    },
+    {
+      "text": "Qwen3 技术报告解读 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/PLf6nHyvhh2gU-Ip-eqEcg",
+      "number": 88
+    },
+    {
+      "text": "字节开源深度研究助手 DeerFlow from 知乎",
+      "url": "https://www.zhihu.com/pin/1905048590931456649",
+      "number": 89
+    },
+    {
+      "text": "Lilian Weng 最新万字长文：揭秘大模型「思考」的奥秘 from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/1907237397969764822",
+      "number": 90
+    },
+    {
+      "text": "DeepSeek-V3再发论文，梁文锋署名，低成本训练大模型的秘密揭开了 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/QHdKBoHfIwhU4j6f5UoRBw",
+      "number": 91
+    },
+    {
+      "text": "Transformer原作、斯坦福、清华交大三篇论文共识：基座模型边界锁死RL能力上限 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/Bct9trDxvOYzoHsCchJ-ow",
+      "number": 92
+    },
+    {
+      "text": "Qwen3技术报告首次全公开！“混合推理模型”是这样炼成的 from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/1906057666490507847",
+      "number": 93
+    },
+    {
+      "text": "新版DeepSeek-R1编程能力暴涨，实测直逼Claude 4 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/lzrhUmzRUN41rIFq606urg",
+      "number": 94
+    },
+    {
+      "text": "你永远叫不醒装睡的大模型！多轮对话全军覆没，性能暴跌39% from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/MkhQseSajFnnrn0M_EtCSg",
+      "number": 95
+    }
+  ],
+  "images": [],
+  "notes": "参考资料标题与链接来自飞书原文。",
+  "id": "source-080",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 80,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "full"
+  ]
+}

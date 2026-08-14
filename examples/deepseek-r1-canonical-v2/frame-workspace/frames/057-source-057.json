@@ -1,0 +1,38 @@
+{
+  "index": 57,
+  "kind": "content",
+  "group": "practice",
+  "title": "QwQ-32B：密集模型的本地推理路线",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "32B 密集模型，在数学、编程、通用能力、指令遵循与函数调用上表现突出。",
+    "集成 Agent 能力，可在工具使用和环境反馈中继续推理。",
+    "原文判断：能力可接近 DeepSeek-R1 与 o1-mini，且更适合本地部署。",
+    "在缺少 671B 算力时，原文建议优先考虑 QwQ-32B，而非 R1 蒸馏 32B。",
+    "QwQ-32B 基准测试"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "QwQ-32B 基准测试",
+      "path": "assets/image-bea607fb8fc0.jpg",
+      "contentType": "image/jpeg"
+    }
+  ],
+  "notes": "该结论基于原文当时的模型与测试口径。",
+  "id": "source-057",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 57,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

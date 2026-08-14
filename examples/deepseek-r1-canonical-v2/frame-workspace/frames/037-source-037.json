@@ -1,0 +1,37 @@
+{
+  "index": 37,
+  "kind": "content",
+  "group": "deploy",
+  "title": "官方推荐的推理参数",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "Temperature",
+    "0.5–0.7，建议 0.6，避免重复或不连贯输出。",
+    "Top-p",
+    "评估设置中使用 0.95；实际服务结合任务调优。",
+    "System Prompt",
+    "原文建议避免，将 instructions 放入 user prompt。",
+    "数学答案",
+    "可要求逐步推理，并把最终答案放入 `\\boxed{}`。",
+    "评估",
+    "进行多次测试并取平均，不用单次样本下结论。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "这些建议来自原文记录的 DeepSeek 官方推荐设置。",
+  "id": "source-037",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 37,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

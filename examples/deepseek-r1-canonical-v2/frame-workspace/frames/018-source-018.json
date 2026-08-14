@@ -1,0 +1,39 @@
+{
+  "index": 18,
+  "kind": "content",
+  "group": "model",
+  "title": "阶段 3：拒绝采样 + SFT",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "60 万",
+    "推理样本",
+    "拒绝采样 + 规则奖励 / LLM-as-judge",
+    "20 万",
+    "非推理样本",
+    "由 DeepSeek-V3 生成",
+    "80 万",
+    "SFT 总样本",
+    "训练 2 个 epoch",
+    "过滤混合语言、超长段落和代码块式 CoT。",
+    "对无法规则验证的数据，使用 DeepSeek-V3 作为评审。",
+    "在 V3-Base 上进行第二次 SFT，增强通用能力。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "这一阶段把前一阶段模型产生的高质量推理轨迹沉淀成稳定监督数据。",
+  "id": "source-018",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 18,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

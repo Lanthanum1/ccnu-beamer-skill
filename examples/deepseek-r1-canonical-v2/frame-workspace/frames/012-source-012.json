@@ -1,0 +1,40 @@
+{
+  "index": 12,
+  "kind": "content",
+  "group": "model",
+  "title": "MTP：从逐 Token 生成到多 Token 预测",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "传统自回归生成逐个预测 Token，速度慢且容易局部最优。",
+    "多个顺序模块同时预测多个未来 Token。",
+    "大模型验证小模块给出的候选：概率高则保留，概率低则重新生成。",
+    "目标是同时改善训练收敛与推理速度。",
+    "核心直觉",
+    "从“一字一句”走向更长跨度的候选生成与验证。",
+    "MTP 多 Token 预测优化"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "MTP 多 Token 预测优化",
+      "path": "assets/image-567077b66292.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "MTP 需要与验证/接受机制配合，关键是让一次前向计算覆盖更多未来 token。",
+  "id": "source-012",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 12,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

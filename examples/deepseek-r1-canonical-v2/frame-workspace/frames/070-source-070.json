@@ -1,0 +1,40 @@
+{
+  "index": 70,
+  "kind": "content",
+  "group": "practice",
+  "title": "简洁解码：并行生成，选择最短答案",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "1",
+    "同一问题并行运行模型 5 次",
+    "2",
+    "比较候选答案的 Token 数",
+    "3",
+    "选择最短且满足格式要求的答案",
+    "+6%–7%",
+    "AIME2024 准确率",
+    "原文初步实验",
+    "更快",
+    "相对 Consensus Decoding",
+    "提醒",
+    "“短”只是统计启发式，不是普适真理；实际系统仍需结合可验证性、格式与安全约束。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "该观察来自 Alex Dimakis：推理模型的错误答案往往更长。",
+  "id": "source-070",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 70,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

@@ -131,7 +131,7 @@ Ignore nonvisual MathML `annotation` nodes when checking descendant bounds.
 
 For equation-bearing split layouts, check the visible KaTeX glyph layer rather than only the `.equation` container: `scrollWidth` must not exceed `clientWidth`, and no visible formula glyph may intersect a primary image in the neighboring column. A formula that paints outside its narrow column must be resized, reflowed, or moved to a separate line before delivery.
 
-When a single-file deliverable is requested, run `scripts/embed_html_assets.mjs` and verify that no required local `<img src>` path remains.
+Use external local assets for the default editable HTML. Require zero Base64/data URI images in the lightweight build, keep its relative resource paths valid, and use that lightweight file for subsequent model-assisted edits. When a single-file deliverable is explicitly requested, run `scripts/embed_html_assets.mjs` into a separate standalone output, verify that no required local `<img src>` path remains, and retain the lightweight source without overwriting it.
 
 For the HTML overview rail, also require:
 
@@ -183,7 +183,9 @@ Compile with XeLaTeX through `latexmk`. Stop on errors. Then inspect:
 
 - Export with `scripts/render_html_pdf.mjs`; do not rely on an unconfigured browser Print command.
 - Require one 16:9 PDF page per HTML `.frame`, with identical order and frame count.
-- Render the resulting PDF to PNG and inspect the title, representative content, equation, figure/table, references, and closing pages.
+- Render every resulting PDF page to PNG and assemble a numbered contact sheet covering the complete deck.
+- Inspect the complete thumbnail overview first. Prefer one readable sheet; if the page count would make thumbnails too small to judge layout, split it into the fewest readable, consecutive numbered sheets. Do not omit pages merely to keep a single sheet.
+- Flag pages with suspicious density, clipping, overlap, whitespace, image scale/crop, equation width, missing glyphs, broken assets, inconsistent chrome, or incorrect counters, then inspect only those pages at original resolution. Also open a page at full resolution whenever the thumbnail cannot prove a text- or equation-level claim.
 - Verify that backgrounds, Chinese and Latin glyphs, images, CCNU chrome, counters, and links are present, and that no extra blank page was added.
 - Interactive-only controls such as the overview rail and navigation buttons should not appear in the static PDF.
 

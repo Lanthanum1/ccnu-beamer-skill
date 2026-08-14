@@ -1,0 +1,35 @@
+{
+  "index": 52,
+  "kind": "content",
+  "group": "deploy",
+  "title": "三类负载均衡器",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "Prefill LB",
+    "均衡各 DP 的 core-attention 计算量与输入 token 数。",
+    "Decode LB",
+    "均衡 KV Cache 占用与请求数量。",
+    "Expert LB",
+    "均衡每张 GPU 接收的专家 dispatch 量，处理天然热点专家。",
+    "为什么重要",
+    "一个 GPU 过载会让其他 GPU 等待，集群性能由最慢的那个节点决定。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "计算负载、通信负载和 KV Cache 占用都需要动态平衡。",
+  "id": "source-052",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 52,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

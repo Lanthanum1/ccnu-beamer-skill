@@ -1,0 +1,39 @@
+{
+  "index": 44,
+  "kind": "content",
+  "group": "deploy",
+  "title": "DeepGEMM：轻量但高度专用的 FP8 GEMM",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "面向 FP8 常规 GEMM 与 MoE 分组 GEMM。",
+    "运行时 JIT 生成内核，不需要安装时编译。",
+    "两级累积缓解 FP8 Tensor Core 累积精度问题。",
+    "持久化 warp 特化、TMA、stmatrix PTX 与寄存器控制。",
+    "核心内核约 300 行，目标是在简洁实现中达到专家级性能。",
+    "DeepGEMM 技术细节"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "DeepGEMM 技术细节",
+      "path": "assets/image-97413409524d.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "目前原文描述其主要支持 NVIDIA Hopper Tensor Core。",
+  "id": "source-044",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 44,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

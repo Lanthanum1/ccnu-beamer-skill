@@ -5,6 +5,21 @@
   "type": "object",
   "required": ["metadata", "sections", "frames"],
   "properties": {
+    "profiles": {
+      "type": "object",
+      "description": "Named output profiles. A frame can use includeIn to opt into one or more profiles; frames without includeIn are visible in every declared profile.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
     "metadata": {
       "type": "object",
       "required": ["title", "author", "institute"],
@@ -49,6 +64,13 @@
           "title": { "type": "string" },
           "subtitle": { "type": "string" },
           "notes": { "type": "string" },
+          "includeIn": {
+            "type": "array",
+            "description": "Names of output profiles that include this frame. Omit to include the frame in every declared profile.",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+          },
           "components": {
             "type": "array",
             "items": {

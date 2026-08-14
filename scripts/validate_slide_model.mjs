@@ -21,6 +21,19 @@ if (!input) {
   if (!Array.isArray(model.sections) || model.sections.length === 0) errors.push("sections must be a non-empty array");
   if (!Array.isArray(model.frames) || model.frames.length === 0) errors.push("frames must be a non-empty array");
 
+  const profileIds = new Set();
+  if (model.profiles !== undefined) {
+    if (!model.profiles || typeof model.profiles !== "object" || Array.isArray(model.profiles)) {
+      errors.push("profiles must be an object when provided");
+    } else {
+      for (const [profileId, profile] of Object.entries(model.profiles)) {
+        if (!/^[a-z0-9-]+$/.test(profileId)) errors.push(`invalid profile id: ${profileId}`);
+        if (!profile || typeof profile !== "object" || Array.isArray(profile)) errors.push(`profile ${profileId} must be an object`);
+        profileIds.add(profileId);
+      }
+    }
+  }
+
   const sectionIds = new Set();
   for (const [index, section] of (model.sections || []).entries()) {
     if (!section?.id || !section?.label) errors.push(`sections[${index}] requires id and label`);
@@ -37,6 +50,16 @@ if (!input) {
     if (!allowedKinds.has(frame?.kind)) errors.push(`frames[${index}].kind is invalid`);
     if (!sectionIds.has(frame?.section)) errors.push(`frames[${index}].section does not match a section id`);
     if (typeof frame?.title !== "string") errors.push(`frames[${index}].title is required`);
+    if (frame?.includeIn !== undefined) {
+      if (!Array.isArray(frame.includeIn) || frame.includeIn.length === 0) {
+        errors.push(`frames[${index}].includeIn must be a non-empty array`);
+      } else {
+        if (new Set(frame.includeIn).size !== frame.includeIn.length) errors.push(`frames[${index}].includeIn contains duplicates`);
+        for (const profileId of frame.includeIn) {
+          if (!profileIds.has(profileId)) errors.push(`frames[${index}].includeIn references unknown profile: ${profileId}`);
+        }
+      }
+    }
     for (const [componentIndex, component] of (frame.components || []).entries()) {
       if (!component?.type) errors.push(`frames[${index}].components[${componentIndex}].type is required`);
     }
@@ -49,6 +72,7 @@ if (!input) {
       file: absolute,
       sections: model.sections.length,
       frames: model.frames.length,
+      profiles: profileIds.size,
       uniqueFrameIds: frameIds.size,
       status: "valid",
     }, null, 2));

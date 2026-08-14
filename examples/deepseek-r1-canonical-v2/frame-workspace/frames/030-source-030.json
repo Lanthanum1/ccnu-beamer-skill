@@ -1,0 +1,38 @@
+{
+  "index": 30,
+  "kind": "content",
+  "group": "deploy",
+  "title": "KTransformers：用异构计算降低显存门槛",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "稀疏 MoE 专家参数卸载到 CPU 内存，GPU 只承担关键计算。",
+    "多线程、NUMA 感知与 Intel AMX 优化 CPU 路径。",
+    "动态平衡内存与显存，并允许结合量化策略。",
+    "目标是在资源受限环境运行千亿级 MoE 模型。",
+    "KTransformers 框架"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "KTransformers 框架",
+      "path": "assets/image-57289edc44da.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "低显存不等于低硬件要求：它把压力从显存转移到内存容量、带宽和 CPU 指令集。",
+  "id": "source-030",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 30,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "index": 76,
+  "kind": "references",
+  "group": "practice",
+  "title": "参考资料 17–32",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "Run DeepSeek R1Dynamic 1.58-bit from Unsloth AI",
+    "打开来源 ↗",
+    "如何评价DeepSeek等大模型在中科院物理所理论竞赛中的表现 from 知乎",
+    "部署满血DeepSeek R1的避坑指南-vLLM 0.7.1 from 微信公众号",
+    "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+    "昇腾 910B 部署满血 DeepSeek-R1 from 吃果冻不吐果冻皮",
+    "Ollama vs. llama.cpp实测对比 from Software 2.0",
+    "4090单卡跑满血版DeepSeek-R1，清华团队开源项目再破大模型推理门槛 from 微信公众号",
+    "什么配置能本地部署并运行满血617B的DeepSeek-R1？from 知乎",
+    "DeepSeek-R1模型推理 from 昇腾社区",
+    "DeepSeek-R1满血蒸馏全适配：国产 GPU 、全平台 & 多机分布式 from 吃果冻不吐果冻皮",
+    "清华开源KTransformers-让24GB显卡流畅运行满血DeepSeek-R1 from 吃果冻不吐果冻皮",
+    "deepseek技术解读：从V3到R1的MoE架构创新 from 知乎",
+    "DeepSeek揭秘R1官方同款部署设置，温度=0.6！OpenAI推理指南同时上线 from 微信公众号",
+    "部署DeepSeek-R1最佳体验而推荐的设置 from Twitter",
+    "Reasoning best practices from OpenAI官方文档",
+    "GPT-4/o1-level Local VSCode Copilot on a Desktop with only 24GB VRAM from Github"
+  ],
+  "tables": [],
+  "references": [
+    {
+      "text": "Run DeepSeek R1Dynamic 1.58-bit from Unsloth AI",
+      "url": "https://unsloth.ai/blog/deepseekr1-dynamic",
+      "number": 17
+    },
+    {
+      "text": "如何评价DeepSeek等大模型在中科院物理所理论竞赛中的表现 from 知乎",
+      "url": "https://www.zhihu.com/question/10879827313/answer/89661484087",
+      "number": 18
+    },
+    {
+      "text": "部署满血DeepSeek R1的避坑指南-vLLM 0.7.1 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/Fdh80BW9_1umCVQFyYIvCA",
+      "number": 19
+    },
+    {
+      "text": "DeepSeek R1 671B 完整版本地部署教程来了 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/M1PkDDK3MkoiJ5SXvbzPVA",
+      "number": 20
+    },
+    {
+      "text": "昇腾 910B 部署满血 DeepSeek-R1 from 吃果冻不吐果冻皮",
+      "url": "https://mp.weixin.qq.com/s/nMCzOOo_5D5uCeV7oVrOpg",
+      "number": 21
+    },
+    {
+      "text": "Ollama vs. llama.cpp实测对比 from Software 2.0",
+      "url": "http://www.hubwiz.com/blog/ollama-vs-llama-cpp-performance-comparison/",
+      "number": 22
+    },
+    {
+      "text": "4090单卡跑满血版DeepSeek-R1，清华团队开源项目再破大模型推理门槛 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/UjsaPDeCfW8QUYTCUZmVxA",
+      "number": 23
+    },
+    {
+      "text": "什么配置能本地部署并运行满血617B的DeepSeek-R1？from 知乎",
+      "url": "https://www.zhihu.com/question/12032876690/answer/99802795670",
+      "number": 24
+    },
+    {
+      "text": "DeepSeek-R1模型推理 from 昇腾社区",
+      "url": "https://www.hiascend.com/software/modelzoo/models/detail/68457b8a51324310aad9a0f55c3e56e3",
+      "number": 25
+    },
+    {
+      "text": "DeepSeek-R1满血蒸馏全适配：国产 GPU 、全平台 & 多机分布式 from 吃果冻不吐果冻皮",
+      "url": "https://mp.weixin.qq.com/s/kcMEJU6AAo1-RvqYGseyVA",
+      "number": 26
+    },
+    {
+      "text": "清华开源KTransformers-让24GB显卡流畅运行满血DeepSeek-R1 from 吃果冻不吐果冻皮",
+      "url": "https://mp.weixin.qq.com/s/IOAm_H-r6GpLuB5QcXLffQ",
+      "number": 27
+    },
+    {
+      "text": "deepseek技术解读：从V3到R1的MoE架构创新 from 知乎",
+      "url": "https://zhuanlan.zhihu.com/p/22496725607",
+      "number": 28
+    },
+    {
+      "text": "DeepSeek揭秘R1官方同款部署设置，温度=0.6！OpenAI推理指南同时上线 from 微信公众号",
+      "url": "https://mp.weixin.qq.com/s/M7DOriZntI5RjxCliUVyug",
+      "number": 29
+    },
+    {
+      "text": "部署DeepSeek-R1最佳体验而推荐的设置 from Twitter",
+      "url": "https://x.com/deepseek_ai/status/1890324295181824107",
+      "number": 30
+    },
+    {
+      "text": "Reasoning best practices from OpenAI官方文档",
+      "url": "https://platform.openai.com/docs/guides/reasoning-best-practices",
+      "number": 31
+    },
+    {
+      "text": "GPT-4/o1-level Local VSCode Copilot on a Desktop with only 24GB VRAM from Github",
+      "url": "https://github.com/kvcache-ai/ktransformers/blob/main/doc/en/DeepseekR1_V3_tutorial.md",
+      "number": 32
+    }
+  ],
+  "images": [],
+  "notes": "参考资料标题与链接来自飞书原文。",
+  "id": "source-076",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 76,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "full"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "index": 14,
+  "kind": "content",
+  "group": "model",
+  "title": "GRPO：让强化学习训练更“平民化”",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "变化",
+    "GRPO 将强化学习流程中原本需要维护的两个模型训练，简化为一个模型的训练。",
+    "减少额外价值模型带来的训练成本与复杂度。",
+    "通过组内相对奖励估计优势，推动策略更新。",
+    "更容易把规则奖励用于数学、代码和逻辑推理。",
+    "DeepSeek 对 GRPO 的应用"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "DeepSeek 对 GRPO 的应用",
+      "path": "assets/image-0bc45387063d.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "这里强调训练工程价值；原文将其概括为降低强化学习训练复杂度。",
+  "id": "source-014",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 14,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

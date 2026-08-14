@@ -1,0 +1,41 @@
+{
+  "index": 68,
+  "kind": "content",
+  "group": "practice",
+  "title": "错误回答中，常常已经出现正确思路",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    ">70%",
+    "错误回答",
+    "至少包含一个正确思路",
+    ">50%",
+    "10%以上思路正确",
+    "错误回答中存在正确推理路径",
+    "问题不是完全不会",
+    "模型需要学会识别值得继续的路径，并减少过早放弃。"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "错误回答中存在正确推理路径",
+      "path": "assets/image-c0c0624c490a.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "这为解码阶段干预提供了空间：不改模型参数，也可能改善答案质量。",
+  "id": "source-068",
+  "section": "comparison-practice",
+  "source": {
+    "legacyIndex": 68,
+    "legacyGroup": "practice"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

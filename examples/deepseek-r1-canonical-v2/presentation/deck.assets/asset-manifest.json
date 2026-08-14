@@ -1,0 +1,429 @@
+{
+  "version": 1,
+  "source": "../deck.embedded.html",
+  "output": "../deck.html",
+  "embeddedReferences": 39,
+  "uniqueAssets": 38,
+  "sourceBytes": 10924072,
+  "outputBytes": 175703,
+  "assets": [
+    {
+      "file": "image-3eb313617d3d25b1.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "3eb313617d3d25b1a3f3cd629313b99fcb3db7b51de63ec9fca5843de67238a2",
+      "bytes": 6609,
+      "uses": 2
+    },
+    {
+      "file": "image-ce17277ca269a3a9.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "ce17277ca269a3a9a4bbee6519d7a81bb9106709cbd87984d940c12536540985",
+      "bytes": 182808,
+      "uses": 1
+    },
+    {
+      "file": "image-d5a78578fb1829e1.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "d5a78578fb1829e19893fb5189f84f996135fba88ec79a838da9ba319d563ce7",
+      "bytes": 40216,
+      "uses": 1
+    },
+    {
+      "file": "image-78d0c2bbcf318ece.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "78d0c2bbcf318ecea99fd573ff2b7fd93c6403a38dcf30909493479b41f82ff7",
+      "bytes": 185892,
+      "uses": 1
+    },
+    {
+      "file": "image-13fa92d52435ebec.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "13fa92d52435ebec93a1eb4544cf316598390ee929d1f1145a04786b4139e707",
+      "bytes": 162106,
+      "uses": 1
+    },
+    {
+      "file": "image-2a9d2541d8cba905.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "2a9d2541d8cba90525de7c329587fd9dd4f49a13f15e12dbff6b6e3a554c736e",
+      "bytes": 143380,
+      "uses": 1
+    },
+    {
+      "file": "image-ce28a12d02d479a6.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "ce28a12d02d479a6cf9e727dd5b15a64a73c612339c6d937f172f13b6d78fb1b",
+      "bytes": 236512,
+      "uses": 1
+    },
+    {
+      "file": "image-c213605c06f9e693.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "c213605c06f9e6931b3ec90a8b701bc1c545426397ced9e3e1ac5c6bb01fa4b3",
+      "bytes": 190764,
+      "uses": 1
+    },
+    {
+      "file": "image-8650e74ab1f7e563.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "8650e74ab1f7e5634bb0b891b25ad8ea609ad716b532f56ebf2bdfd641e6a3da",
+      "bytes": 500784,
+      "uses": 1
+    },
+    {
+      "file": "image-fecc6423ed19ea7f.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "fecc6423ed19ea7fb2b32cc9a74985843590091787eeb2c91d22afde0cad21c5",
+      "bytes": 353545,
+      "uses": 1
+    },
+    {
+      "file": "image-76f6df2cfc8fc503.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "76f6df2cfc8fc50343aaf79c38a3db510728f9ec397b509a55741945605b644e",
+      "bytes": 367498,
+      "uses": 1
+    },
+    {
+      "file": "image-cd0c5a859c5e03a5.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "cd0c5a859c5e03a5e43315c1035128db9ccafe042b55426f82f721645879d06f",
+      "bytes": 55801,
+      "uses": 1
+    },
+    {
+      "file": "image-ae095ee58073c6e4.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "ae095ee58073c6e430a29242cc38ddd9ff224726f7ce2d5345908d8c1847af4f",
+      "bytes": 516684,
+      "uses": 1
+    },
+    {
+      "file": "image-02a2dda1a1711372.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "02a2dda1a17113721a119f86e2cc7932c6bf9f242ff26c1c7926ee1dfa0ee8b0",
+      "bytes": 60511,
+      "uses": 1
+    },
+    {
+      "file": "image-3a188bb839c3bd1a.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "3a188bb839c3bd1ac72b586597b8de8bf49e439cea406e31a05d423651bd5e63",
+      "bytes": 676102,
+      "uses": 1
+    },
+    {
+      "file": "image-eb30ce7f7924dc3e.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "eb30ce7f7924dc3ed5d233051e36acc452b049fa208f933c258cb2798e04d5be",
+      "bytes": 85404,
+      "uses": 1
+    },
+    {
+      "file": "image-529cc0aec606e1e3.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "529cc0aec606e1e3b17196ddd8a04cb9b070e09d3ab8d8af0d7d5cf5035ed3fb",
+      "bytes": 732273,
+      "uses": 1
+    },
+    {
+      "file": "image-f9875fe1a0abc33d.png",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": false,
+      "sha256": "f9875fe1a0abc33d980f8ae59bf91f28b4020ea3d3d295e018d7c078e9ddffc4",
+      "bytes": 10500,
+      "uses": 1
+    },
+    {
+      "file": "image-fbd8fe988995fc58.jpg",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": false,
+      "sha256": "fbd8fe988995fc58a8a432d2af707a54238e9a86eff5f01a2a8c90fb194c5778",
+      "bytes": 109872,
+      "uses": 1
+    },
+    {
+      "file": "image-4e56dad35b915201.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "4e56dad35b91520162444d6c6e158830125423f016f23f3f8409ee332c8c85c5",
+      "bytes": 32896,
+      "uses": 1
+    },
+    {
+      "file": "image-bb15893682d848cc.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "bb15893682d848cc1174dbb6b8523504837d80183893d03ee4ef335c0010f80e",
+      "bytes": 124747,
+      "uses": 1
+    },
+    {
+      "file": "image-9155e70cd123ad3b.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "9155e70cd123ad3bc756690dd5dd98358a4eb20eea305ad0f750de2192ff8d15",
+      "bytes": 211218,
+      "uses": 1
+    },
+    {
+      "file": "image-c9adcbba13f07519.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "c9adcbba13f075193fd453fbeb2d698d63ad2e32fbfc8b23eaa6d0c172a28e3f",
+      "bytes": 201698,
+      "uses": 1
+    },
+    {
+      "file": "image-2a7ca963e4ade2b4.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "2a7ca963e4ade2b463a72675149c55f87ac09903e6a27d22b5332be7bf64360b",
+      "bytes": 39004,
+      "uses": 1
+    },
+    {
+      "file": "image-62de8175c69864c0.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "62de8175c69864c0053d90f232d479a0d586d2282a4e374182d92d4c6ccc24d2",
+      "bytes": 207659,
+      "uses": 1
+    },
+    {
+      "file": "image-d747321a5b0e1776.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "d747321a5b0e1776d1f6960fb603f52d4211fd9271283a6032fd9a04420e5015",
+      "bytes": 57692,
+      "uses": 1
+    },
+    {
+      "file": "image-774c8e0a8575cdaa.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "774c8e0a8575cdaa9f09eaf1bae0d683fac4f274a3c371a8c7ef0fb45ea904d3",
+      "bytes": 52240,
+      "uses": 1
+    },
+    {
+      "file": "image-5aac0c36325d74b6.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "5aac0c36325d74b6c20058a21404551f07cb6c2b6663a8edc7f8d3b885c6da5c",
+      "bytes": 64164,
+      "uses": 1
+    },
+    {
+      "file": "image-05c6ab3bd878b1e7.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "05c6ab3bd878b1e71c963cda1776937305793698a910c5ee6e8b90a38eaafe2a",
+      "bytes": 23009,
+      "uses": 1
+    },
+    {
+      "file": "image-44ebea33bf10a552.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "44ebea33bf10a5526596b3a58691d2aa517280d4f72b3680891651cb03a2e612",
+      "bytes": 52300,
+      "uses": 1
+    },
+    {
+      "file": "image-415acc7917a65f6b.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "415acc7917a65f6bf96d8133c9de1f552ea8e4fde75d462be77ff574988e354e",
+      "bytes": 320088,
+      "uses": 1
+    },
+    {
+      "file": "image-13f56da0609c658a.jpg",
+      "declaredMimes": [
+        "image/jpeg"
+      ],
+      "detectedMime": "image/jpeg",
+      "declarationMatchesBytes": true,
+      "sha256": "13f56da0609c658a15d66e4c0f4a27dbcff0c9ce4ad041862fcfcf879f085044",
+      "bytes": 506906,
+      "uses": 1
+    },
+    {
+      "file": "image-aa68ca52261b4d55.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "aa68ca52261b4d554080b009b61a14c626c7d13b2c758cac2bb35a67f7cfbd9a",
+      "bytes": 233019,
+      "uses": 1
+    },
+    {
+      "file": "image-822078a66f401d2e.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "822078a66f401d2e81200bf73c7fe31a911f9f3f739b0d6b0a355a108dda0f22",
+      "bytes": 932790,
+      "uses": 1
+    },
+    {
+      "file": "image-39f019dfb9ecc714.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "39f019dfb9ecc71436e4ed78ec2411bf6f91143adb8e68da3fabfbf4be2d42b0",
+      "bytes": 49570,
+      "uses": 1
+    },
+    {
+      "file": "image-b31070b2a4dc8b46.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "b31070b2a4dc8b46cde36a4f3eebf0c51c6e1b9440a9ef63ee00a3b077a24336",
+      "bytes": 81518,
+      "uses": 1
+    },
+    {
+      "file": "image-31f3e3139eacfbb5.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "31f3e3139eacfbb5f1da236a5124fd9fbcf0a33e8e6366a31a7a044512050100",
+      "bytes": 80570,
+      "uses": 1
+    },
+    {
+      "file": "image-313d7c444ab86403.png",
+      "declaredMimes": [
+        "image/png"
+      ],
+      "detectedMime": "image/png",
+      "declarationMatchesBytes": true,
+      "sha256": "313d7c444ab86403bbf3a7064ddaabd37e28bfd929c4b68aa30dd3d786c59e18",
+      "bytes": 166739,
+      "uses": 1
+    }
+  ]
+}

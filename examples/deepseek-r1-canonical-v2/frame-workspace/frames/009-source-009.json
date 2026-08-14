@@ -1,0 +1,39 @@
+{
+  "index": 9,
+  "kind": "content",
+  "group": "model",
+  "title": "新范式不是单点突破，而是全链路协同",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "结构：MLA 压缩 KV Cache，DeepSeekMoE 减少参数冗余。",
+    "算法：GRPO 简化强化学习，无辅助损失策略改善 MoE 训练。",
+    "精度：FP8 混合精度降低显存占用并提高吞吐。",
+    "系统：DualPipe 与跨节点通信内核降低并行气泡。",
+    "数据：长思维链数据与多阶段后训练塑造推理能力。",
+    "DeepSeek-R1/V3 的突破创新"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [
+    {
+      "alt": "DeepSeek-R1/V3 的突破创新",
+      "path": "assets/image-a94dbaa6372f.png",
+      "contentType": "image/png"
+    }
+  ],
+  "notes": "不要把 R1 的成本优势归因于某一个算法；它来自模型、训练、通信和数据的联合优化。",
+  "id": "source-009",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 9,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

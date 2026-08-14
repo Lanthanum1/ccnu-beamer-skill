@@ -1,0 +1,53 @@
+{
+  "index": 34,
+  "kind": "content",
+  "group": "deploy",
+  "title": "671B FP8：先算显存，再谈分布式",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "𝑀",
+    "=",
+    "𝑃",
+    "×",
+    "4",
+    "32",
+    "/",
+    "𝑄",
+    "1.2",
+    "M=",
+    "32/Q",
+    "P×4",
+    "​",
+    "×1.2",
+    "M：显存 GB；",
+    "P：参数量（B）；",
+    "Q：精度位数。",
+    "671B、Q8 按保守公式约需 805.2GB 显存。",
+    "额外开销来自模型副本、上下文与 KV Cache。",
+    "单机无法装载时，可采用 vLLM + Ray 跨机分布式推理。",
+    "671B",
+    "总参数",
+    "37B",
+    "激活参数",
+    "≈805GB",
+    "保守显存估计"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "公式是容量规划起点，不代表实际最终占用；上下文和并发会进一步改变 KV Cache。",
+  "id": "source-034",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 34,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

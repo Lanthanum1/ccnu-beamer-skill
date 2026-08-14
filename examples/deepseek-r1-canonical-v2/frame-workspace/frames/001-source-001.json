@@ -1,0 +1,26 @@
+{
+  "index": 1,
+  "kind": "title",
+  "group": "model",
+  "title": "DeepSeek-R1 技术解读及推理部署",
+  "subtitle": "从模型架构、训练范式到推理系统的逐层解析",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "华中师范大学计算机学院",
+  "date": "2026年7月19日",
+  "lines": [],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "开场：本次分享不只介绍模型指标，而是沿着“为什么有效—如何训练—怎样部署—如何使用”建立完整技术路径。",
+  "id": "source-001",
+  "section": "model-training",
+  "source": {
+    "legacyIndex": 1,
+    "legacyGroup": "model"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}

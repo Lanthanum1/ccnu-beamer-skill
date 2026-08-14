@@ -54,11 +54,52 @@ node scripts/validate_slide_model.mjs path/to/model.json
 node scripts/build_html.mjs path/to/model.json path/to/deck.html assets/logo/CCNU.jpg
 ```
 
-需要单文件离线交付时，可在图片定稿后执行：
+默认生成轻量 HTML：图片使用本地相对路径，校徽复制到
+`deck.assets/`，不会把图片编码成 Base64。后续内容修改应针对 slide model
+或轻量 HTML，不要把体积较大的单文件 HTML 重新送入模型上下文。
+
+只有明确需要单文件离线交付时，才在图片定稿后另行执行：
 
 ```bash
 node scripts/embed_html_assets.mjs path/to/deck.html path/to/deck-standalone.html
 ```
+
+该命令必须写入不同的 standalone 文件；保留默认生成的轻量 HTML，禁止覆盖。
+对于已有的 Base64 HTML，可以先拆出资源并生成新的轻量工作副本：
+
+```bash
+node scripts/extract_html_assets.mjs path/to/standalone.html path/to/deck.work.html path/to/deck-assets
+```
+
+长演示文稿的局部修改优先使用 frame 级增量流程，避免反复读取整份 model
+或 HTML：
+
+```bash
+node scripts/split_slide_model.mjs slide-model.json deck-workspace
+node scripts/apply_frame_patch.mjs deck-workspace frame-id change.patch.json deck-workspace-patched
+node scripts/assemble_slide_model.mjs deck-workspace-patched slide-model.patched.json
+node scripts/build_html.mjs slide-model.patched.json patched/deck.html assets/logo/CCNU.jpg
+node scripts/validate_html_incremental.mjs patched/deck.html --cache-dir deck.incremental-qa
+```
+
+验证器只在终端输出简短摘要；逐页详情写入 `report.json`，图片到 frame
+的反向索引写入 `asset-index.json`。正式交付、共享 CSS/脚本/导航变化或缓存
+检查失败时，追加 `--full` 执行全量门禁。
+
+需要演讲版、完整版等不同页集时，在 canonical model 的 `profiles` 与页面
+`includeIn` 中记录选择规则，并在构建阶段物理过滤：
+
+```bash
+node scripts/build_html.mjs model.json presentation/deck.html assets/logo/CCNU.jpg --profile presentation
+node scripts/build_html.mjs model.json full/deck.html assets/logo/CCNU.jpg --profile full
+```
+
+当模型声明 `presentation` profile 时，省略 `--profile` 默认构建演讲版；
+`full` 必须显式指定。
+
+不要先生成全部页面，再用 JavaScript、CSS 或 HTML 注释隐藏附录。对于
+DeepSeek 这类旧 model 没有记录完整富布局、但已有批准 HTML 的稿件，使用
+`scripts/build_html_profile_from_approved_html.mjs` 做保真 profile 编译。
 
 ### 2. Beamer / XeLaTeX PDF
 

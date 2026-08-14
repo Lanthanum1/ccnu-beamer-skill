@@ -1,0 +1,42 @@
+{
+  "index": 38,
+  "kind": "content",
+  "group": "deploy",
+  "title": "文件与搜索场景：Prompt 要把上下文边界写清",
+  "subtitle": "",
+  "sectionNumber": "",
+  "author": "",
+  "institute": "",
+  "date": "",
+  "lines": [
+    "文件上传模板",
+    "[file name]: {file_name}",
+    "[file content begin]",
+    "{file_content}",
+    "[file content end]",
+    "{question}",
+    "搜索问答模板（简化展示）",
+    "# 以下内容来自搜索结果",
+    "{search_results}",
+    "要求：",
+    "- 结合当前日期 {cur_date}",
+    "- 筛选与问题最相关的内容",
+    "- 在对应句末使用 [citation:X]",
+    "- 回答语言与用户问题一致",
+    "用户消息：{question}"
+  ],
+  "tables": [],
+  "references": [],
+  "images": [],
+  "notes": "原文提供了更完整的中英文搜索模板；这里保留结构核心，避免整页塞入长 Prompt。",
+  "id": "source-038",
+  "section": "deployment-systems",
+  "source": {
+    "legacyIndex": 38,
+    "legacyGroup": "deploy"
+  },
+  "includeIn": [
+    "presentation",
+    "full"
+  ]
+}
