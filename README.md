@@ -14,6 +14,7 @@
 - **同源内容模型**：用统一的 frame model 管理页序、标题、组件、资源和引用。
 - **可复用双端组件**：HTML 与 PPTX 使用对应的语义组件和统一设计令牌。
 - **HTML → PPTX 精确转换**：从浏览器提取 1280×720 下的实际 DOM 几何、样式和换行，再创建对应的可编辑 PowerPoint 对象。
+- **HTML → PDF 静态导出**：按 1280×720 的 HTML 帧逐页生成 16:9 PDF，保留背景、字体、图片和 CCNU 页面结构。
 - **禁止样式平替**：不允许把卡片、callout、表格或图示降级为 generic bullet、SmartArt、整页截图或近似模板。
 - **跨格式验收**：支持逐页渲染、溢出检查、组件台账和同尺寸视觉对比。
 - **完整示例**：包含 81 页 DeepSeek-R1 HTML 与可编辑 PPTX 回归案例。
@@ -69,6 +70,16 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 
 模板采用 16:9、CCNU 主题、XeCJK 和中文日期，不在 Skill 中硬编码某一天。
 
+已有 HTML 演示需要按浏览器视觉稿导出静态 PDF 时，使用：
+
+```bash
+node scripts/render_html_pdf.mjs path/to/deck.html path/to/deck.pdf
+```
+
+该命令会等待字体和图片加载，将每个 `.frame` 固定为一张 1280×720、16:9
+PDF 页面，并移除只适用于交互浏览的侧边导航和按钮。它不会替代上面的
+Beamer/XeLaTeX 原生 PDF 路径。
+
 ### 3. 原生可编辑 PPTX
 
 PPTX 通过 `@oai/artifact-tool` 创建。普通文字、背景、边框、导航、卡片、表格和简单图示均为 PowerPoint 原生对象；校徽、照片和源位图保留为独立图片对象。
@@ -118,6 +129,7 @@ await renderMeasuredHtmlLayout(slide, htmlLayout, {
 
 - 81 页交互式 HTML
 - 81 页原生可编辑 PPTX
+- 可用于 HTML → PDF 的 81 页回归基准
 - canonical slide model
 - 1280×720 HTML 实测布局清单
 - PPTX 构建脚本和 38 张配图
@@ -174,4 +186,3 @@ ccnu-beamer-skill/
 6. 任何不能用原生 PPTX 对象复刻的部分都必须明确记录，不能悄悄更换样式。
 
 完整流程请参阅 [`SKILL.md`](SKILL.md) 和 [`references/workflow-and-validation.md`](references/workflow-and-validation.md)。
-

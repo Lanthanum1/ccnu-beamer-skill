@@ -129,6 +129,8 @@ Require equal client and scroll dimensions. A one-pixel frame-level discrepancy 
 
 Ignore nonvisual MathML `annotation` nodes when checking descendant bounds.
 
+For equation-bearing split layouts, check the visible KaTeX glyph layer rather than only the `.equation` container: `scrollWidth` must not exceed `clientWidth`, and no visible formula glyph may intersect a primary image in the neighboring column. A formula that paints outside its narrow column must be resized, reflowed, or moved to a separate line before delivery.
+
 When a single-file deliverable is requested, run `scripts/embed_html_assets.mjs` and verify that no required local `<img src>` path remains.
 
 For the HTML overview rail, also require:
@@ -176,6 +178,14 @@ Compile with XeLaTeX through `latexmk`. Stop on errors. Then inspect:
 - navigation dots and section transitions;
 - correct current/total frame count;
 - title and footer metadata.
+
+## HTML-to-PDF checks
+
+- Export with `scripts/render_html_pdf.mjs`; do not rely on an unconfigured browser Print command.
+- Require one 16:9 PDF page per HTML `.frame`, with identical order and frame count.
+- Render the resulting PDF to PNG and inspect the title, representative content, equation, figure/table, references, and closing pages.
+- Verify that backgrounds, Chinese and Latin glyphs, images, CCNU chrome, counters, and links are present, and that no extra blank page was added.
+- Interactive-only controls such as the overview rail and navigation buttons should not appear in the static PDF.
 
 ## PowerPoint checks
 

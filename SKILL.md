@@ -17,7 +17,8 @@ Before generating or editing slides:
 4. Read [references/component-library.md](references/component-library.md) before generating HTML or PowerPoint content frames.
 5. Read [references/html-to-pptx-components.md](references/html-to-pptx-components.md) whenever converting approved HTML to editable PowerPoint.
 6. Read [references/pptx-mode.md](references/pptx-mode.md) before producing PowerPoint.
-7. Use the bundled assets rather than recreating the logo or theme from memory.
+7. Read [references/html-visual-routing.md](references/html-visual-routing.md) before generating HTML that may benefit from charts, diagrams, or illustrations.
+8. Use the bundled assets rather than recreating the logo or theme from memory.
 
 Apply these companion skills:
 
@@ -63,6 +64,12 @@ For a speaker-led deck, prefer one claim, one diagram, one equation group, or th
 
 ## Generate responsive HTML
 
+Before authoring frames, make a frame-level visual plan and apply
+[references/html-visual-routing.md](references/html-visual-routing.md). Use a
+specialized drawing skill only where a visual explains the claim more clearly
+than prose, a table, or an existing source figure. Do not force every available
+skill into a deck or add decorative filler merely to vary the pages.
+
 1. Copy `assets/html/ccnu-beamer-template.html`, `assets/html/ccnu-components.css`, and `assets/logo/CCNU.jpg` beside the output.
    - Use the semantic markup in `assets/html/ccnu-component-gallery.html`; do not rewrite common cards, callouts, statistics, code blocks, process stacks, matrices, or method blocks from scratch.
    - For a canonical JSON frame model, generate the initial standalone deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`.
@@ -103,6 +110,29 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error slide-starter.tex
 
 6. Inspect the rendered PDF title frame, representative content frames, equations, figures, and final frame.
 
+## Export responsive HTML to PDF
+
+Use this route when an existing HTML deck is the approved source and the user
+requests a static PDF of that browser rendering. It is distinct from compiling
+the native Beamer/XeLaTeX source.
+
+```bash
+node scripts/render_html_pdf.mjs <deck.html> <output.pdf> [chrome-executable]
+```
+
+The exporter prints one 1280×720 frame per 16:9 PDF page with backgrounds
+enabled. It waits for fonts and images, removes interactive-only overview and
+navigation controls, and preserves the HTML frame content and CCNU chrome. Do
+not use a generic browser Print command: the responsive deck has no inherent
+print pagination contract without this export stylesheet.
+
+After export, require the PDF page count to equal the live HTML `.frame` count,
+render the PDF pages to PNG, and visually inspect the title, representative
+content/equation/figure pages, references, and closing page. For regression
+changes, use `examples/deepseek-r1/` and compare the reported frame count with
+the exported PDF page count; the example may intentionally filter frames at
+runtime.
+
 ## Generate native editable PPTX
 
 1. Read `academic-pptx` and `presentations:Presentations` completely, including their required references.
@@ -138,6 +168,8 @@ For HTML, test at least:
 - 896×414.
 
 Require zero internal scrolling and no clipped text, equations, images, navigation, or footer content. Treat one-pixel browser rounding in `scrollHeight` as acceptable only when visual bounds and content-container dimensions show no clipping.
+
+For visual review, inspect pages in batches by default. Generate a readable montage or pass multiple related page images to `view_image` together so typography, spacing, and image scale can be compared across the deck. Open one page at a time only when a suspicious page needs original-resolution or pixel-precise diagnosis; do not serially open every page in the normal review loop.
 
 When multiple formats are requested, render them to equal-size PNGs and compare corresponding frames. Require:
 

@@ -33,6 +33,22 @@ component-to-object method while replacing the document-specific material.
 - `assets/`: source figures and CCNU seal used by the frame model.
 - `build-pptx.mjs`: editable PPTX generator and validation exporter.
 
+## Export the HTML example to PDF
+
+From the repository root, run:
+
+```bash
+node scripts/render_html_pdf.mjs \
+  examples/deepseek-r1/deepseek-r1-ccnu-academic-slides.html \
+  examples/deepseek-r1/deepseek-r1-ccnu-academic-slides.pdf
+```
+
+The regression passes only when the resulting 16:9 PDF page count equals the
+live `.frame` count reported by the exporter and rendered page images preserve
+the HTML content without clipping, missing figures, or an extra blank final
+page. Count the live DOM because this example can intentionally filter appendix
+or reference frames at runtime.
+
 New decks should start from the reusable skill-root resources rather than
 copying document-specific constants from this example:
 
