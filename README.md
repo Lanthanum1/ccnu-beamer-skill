@@ -13,11 +13,11 @@
 - **三种输出模式**：HTML、XeLaTeX/PDF、原生可编辑 PPTX。
 - **同源内容模型**：用统一的 frame model 管理页序、标题、组件、资源和引用。
 - **可复用双端组件**：HTML 与 PPTX 使用对应的语义组件和统一设计令牌。
-- **HTML → PPTX 精确转换**：从浏览器提取 1280×720 下的实际 DOM 几何、样式和换行，再创建对应的可编辑 PowerPoint 对象。
+- **HTML → PPTX 精确转换**：从浏览器提取 1280×720 下按实际绘制顺序排列的完整帧 paint IR（几何、样式、视觉行和资源），再创建对应的可编辑 PowerPoint 对象。
 - **HTML → PDF 静态导出**：按 1280×720 的 HTML 帧逐页生成 16:9 PDF，保留背景、字体、图片和 CCNU 页面结构。
 - **禁止样式平替**：不允许把卡片、callout、表格或图示降级为 generic bullet、SmartArt、整页截图或近似模板。
 - **跨格式验收**：支持逐页渲染、溢出检查、组件台账和同尺寸视觉对比。
-- **完整示例**：包含 81 页 DeepSeek-R1 HTML 与可编辑 PPTX 回归案例。
+- **完整示例**：包含 74 页 DeepSeek-R1 canonical 演讲版 HTML、可编辑 PPTX 的完整帧实测转换链路，以及旧 81 页复刻实现的对照基线。
 
 ## 安装
 
@@ -125,18 +125,35 @@ Beamer/XeLaTeX 原生 PDF 路径。
 
 PPTX 通过 `@oai/artifact-tool` 创建。普通文字、背景、边框、导航、卡片、表格和简单图示均为 PowerPoint 原生对象；校徽、照片和源位图保留为独立图片对象。
 
-新稿可以直接调用 `assets/pptx/ccnu-components.mjs` 中的高层组件。若 HTML 已经获批，则必须以 HTML 为唯一视觉基准：
+新稿可以直接调用 `assets/pptx/ccnu-components.mjs` 中的高层组件。若 HTML
+已经获批，则必须以 HTML 为唯一视觉基准。完整帧转换不覆盖已有候选，以下
+每个输出路径都必须是新的：
 
 ```bash
-node scripts/extract_html_layout.mjs path/to/deck.html path/to/html-layout.json
+node scripts/extract_html_pptx_layout.mjs \
+  path/to/deck.html \
+  path/to/full-frame-layout.json
+
+# 仅复杂 display KaTeX：生成透明局部公式图，并将 TeX 保留在 IR/备注中
+node scripts/build_html_equation_layout_assets.mjs \
+  path/to/deck.html \
+  path/to/full-frame-layout.json \
+  path/to/full-frame-layout-with-equations.json \
+  path/to/equation-assets
 ```
 
-随后在 PPTX builder 中调用：
+随后在 PPTX builder 中按 IR 的 `paint` 绘制顺序调用
+`renderMeasuredHtmlFrame()`；普通文字、chrome、卡片、表格和简单图示必须仍为
+原生对象。复杂 display 公式可以是局部透明 PNG，但不能把整页截图作为背景。
+文本以浏览器测得的视觉行为界限；混排文本在同一可编辑文本框内按实测
+`scriptRuns` 写入字体 run，不能因一行包含英文就把整行中文改成英文字体。
+
+典型 builder 的最小入口如下（图片解析器应只读取经批准的本地资源）：
 
 ```js
-import { renderMeasuredHtmlLayout } from "./ccnu-components.mjs";
+import { renderMeasuredHtmlFrame } from "./ccnu-components.mjs";
 
-await renderMeasuredHtmlLayout(slide, htmlLayout, {
+await renderMeasuredHtmlFrame(slide, fullFrameLayout, {
   resolveImage: async (image, index) => ({
     blob: await readImageBlob(resolveSource(image, index)),
     contentType: "image/png",
@@ -146,7 +163,9 @@ await renderMeasuredHtmlLayout(slide, htmlLayout, {
 });
 ```
 
-该路径会根据实际 DOM 创建可编辑矩形、边框线、视觉行文本框和图片对象，不重新猜测版式。
+该路径会根据实际 paint 顺序创建可编辑矩形、原生边框线、视觉行富文本框和
+图片对象，不重新猜测版式。导出后还必须导回 PPTX，核验对象名称、对象数量、
+speaker notes 和文字 run 的字体，并将导回渲染与同尺寸 HTML 逐页叠加检查。
 
 ## HTML 与 PPTX 组件对应
 
@@ -168,25 +187,14 @@ await renderMeasuredHtmlLayout(slide, htmlLayout, {
 
 [`examples/deepseek-r1/`](examples/deepseek-r1/) 是本项目的完整回归案例，包括：
 
-- 81 页交互式 HTML
-- 81 页原生可编辑 PPTX
-- 可用于 HTML → PDF 的 81 页回归基准
-- canonical slide model
-- 1280×720 HTML 实测布局清单
-- PPTX 构建脚本和 38 张配图
-- 95 条 IEEE 格式在线参考文献
+- 74 页物理生成的 `presentation` HTML（无 Base64、无运行时隐藏附录）
+- canonical slide model 与逐页 workspace
+- 当前 HTML 的 1280×720 完整帧 paint IR、display 公式局部资产与原生 PPTX builder：`html-to-pptx/`
+- 旧 81 页 PPTX 复刻脚本、布局和 PPTX，仅用于改造前后比较：`html-to-pptx/legacy-81/`
 
-推荐重点对照：
-
-- 第 2 页：三列 `card-grid`
-- 第 25 页：`stats` 与 definition callout
-- 第 26 页：可编辑 `decision` 矩阵
-- 第 39 页：`constraint-map` 与 takeaway callout
-- 第 70 页：`big-method`、`stats` 与 warning callout
-- 第 72 页：嵌套卡片、callout 与图片
-- 第 75–80 页：IEEE 双栏参考文献
-
-详细说明见 [`examples/deepseek-r1/EXAMPLE.md`](examples/deepseek-r1/EXAMPLE.md)。该示例是实现与回归基准，不是供新演示直接替换文字的内容模板。
+当前 PPTX 像素级复刻应以 `presentation/deck.html` 和其 74 页 layout
+IR 为唯一输入；不要把旧 81 页 baseline 当成交付版本。详细说明见
+[`examples/deepseek-r1/README.md`](examples/deepseek-r1/README.md)。
 
 ## 仓库结构
 
@@ -201,7 +209,7 @@ ccnu-beamer-skill/
 │   └── slide-model.example.json     # canonical model 示例
 ├── references/                      # 主题、工作流、组件与一致性规范
 ├── scripts/                         # 构建、校验、布局提取与资源内嵌
-└── examples/deepseek-r1/            # 81 页完整回归案例
+└── examples/deepseek-r1/            # 74 页 canonical HTML 与 PPTX 复刻基线
 ```
 
 ## 配套 Skills 与运行环境

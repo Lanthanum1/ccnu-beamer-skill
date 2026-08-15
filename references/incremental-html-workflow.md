@@ -55,7 +55,8 @@ and QA cache. A profile build must physically omit unselected frames; runtime
 JavaScript removal, CSS hiding, and commented-out frame markup are not valid
 substitutes because they destabilize page counts, ids, and cache dependencies.
 
-Shared shell, style, script, rail structure, frame-count, or renderer changes
+Shared shell, style, script, rail structure, profile membership/selection,
+frame-count, or renderer changes
 must invalidate the complete deck. A content or local-image change should
 invalidate only the frames that depend on it.
 
@@ -76,5 +77,63 @@ searching or re-reading the complete HTML.
 
 Always use `--full` and the normal full-deck visual review before delivery, and
 after changes to shared CSS, fonts, scripts, chrome, navigation structure,
-renderer behavior, frame order, or global metadata. Incremental QA accelerates
+renderer behavior, profile/`includeIn` membership, frame order, or global
+metadata. Rebuild every affected profile into its own output and verify its
+canonical selected frame IDs against the physical `.frame` IDs/order/count,
+rail entries, counters, and any PDF/PPTX page count. Confirm excluded frames
+are absent from DOM, navigation, and runtime filtering/removal hooks. Incremental QA accelerates
 safe iteration; it does not weaken the delivery gate.
+
+## HTML-to-PPTX fast iteration
+
+Approved HTML parity may use caches only as a proof-preserving optimization.
+The final release remains a full export, re-import, structural validation, and
+uncropped raw-canvas visual comparison.
+
+1. A remote dependency is an invalid cache input, even if it was successfully
+   fetched during a previous run. Materialize the full CSS/script/font closure
+   into a new local candidate first; do not alter the approved source:
+
+   ```bash
+   node scripts/materialize_deck_local_deps.mjs \
+     approved/deck.html local-candidate
+   ```
+
+   The materializer must recursively localize CSS `@import`/`url()` resources,
+   retain a source URL + byte-hash + integrity/provenance manifest, and reject
+   output-directory overwrite. It must remove web-only CORS/SRI attributes when
+   they would make `file:` resources fail, while retaining the source integrity
+   verification result in the manifest. Verify the local candidate has zero
+   missing local resources and zero browser request failures.
+
+   Before promotion, render both source and candidate at the same viewport/DPR
+   and compare every frame with raw RGBA metrics, no crop/alignment/mask. Run a
+   second independent source render as a noise control. A candidate is eligible
+   only when its differences are no greater than that repeat-render baseline
+   and share the same documented dynamic region; visual/content/font/formula/
+   image/chrome differences are blockers. Keep the full release diff/overlay
+   evidence in a fresh directory.
+2. Use `extract_html_pptx_layout_incremental.mjs` with a dedicated cache and a
+   new output/artefact directory. It reuses only verbatim frame records whose
+   frame DOM, shared DOM, order/profile, local resources, browser, viewport,
+   and extractor fingerprint remain proven equal. An uncertain remote resource,
+   shared CSS/script/font/chrome change, or `--full` forces complete extraction.
+3. Read the emitted `index.json` and `triage.json` first. Load only the named
+   frame slices plus neighbouring/shared-context slices needed to diagnose an
+   issue; do not put a complete full-frame IR into model context.
+4. During a frame-local PPTX iteration, use the builder's `--qa-tier iteration`
+   together with verified `--changed-frames`. It still exports/imports and
+   validates every slide, but retains large page images/layouts only for changed,
+   failed, and sentinel pages. With no trusted changed-frame set, it must retain
+   release-grade evidence.
+5. For raw visual comparison, use `--evidence failures` or `--evidence worst:N`
+   only for intermediate diagnosis. Metrics are always calculated for every
+   equal-size PNG pair; release or shared-renderer changes use `--evidence all`.
+6. Cache display-equation PNGs only through the equation asset pass's explicit
+   cache option. Its key must include identity, TeX, geometry, browser/KaTeX,
+   and font/rendering fingerprints; a hit still publishes a new output asset
+   directory and IR.
+
+Never use a cache hit to skip export/re-import, text/run/font/note validation,
+or final raw RGBA comparison. A cache is invalid when its dependency proof is
+incomplete, not merely when a file timestamp changes.

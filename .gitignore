@@ -16,3 +16,18 @@ examples/**/*.work.html
 examples/**/*.embedded.html
 examples/**/*.standalone.html
 examples/**/full/
+
+# Rebuildable HTML-to-PPTX candidates, caches, and render evidence. Keep the
+# approved lightweight HTML, canonical model, frame workspace, and scripts.
+examples/**/deck-local-deps-candidate*/
+examples/**/local-deps-*/
+examples/**/html-to-pptx/*.pptx
+examples/**/html-to-pptx/*.pptx.qa/
+examples/**/html-to-pptx/full-layout-*.json
+examples/**/html-to-pptx/equation-assets-*/
+examples/**/html-to-pptx/html-qa-*/
+examples/**/html-to-pptx/html-layout.json
+
+# Local graph-analysis scratch outputs.
+graphify-corpus/
+graphify-out/

@@ -30,7 +30,7 @@ These are conditional execution dependencies. HTML and XeLaTeX generation remain
 
 ## Select the output mode
 
-- **Responsive HTML**: Default for interactive previews or web delivery. Start from `assets/html/ccnu-beamer-template.html` and reuse `assets/html/ccnu-components.css`. When named profiles exist, default to the speaker-facing `presentation` profile and generate `full`/appendix output only on explicit request.
+- **Responsive HTML**: Default for interactive previews or web delivery. Its default deliverable is the lightweight canonical presentation build: canonical model → physical `presentation`-profile HTML → external local asset directory → incremental visual QA. Start from `assets/html/ccnu-beamer-template.html` and reuse `assets/html/ccnu-components.css`. Generate `full`/appendix output, a Base64 standalone file, or any runtime-hidden-frame variant only on explicit request.
 - **Beamer/XeLaTeX**: Use when the user requests `.tex`, Beamer, or PDF. Copy `assets/latex/CCNU.sty`, `assets/latex/slide-starter.tex`, `assets/latex/latexmkrc`, and `assets/logo/CCNU.jpg`.
 - **Native editable PPTX**: Use when the user requests PowerPoint or an editable deck. Follow `references/pptx-mode.md`, copy `assets/pptx/ccnu-beamer-starter.mjs` and `assets/pptx/ccnu-components.mjs` into the presentation workspace, and build with `@oai/artifact-tool`.
 - **Multi-format parity**: Create one canonical frame map, then render every requested format from it. Treat the HTML/XeLaTeX rendering as the pixel-level visual target for PPTX. Do not author three independent decks and do not substitute another style.
@@ -70,7 +70,7 @@ specialized drawing skill only where a visual explains the claim more clearly
 than prose, a table, or an existing source figure. Do not force every available
 skill into a deck or add decorative filler merely to vary the pages.
 
-1. Keep the editable HTML lightweight by default: reference local image files instead of embedding Base64/data URIs. Store assets beside the HTML in a dedicated asset directory and preserve relative URLs.
+1. Treat the canonical `presentation` build as the default HTML source of truth. Keep it lightweight: reference local image files instead of embedding Base64/data URIs, store assets beside the HTML in a dedicated asset directory, and preserve relative URLs. The default pipeline is canonical model → static profile filtering → lightweight HTML → incremental QA; it must not emit all frames and hide them afterwards.
    - Copy `assets/html/ccnu-beamer-template.html`, `assets/html/ccnu-components.css`, and `assets/logo/CCNU.jpg` beside the output when authoring from the starter.
    - Use the semantic markup in `assets/html/ccnu-component-gallery.html`; do not rewrite common cards, callouts, statistics, code blocks, process stacks, matrices, or method blocks from scratch.
    - For a canonical JSON frame model, generate the lightweight deck with `node scripts/build_html.mjs <model.json> <output.html> <logo>`. The builder copies the seal into `<output-name>.assets/` and rejects Base64/data URI content images.
@@ -138,9 +138,9 @@ the thumbnails too small to judge layout, split the deck into the fewest
 readable, consecutive numbered sheets instead of omitting pages. Flag suspicious
 pages from the overview, then open only those pages at original resolution for
 text-, equation-, crop-, overlap-, or pixel-level diagnosis. For regression
-changes, use `examples/deepseek-r1/` and compare the reported frame count with
-the exported PDF page count; the example may intentionally filter frames at
-runtime.
+changes, use `examples/deepseek-r1/presentation/deck.html` and compare its 74
+physical HTML frames with the exported PDF page count. The default presentation
+profile is filtered during the build, never at runtime.
 
 ## Generate native editable PPTX
 
@@ -148,21 +148,24 @@ runtime.
 2. Use `@oai/artifact-tool`; do not use `python-pptx`, a screenshot-only conversion, or PDF pages as slide backgrounds.
 3. Recreate CCNU chrome, text, tables, charts, blocks, progress markers, and simple diagrams as native editable PowerPoint objects.
    - For new content, import the matching high-level functions from `assets/pptx/ccnu-components.mjs`.
-   - For an approved HTML source, call `renderMeasuredHtmlLayout()` instead of approximating its component layout with a high-level preset.
+   - For an approved HTML source, use the ordered full-frame paint route in `references/pptx-mode.md`; call `renderMeasuredHtmlFrame()` rather than approximating its component layout with a high-level preset.
 4. Keep source photographs, the official logo, and source raster figures as image objects. Do not rasterize ordinary text, bars, bullets, tables, or navigation.
 5. Use the same frame map, token values, coordinates, wording, counters, and assets as the HTML and XeLaTeX outputs.
-   - When HTML is the approved visual reference, run `node scripts/extract_html_layout.mjs <deck.html> <html-layout.json>` at 1280×720 and render the resulting boxes, visual text lines, and image rectangles directly.
-   - Do not infer the PPTX layout from extracted plain text, line counts, or image presence. The HTML component tree and measured geometry are authoritative.
-6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected textboxes, shapes, tables, charts, and images remain addressable.
+   - When HTML is the approved visual reference, use this route at the source canvas size (normally 1280×720): approved HTML → `node scripts/extract_html_pptx_layout.mjs <deck.html> <paint-ir.json>` → ordered full-frame paint IR → optional `node scripts/build_html_equation_layout_assets.mjs ...` display-equation asset pass → `renderMeasuredHtmlFrame()` → export and re-import QA.
+   - Do not infer the PPTX layout from extracted plain text, line counts, or image presence. The browser's ordered paint records, visual lines, computed styles, and measured geometry are authoritative.
+6. Render every slide, run layout/overflow checks, import the exported PPTX, and inspect that expected named textboxes, shapes, tables, charts, images, text runs, and speaker notes remain addressable.
 7. Follow the detailed parity and editability gates in `references/pptx-mode.md`.
 8. Reproduce the source renderer element by element. Match positions, dimensions, fills, borders, typography hierarchy, spacing, image fit/crop, captions, and component type at pixel-level geometry. Never replace a source card, callout, block, table, or diagram with a generic bullet list, unrelated layout, or visually similar template.
    - Preserve component identity one for one. Convert HTML `card-grid`, `callout`, `stats`, `code-box`, `step-stack`, `constraint-map`, `decision`, `formula-flow`, `big-method`, tables, figures, and references into their corresponding native editable PowerPoint elements.
-   - Treat `examples/deepseek-r1/` as the implementation reference. Inspect its `EXAMPLE.md`, `html-layout.json`, and `build-pptx.mjs` before implementing an HTML-parity PPTX.
+   - Inspect the approved HTML, its current paint IR, and the current parity builder in the target workspace before implementing an HTML-parity PPTX. Do not revive legacy grouped-layout manifests when the full-frame paint route is available.
 9. If a source treatment cannot be reproduced with native editable PowerPoint objects, stop and disclose the exact blocker. Do not silently use another style as a fallback.
 10. Copy `assets/pptx/ccnu-beamer-starter.mjs`, `assets/pptx/ccnu-components.mjs`, and `assets/pptx/ccnu-beamer-config.json`. Put title, subtitle, author, institute, short title, date, and section labels in the JSON configuration; leave `date` empty to resolve the execution date.
 11. Reuse the starter's `addSideRail`, `addCardStack`, and `formatIEEEReference` implementations. Extend these components instead of degrading them into bullet lists.
-12. Preserve the HTML renderer's visual line breaks when PowerPoint would otherwise shrink or reflow mixed Chinese/Latin text. Use one editable textbox per measured visual line when necessary.
-13. Build a component ledger before export. For every HTML frame, record each rich component class and the corresponding named PPTX objects. Reject any unaccounted component or any entry mapped to a generic bullet fallback.
+12. Treat typography as measured source data, not a theme-level guess. Keep the declared CSS font stack as provenance, then inspect both the fonts Chromium actually loaded for the approved HTML and the fonts available to the target PowerPoint editor. Preserve each measured visual line in one editable textbox and use native rich-text runs for its actual glyph/script or semantic spans: ordinary CJK, Latin/digits/punctuation, monospaced code, and native/simple math may legitimately use different faces. A CDP element-level `fontFamilyActual` can describe only dominant glyph usage; never apply it to an entire mixed line. Preserve exact concatenated run text and UTF-16 source ranges. Do not accept substitution, shrink-to-fit, or reflow silently: an unavailable source face requires an approved installed equivalent, a fresh browser→export→import measurement/render-diff pass, and a documented exception; otherwise block delivery.
+13. Build a component/scene ledger before export. For every HTML frame, record each rich component class and the corresponding named PPTX objects, text runs, images, equation-note fallback, ownership tree, paint ordinal, owner bounds, image-caption pair, authorized overlap, and native primitive semantics where applicable. Require every visible source text fragment exactly once; reject parent/child aggregate duplication, lost direct text, unapproved MathML/accessibility text, non-authorized occlusion, containment failure, paint-order drift, or a shape/border primitive substituted with a visually similar but semantically different construction.
+14. For iteration speed, use dependency-hashed frame caches and evidence tiers only under the rules in `references/incremental-html-workflow.md`: reuse a frame only when its full dependency proof matches; preserve full machine validation on every export/import; reserve complete page-level visual evidence and raw RGBA artifacts for release, shared-renderer/style/font/profile changes, or an explicit forensic run. Keep full paint IR and inspection artifacts out of model context; use their compact index, triage summary, and affected frame slices.
+    - An approved HTML deck with remote CSS, scripts, or font binaries is not cacheable merely because it happens to render today. First materialize the complete dependency closure into a new local candidate with `scripts/materialize_deck_local_deps.mjs`; preserve source URL, byte hash, integrity result, and license/notice provenance. Do not overwrite the approved source or treat a browser cache as a build input.
+    - Before using that candidate for cache hits, render both the approved source and candidate in the same browser, viewport, DPR, and final-frame state. Compare every equal-size frame with an uncropped, unaligned, unmasked raw RGBA diff. Also render the approved source twice: only differences no larger than the source renderer's own repeat-run noise, and confined to the same documented dynamic region, may be accepted. Any content, font, formula, image, or chrome regression blocks promotion.
 
 ## Validate and deliver
 
@@ -187,6 +190,6 @@ When multiple formats are requested, render them to equal-size PNGs and compare 
 - no unexplained visual deviation in the parity ledger;
 - native editability for PowerPoint content, except source images and explicitly documented equation fallbacks.
 
-Require pixel-level agreement in geometry, color, hierarchy, wording, and asset treatment. The only acceptable renderer differences are unavoidable glyph antialiasing, font-hinting, or equation-engine rasterization differences; document them explicitly and never use them to justify a substitute style.
+Require pixel-level agreement in geometry, color, hierarchy, wording, and asset treatment. Compare fresh source and imported-PPTX renders on their original equal-size canvases with a raw RGBA diff and overlay; do not crop, align, or mask either image before comparison. The only acceptable renderer differences are unavoidable glyph antialiasing, font-hinting, or documented local display-equation rasterization; document them explicitly and never use them to justify a substitute style.
 
 Open the final or preview deck after validation. Report the output mode, frame count, theme, equation support, and any intentionally preserved source constraints.

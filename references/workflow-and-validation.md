@@ -141,6 +141,29 @@ For the HTML overview rail, also require:
 - clicking a dot, keyboard navigation, and manual scrolling all update the same active dot;
 - all dots remain visible at the required desktop and phone viewports.
 
+## Visible-scene and ownership checks
+
+Scroll bounds alone do not prove that a slide is readable. For every visible
+semantic component, collect its source node, role, rectangle, parent owner,
+and final paint ordinal. Require a source-to-scene ledger with these gates:
+
+- each required visible glyph range/visual fragment has exactly one text owner;
+  aggregate parents may not duplicate a leaf child, and direct fragments around
+  inline content must retain their source order and measured gaps;
+- accessibility-only nodes, speaker notes, hidden fallbacks, and nonvisual
+  MathML are excluded unless separately declared as a visible source;
+- backgrounds contain their own content with the source padding relationship;
+  images and captions remain associated and non-intersecting unless the source
+  explicitly overlays them;
+- inspect positive-area intersections in final paint order. Text inside its own
+  background, a border on its own panel, and an explicitly declared overlay are
+  allowed only when both owners, order, and reason are recorded. An opaque later
+  object covering required text, caption, navigation control, or evidence image
+  is a blocking occlusion;
+- visible pseudo-element text/icons require a semantic extraction path. A
+  pseudo-element that can only be treated as an unexplained background is a
+  blocker, not a reason to omit it.
+
 ## Visual checks
 
 Render and inspect:
@@ -199,6 +222,39 @@ Use `presentations:Presentations` and its bundled tools:
 - verify that ordinary text and chrome were not flattened;
 - open the PPTX in a compatible editor when available and confirm text can be selected.
 
+For an approved HTML source, additionally require the following evidence chain:
+
+1. Extract a fresh 1280×720 full-frame paint manifest after fonts and images
+   are ready. Capture native shapes, text, images, pseudo-elements, and fixed
+   chrome in browser paint order; exclude hidden accessibility/notes subtrees.
+2. Use one native textbox per measured visual line with fitting and wrapping
+   disabled. Retain measured rich-text script runs inside that textbox, rather
+   than applying an element-level dominant font to a mixed-script line. First
+   inventory actual browser-loaded faces and target-editor availability; verify
+   exact run concatenation, UTF-16 ranges, and typefaces for ordinary CJK,
+   Latin/digits/punctuation, monospaced code, and native/simple math as
+   applicable.
+3. Use a local transparent image only for a complex display equation that has
+   no faithful native representation. Retain its TeX in speaker notes and do
+   not replace full frames, inline equations, or adjacent prose with an image.
+4. Write a fresh PPTX and a fresh QA directory; never overwrite a prior
+   candidate or its evidence. Produce authoring and re-imported per-slide PNGs,
+   layouts, and a montage.
+5. Re-import the exported PPTX and reject it unless named shapes, images,
+   visual-line textboxes, rich-text run text/typefaces, and speaker notes all
+   match the source manifest. Detect missing/substituted fonts explicitly.
+   Any approved substitute must have a documented exception plus a fresh
+   per-face/weight/size Chromium→export→import metric probe and raw render diff;
+   otherwise block delivery. Never reuse a global baseline correction across
+   faces or renderers.
+6. Treat every local output-side geometry repair as reusable calibration data,
+   not a hidden renderer heuristic. Record its versioned metrics-profile key,
+   source/target renderer fingerprints, probe evidence, tolerance, and explicit
+   origin/frame envelope. Compare source-line, calibrated native-frame, and
+   imported bounds; reject a correction that exceeds its envelope, triggers
+   reflow, or intrudes into a guarded sibling, panel, image, caption, rail, or
+   footer rectangle.
+
 Use the CCNU template as the sole visual source. Do not mix in another template library.
 
 ## Cross-format parity
@@ -214,8 +270,13 @@ When two or more formats are requested:
 7. Preserve component semantics across renderers: an HTML card, callout, theorem block, comparison row, or caption must remain the corresponding native editable component in PPTX rather than degrading into a generic bullet list.
 8. Treat the reference render as a pixel-level specification. Do not use a different theme, generic layout, substitute component, or approximate visual treatment.
 9. Overlay equal-size renders and inspect both the composite and difference image. Fixed chrome should align within 1 px and content geometry within 2 px, apart from documented glyph antialiasing or equation-engine differences.
+   Do not crop, translate, resize, or mask either render before comparison.
 10. If exact native reconstruction is blocked, report the specific unsupported treatment and pause rather than delivering a stylistic substitute.
 11. Run the PPTX starter from its JSON metadata configuration. Reject unresolved placeholders such as `所属院系`, `会议名称`, fixed years, or a hard-coded total-frame count.
+12. Use the source/imported scene ledgers to compare text ownership, component
+    containment, image-caption relations, authorized overlaps, paint order, and
+    native primitive type. A raw image diff is final evidence, not a substitute
+    for these attributable structural checks.
 
 ## Delivery
 

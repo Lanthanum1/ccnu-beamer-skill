@@ -24,7 +24,9 @@ export function addEditableShape(slide, name, geometry, position, fill, line = "
     fill,
     line: line === "none"
       ? { style: "solid", fill: "none", width: 0 }
-      : { style: "solid", fill: line, width: 1 },
+      : typeof line === "object" && line.fill
+        ? line
+        : { style: "solid", fill: line, width: 1 },
   });
 }
 
@@ -34,13 +36,15 @@ export function addEditableText(slide, name, text, position, options = {}) {
   shape.text.style = {
     typeface: options.typeface || CCNU_FONT,
     fontSize: options.fontSize || 22,
-    color: options.color || CCNU_COLORS.ink,
+    color: cssColorWithOpacity(options.color || CCNU_COLORS.ink, options.opacity),
     bold: Boolean(options.bold),
     italic: Boolean(options.italic),
+    underline: options.underline || "none",
+    characterSpacing: options.characterSpacing,
     alignment: options.alignment || "left",
     verticalAlignment: options.verticalAlignment || "middle",
     autoFit: options.autoFit || "shrinkText",
-    wrap: "square",
+    wrap: options.wrap || "square",
     insets: options.insets || { top: 0, right: 0, bottom: 0, left: 0 },
   };
   return shape;
@@ -369,25 +373,176 @@ export function addBigMethod(slide, {
 
 export function cssColor(value, fallback = "#000000") {
   if (!value || value === "transparent" || value === "rgba(0, 0, 0, 0)") return fallback;
-  if (value.startsWith("#")) return value;
+  if (value.startsWith("#")) {
+    const hex = value.slice(1);
+    if (/^[\da-f]{8}$/i.test(hex)) return `#${hex.slice(0, 6)}`;
+    return value;
+  }
   const channels = value.match(/[\d.]+/g)?.slice(0, 3).map(Number);
   if (!channels || channels.length < 3) return fallback;
   return `#${channels.map(channel => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
 }
 
+// Artifact Tool v4 preserves CSS rgba alpha in a native solid fill/text fill;
+// shape.opacity is not part of its shape API. Keep this conversion centralized
+// so background, pseudo-element, rail, border, and text alpha use the same
+// PowerPoint-native representation.
+function cssColorWithOpacity(value, opacity, fallback = "#000000") {
+  const base = cssColor(value, fallback);
+  const effectiveOpacity = normalizedOpacity(opacity) * cssAlpha(value);
+  if (base === "none" || effectiveOpacity >= 0.999) return base;
+  // Artifact Tool v4 maps this to DrawingML's native alpha transform. It is
+  // more reliable than a non-existent shape/text-level opacity property.
+  return { type: "rgb", value: base, transform: { opacity: effectiveOpacity } };
+}
+
+function nativeSolidFill(value, opacity, fallback = "#000000") {
+  const color = cssColorWithOpacity(value, opacity, fallback);
+  return color === "none" ? "none" : typeof color === "string" ? color : { type: "solid", color };
+}
+
 export function htmlTypeface(value) {
-  if (/STKaiti|KaiTi/i.test(value)) return CCNU_FONT;
   if (/mono|Typewriter|Consolas|Menlo/i.test(value)) return CCNU_FONT_MONO;
+  if (/Latin Modern|CMU Serif|Source Serif|Noto Serif|Georgia/i.test(value)) return CCNU_FONT_LATIN;
+  if (/STKaiti|KaiTi/i.test(value)) return CCNU_FONT;
   return CCNU_FONT_LATIN;
 }
 
 function addMeasuredBox(slide, box, colors) {
-  const { left, top, width, height } = box.rect;
-  const style = box.style;
-  const fill = style.backgroundColor === "rgba(0, 0, 0, 0)"
+  addMeasuredPaintShape(slide, { ...box, kind: "shape" }, colors);
+}
+
+function isTransparent(value) {
+  return !value || value === "transparent" || value === "rgba(0, 0, 0, 0)";
+}
+
+function normalizedOpacity(value) {
+  const opacity = Number(value);
+  return Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1;
+}
+
+function cssAlpha(value) {
+  const source = String(value || "").trim();
+  const rgba = source.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/i);
+  if (rgba) return normalizedOpacity(rgba[1]);
+  const hex = source.match(/^#([\da-f]{8})$/i);
+  return hex ? Number.parseInt(hex[1].slice(6, 8), 16) / 255 : 1;
+}
+
+function cssPixels(value) {
+  const pixels = Number.parseFloat(value);
+  return Number.isFinite(pixels) ? pixels : 0;
+}
+
+function cssLetterSpacingToCentipoints(value) {
+  // CSSOM returns computed letter spacing in px. OOXML characterSpacing is in
+  // 1/100 pt, so 1 CSS px at 96dpi becomes 75 centipoints.
+  return Math.round(cssPixels(value) * 75);
+}
+
+function hasDecoration(style, token) {
+  return String(style.textDecoration || "").split(/\s+/).includes(token);
+}
+
+function nativeTextTopCorrection(style) {
+  // The text-baseline probe compares Chromium against an Artifact Tool PPTX
+  // export that has been imported and rendered again. For the two ordinary
+  // faces actually used by this deck, their ink begins 4 CSS pixels lower in
+  // PPTX than it does in Chromium. KaTeX is deliberately excluded: it also
+  // changes horizontal glyph metrics and is handled as a formula asset by the
+  // HTML-to-PPTX pipeline rather than receiving a misleading baseline tweak.
+  const face = String(style.fontFamilyActual || style.fontFamily || "");
+  return /(?:^|,\s*)(?:STKaiti|Latin Modern Roman)(?:,|$)/i.test(face) ? -4 : 0;
+}
+
+function scriptTypeface(script, style, text) {
+  // A browser element may contain both STKaiti and Times New Roman. CDP's
+  // platform-font summary picks the face with the largest glyph count, which
+  // is useful evidence for a single-script element but is not a safe whole
+  // textbox typeface for mixed Chinese/Latin visual lines. The extractor
+  // supplies scriptRuns precisely to preserve this boundary in editable PPTX.
+  if (script === "cjk") return CCNU_FONT;
+  if (script === "latin") return "Times New Roman";
+  return /[\u3400-\u9fff\uf900-\ufaff]/.test(String(text || ""))
+    ? CCNU_FONT
+    : (style.fontFamilyActual || htmlTypeface(style.fontFamily));
+}
+
+function normalizedScriptRuns(line) {
+  const text = String(line.text || "");
+  const runs = Array.isArray(line.scriptRuns) ? line.scriptRuns.filter(run => run && run.text) : [];
+  if (runs.length < 2) return runs;
+
+  // Ranges are applied through the artifact tool's JS-string TextRange API,
+  // so lengths/offsets must use UTF-16 code units rather than code points.
+  let offset = 0;
+  const normalized = [];
+  for (const run of runs) {
+    const value = String(run.text);
+    if (!value) continue;
+    normalized.push({ ...run, text: value, start: offset, length: value.length });
+    offset += value.length;
+  }
+  return offset === text.length ? normalized : [];
+}
+
+function addMeasuredTextDecoration(slide, item, line, lineIndex, style, colors, opacity) {
+  const rect = line.rect || item.rect;
+  const textColor = nativeSolidFill(style.color, opacity, colors.ink);
+  const thickness = Math.max(1, Math.min(2, (Number.parseFloat(style.fontSize) || 20) * 0.055));
+  const decorations = [
+    ["overline", rect.top],
+    ["line-through", rect.top + rect.height * 0.52],
+  ];
+  decorations.forEach(([kind, top]) => {
+    if (hasDecoration(style, kind)) {
+      addEditableShape(slide, `${item.name}-line-${lineIndex + 1}-${kind}`, "rect", {
+        left: rect.left,
+        top: top - thickness / 2,
+        width: Math.max(rect.width, 1),
+        height: thickness,
+      }, textColor);
+    }
+  });
+}
+
+function inferredGeometry(item, style = {}) {
+  const requested = item.geometry || item.shape || item.type;
+  if (["rect", "ellipse", "roundRect"].includes(requested)) return requested;
+  if (style.borderRadius > 0 || style.radius > 0) return "roundRect";
+  return "rect";
+}
+
+function addMeasuredPaintShape(slide, item, colors) {
+  const { left, top, width, height } = item.rect;
+  const style = item.style || {};
+  const backgroundColor = style.backgroundColor ?? style.fill ?? item.fill;
+  const opacity = normalizedOpacity(style.backgroundOpacity ?? style.opacity ?? item.opacity);
+  const fill = isTransparent(backgroundColor) || opacity === 0
     ? "none"
-    : cssColor(style.backgroundColor, "none");
-  addEditableShape(slide, box.name, "rect", { left, top, width, height }, fill);
+    : nativeSolidFill(backgroundColor, opacity, "none");
+  const geometry = inferredGeometry(item, style);
+  const borderWidths = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth];
+  const borderColors = [style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor];
+  // A CSS circular dot has one rounded outline. Synthesising it from four
+  // rectangular edge shapes turns the circle into a square in WPS/Office.
+  // Preserve a uniform ellipse/rounded-rectangle outline as the native shape
+  // line instead; unequal CSS borders keep the existing editable edge path.
+  const uniformRoundedBorder = (geometry === "ellipse" || geometry === "roundRect")
+    && borderWidths.every(width => width > 0 && width === borderWidths[0])
+    && borderColors.every(color => color === borderColors[0]);
+  const nativeLine = uniformRoundedBorder
+    ? { style: "solid", fill: nativeSolidFill(borderColors[0], normalizedOpacity(style.opacity), colors.rule), width: borderWidths[0] }
+    : "none";
+  const shape = addEditableShape(
+    slide,
+    item.name,
+    geometry,
+    { left, top, width, height },
+    fill,
+    nativeLine,
+  );
+
   const edges = [
     ["top", style.borderTopWidth, style.borderTopColor, { left, top, width, height: style.borderTopWidth }],
     ["right", style.borderRightWidth, style.borderRightColor, { left: left + width - style.borderRightWidth, top, width: style.borderRightWidth, height }],
@@ -395,43 +550,146 @@ function addMeasuredBox(slide, box, colors) {
     ["left", style.borderLeftWidth, style.borderLeftColor, { left, top, width: style.borderLeftWidth, height }],
   ];
   edges.forEach(([edge, edgeWidth, color, position]) => {
-    if (edgeWidth > 0) {
-      addEditableShape(slide, `${box.name}-border-${edge}`, "rect", position, cssColor(color, colors.rule));
+    if (!uniformRoundedBorder && edgeWidth > 0) {
+      addEditableShape(slide, `${item.name}-border-${edge}`, "rect", position, nativeSolidFill(color, normalizedOpacity(style.opacity), colors.rule));
     }
   });
 }
 
 function addMeasuredText(slide, item, colors) {
-  const alignment = item.style.textAlign === "center"
-    ? "center"
-    : item.style.textAlign === "right" || item.style.textAlign === "end"
-      ? "right"
-      : "left";
+  const style = item.style || {};
+  const fontSize = Number.parseFloat(style.fontSize) || 20;
+  const textOpacity = normalizedOpacity(style.opacity);
+  const characterSpacing = cssLetterSpacingToCentipoints(style.letterSpacing);
   const lines = item.lines?.length ? item.lines : [{ text: item.text, rect: item.rect }];
   lines.forEach((line, lineIndex) => {
-    addEditableText(
+    // The browser has already resolved wrapping and the glyph bounds. Use the
+    // measured line rect rather than re-centering/re-wrapping within the
+    // element box, which materially drifts mixed Chinese/Latin HTML layouts.
+    const lineRect = line.rect || item.rect;
+    const nativeTop = lineRect.top + nativeTextTopCorrection(style);
+    const glyphCount = [...String(line.text || "")].length;
+    const hasCjk = /[\u3400-\u9fff]/.test(line.text);
+    const scriptRuns = normalizedScriptRuns(line);
+    const baseTypeface = scriptRuns.length
+      ? scriptTypeface(scriptRuns[0].script, style, scriptRuns[0].text)
+      : scriptTypeface(null, style, line.text);
+    // PowerPoint's font metrics are wider than Chromium's for a handful of
+    // large display strings (notably section labels such as "01"). Expand
+    // only the invisible right-hand text frame; the measured left/top glyph
+    // origin remains fixed and no source layout is reflowed.
+    const minimumNativeWidth = fontSize * glyphCount * (hasCjk ? 1.05 : 0.82) + 10;
+    const shape = addEditableText(
       slide,
       `${item.name}-line-${lineIndex + 1}`,
       line.text,
       {
-        left: item.rect.left,
-        top: line.rect.top,
-        width: item.rect.width,
-        height: Math.max(line.rect.height + 5, item.style.lineHeight || line.rect.height),
+        left: lineRect.left,
+        top: nativeTop,
+        width: Math.max(lineRect.width + 6, minimumNativeWidth, 2),
+        height: Math.max(lineRect.height + 4, Number.parseFloat(style.lineHeight) || lineRect.height),
       },
       {
-        typeface: htmlTypeface(item.style.fontFamily),
-        fontSize: item.style.fontSize,
-        color: cssColor(item.style.color, colors.ink),
-        bold: Number.parseInt(item.style.fontWeight, 10) >= 600,
-        italic: item.style.fontStyle === "italic",
-        alignment,
+        // Do not use a mixed element's single CDP-resolved font for its whole
+        // line: PowerPoint would then render its Chinese fallback as Times.
+        // Rich ranges below restore the browser's per-script font choice.
+        typeface: baseTypeface,
+        fontSize,
+        color: style.color || colors.ink,
+        bold: Number.parseInt(style.fontWeight, 10) >= 600,
+        italic: style.fontStyle === "italic",
+        underline: hasDecoration(style, "underline") ? "sng" : "none",
+        characterSpacing: characterSpacing || undefined,
+        alignment: "left",
         verticalAlignment: "top",
-        autoFit: "shrinkText",
+        // Every DOM visual line is already measured. Shrinking it would alter
+        // its line break and baseline, so explicitly disable fallback fitting.
+        autoFit: "none",
+        wrap: "none",
+        opacity: textOpacity,
         insets: { top: 0, right: 0, bottom: 0, left: 0 },
       },
     );
+    if (scriptRuns.length) {
+      for (const run of scriptRuns) {
+        shape.text.getRange(run.start, run.length).typeface = scriptTypeface(run.script, style, run.text);
+      }
+    }
+    addMeasuredTextDecoration(slide, item, line, lineIndex, style, colors, textOpacity);
   });
+}
+
+async function resolveMeasuredImage(image, index, resolveImage) {
+  if (resolveImage) {
+    const resolved = await resolveImage(image, index);
+    if (resolved?.blob) return resolved;
+  }
+  const source = image.source ?? image.src;
+  if (!source) return null;
+  if (typeof source === "object" && source.blob) return source;
+  if (image.blob) return image;
+  // Frame IR may carry a URL/data URL directly. The artifact image API accepts
+  // a Blob, so materialize it without requiring a per-deck resolver callback.
+  if (typeof source === "string" && /^(data:|https?:)/i.test(source)) {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`Unable to load measured image: ${source}`);
+    return { blob: await response.blob(), contentType: response.headers.get("content-type") || undefined };
+  }
+  if (typeof source === "string") {
+    const { readFile } = await import("node:fs/promises");
+    const path = source.startsWith("file:") ? new URL(source) : source;
+    const bytes = await readFile(path);
+    const extension = source.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
+    const contentTypes = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
+    return { blob: new Blob([bytes]), contentType: contentTypes[extension] || undefined };
+  }
+  return null;
+}
+
+async function addMeasuredImage(slide, image, index, resolveImage) {
+  const resolved = await resolveMeasuredImage(image, index, resolveImage);
+  if (!resolved?.blob) return false;
+  slide.images.add({
+    name: image.name,
+    blob: resolved.blob,
+    contentType: resolved.contentType || image.contentType || "image/png",
+    alt: resolved.alt || image.alt || "演示配图",
+    fit: resolved.fit || (image.fit === "cover" ? "cover" : "contain"),
+    position: image.rect,
+  });
+  return true;
+}
+
+/**
+ * Render a full-frame, back-to-front paint IR emitted by
+ * scripts/extract_html_pptx_layout.mjs. A frame is:
+ * { paint: Array<{kind: "shape"|"text"|"image", name, rect, ...}> }
+ *
+ * Shape items accept geometry/type (`rect`, `ellipse`, or `roundRect`) or infer
+ * `roundRect` from style.borderRadius; style accepts CSS-like backgroundColor,
+ * backgroundOpacity/opacity, and per-edge border{Top,Right,Bottom,Left}{Width,Color}.
+ * Text items accept measured `lines: [{text, rect}]` and style. Image items use
+ * `source`/`src` directly when it is a Blob payload or a data/http(s) URL.
+ */
+export async function renderMeasuredHtmlFrame(slide, frame, {
+  resolveImage,
+  colors = CCNU_COLORS,
+} = {}) {
+  const paint = frame.paint || frame.items || [];
+  const counts = { shapes: 0, texts: 0, images: 0 };
+  for (const [index, item] of paint.entries()) {
+    const kind = item.kind || item.type;
+    if (kind === "image") {
+      if (await addMeasuredImage(slide, item, index, resolveImage)) counts.images += 1;
+    } else if (kind === "text") {
+      addMeasuredText(slide, item, colors);
+      counts.texts += 1;
+    } else if (kind === "shape" || kind === "rect" || kind === "ellipse" || kind === "roundRect") {
+      addMeasuredPaintShape(slide, item, colors);
+      counts.shapes += 1;
+    }
+  }
+  return counts;
 }
 
 export async function renderMeasuredHtmlLayout(slide, layout, {
@@ -440,17 +698,7 @@ export async function renderMeasuredHtmlLayout(slide, layout, {
 } = {}) {
   layout.boxes.forEach(box => addMeasuredBox(slide, box, colors));
   for (const [index, image] of layout.images.entries()) {
-    if (!resolveImage) continue;
-    const resolved = await resolveImage(image, index);
-    if (!resolved?.blob) continue;
-    slide.images.add({
-      name: image.name,
-      blob: resolved.blob,
-      contentType: resolved.contentType || "image/png",
-      alt: resolved.alt || image.alt || "演示配图",
-      fit: resolved.fit || (image.fit === "cover" ? "cover" : "contain"),
-      position: image.rect,
-    });
+    await addMeasuredImage(slide, image, index, resolveImage);
   }
   layout.texts.forEach(item => addMeasuredText(slide, item, colors));
   return {

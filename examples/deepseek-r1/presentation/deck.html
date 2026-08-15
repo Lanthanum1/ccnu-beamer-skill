@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DeepSeek-R1 技术解读及推理部署——CCNU Beamer academic slides">
+  <title>DeepSeek-R1 技术解读及推理部署</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.2/cmu-serif.css"
+    integrity="sha384-bmXwZFPTzbsTyqOUN+esSEAvRmtdAGP8q+IH0WCmlP6Y5TwLwS7PWaZWX6ylJujF"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"
+    integrity="sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.js"
+    integrity="sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp"
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/contrib/auto-render.min.js"
+    integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --ccnu:#398297; --ccnu-mid:#398297; --ccnu-dark:#1d414b; --ccnu-active:#2e6879; --ccnu-pale:#eaf3f5;
+      --ink:#15262b; --muted:#52676e; --paper:#fff; --warning:#d84a2f; --positive:#2f7d68;
+      --title-size:clamp(1.5rem,4.4vw,3.75rem);
+      --h2-size:clamp(1.12rem,2.8vw,2.15rem);
+      --h3-size:clamp(1rem,1.9vw,1.5rem);
+      --body-size:clamp(.95rem,2vw,1.6rem);
+      --meta-size:clamp(1.05rem,2.1vw,1.7rem);
+      --small-size:clamp(.58rem,.82vw,.8rem);
+      --frame-padding:clamp(.85rem,3vw,3.8rem);
+      --content-gap:clamp(.45rem,1.35vw,1.25rem);
+      --nav-height:clamp(2.6rem,5.6vh,3.8rem);
+      --titlebar-height:clamp(2.35rem,5.4vh,3.8rem);
+      --footer-height:clamp(2.05rem,4.8vh,3.45rem);
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing:border-box; }
+    html,body { height:100%; margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink); }
+    html { scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+    /* English uses the installed, cross-platform Times family first; Chinese
+       glyphs continue to fall through to STKaiti. Keeping this at the body
+       level makes the HTML source and measured native PPTX agree. */
+    body { font-family:"Times New Roman",Times,"STKaiti","CMU Serif","Source Serif 4","Noto Serif SC",Georgia,serif; }
+    .frame {
+      width:100vw; height:100vh; height:100dvh; overflow:hidden; scroll-snap-align:start;
+      display:flex; flex-direction:column; position:relative; background:var(--paper);
+    }
+    .smoothbar {
+      height:var(--nav-height); flex:none; display:grid; grid-template-columns:repeat(3,1fr);
+      background:var(--ccnu-dark); color:rgba(255,255,255,.76); border-bottom:2px solid rgba(255,255,255,.22);
+    }
+    .nav-section {
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(.15rem,.4vh,.3rem);
+      font-size:var(--small-size); letter-spacing:.04em; border-right:1px solid rgba(255,255,255,.08);
+    }
+    .nav-section.active { color:#fff; background:var(--ccnu-active); }
+    .dots { display:flex; align-items:center; gap:clamp(.18rem,.45vw,.38rem); height:.5rem; }
+    .dot { width:clamp(.24rem,.4vw,.36rem); aspect-ratio:1; border-radius:50%; border:1px solid rgba(255,255,255,.85); }
+    .dot.on { background:#fff; }
+    .title-band {
+      width:87.5%; align-self:center;
+      min-height:clamp(5rem,15vh,9.5rem); margin-top:clamp(.6rem,2vh,1.5rem); background:var(--ccnu); color:#fff;
+      display:flex; align-items:center; justify-content:center; padding:.7rem var(--frame-padding); text-align:center;
+    }
+    .title-band h1 { margin:0; max-width:92%; font-size:var(--title-size); line-height:1.14; font-weight:600; letter-spacing:.018em; }
+    .title-body {
+      flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:clamp(.4rem,1.25vh,.9rem); padding:clamp(.4rem,1.2vh,.8rem) var(--frame-padding);
+    }
+    .title-body .subtitle { margin:0 0 clamp(.25rem,1vh,.75rem); color:var(--ccnu-dark); font-size:clamp(1.08rem,2.2vw,1.75rem); }
+    .meta { margin:0; font-size:var(--meta-size); line-height:1.2; text-align:center; }
+    .author { font-size:clamp(1.2rem,2.4vw,2rem); font-weight:600; }
+    .date { color:var(--muted); }
+    .seal { width:clamp(3.8rem,11vh,7.2rem); height:clamp(3.8rem,11vh,7.2rem); object-fit:contain; border-radius:50%; }
+    .frame-title {
+      height:var(--titlebar-height); flex:none; display:flex; align-items:center; background:var(--ccnu); color:#fff;
+      padding:0 var(--frame-padding); font-size:var(--h2-size); font-weight:600; letter-spacing:.015em;
+    }
+    .frame-content {
+      flex:1; min-height:0; max-height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+      padding:clamp(.55rem,2vh,1.5rem) var(--frame-padding); gap:var(--content-gap);
+    }
+    .frame-content > * { flex-shrink:1; }
+    .columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:clamp(.75rem,2vw,2rem); align-items:center; min-height:0; }
+    .columns > div { min-width:0; min-height:0; }
+    .two-col { grid-template-columns:1fr 1fr; }
+    .text-image { grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr); }
+    /* Evidence-first image layouts: use the full safe canvas instead of keeping
+       image-bearing slides at a symmetric 50/50 split. The selectors preserve
+       the source image side and never stretch the image itself. */
+    .columns.two-col:has(> :last-child .image-panel) { grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr); }
+    .columns.two-col:has(> :first-child .image-panel) { grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr); }
+    .columns.two-col:has(.image-panel) { gap:clamp(.7rem,1.4vw,1.35rem); width:100%; }
+    :is(#frame-7,#frame-8,#frame-28,#frame-32,#frame-43,#frame-46,#frame-48,#frame-53,#frame-67,#frame-68)
+      .columns.two-col:has(> :last-child .image-panel) { grid-template-columns:minmax(0,.58fr) minmax(0,1.42fr); }
+    :is(#frame-28) .columns.two-col:has(> :first-child .image-panel) { grid-template-columns:minmax(0,1.42fr) minmax(0,.58fr); }
+    #frame-51 .columns.two-col { grid-template-columns:1fr 1fr; }
+    .item-list,.enum-list { margin:0; padding:0 0 0 1.25em; display:flex; flex-direction:column; gap:clamp(.32rem,.8vh,.7rem); }
+    .item-list { list-style:none; padding-left:0; }
+    .item-list li,.enum-list li { font-size:var(--body-size); line-height:1.42; }
+    .item-list li { position:relative; padding-left:1.05em; }
+    .item-list li::before { content:""; position:absolute; left:0; top:.53em; width:.46em; height:.46em; border-radius:50%; background:var(--ccnu); }
+    .compact { gap:clamp(.2rem,.5vh,.4rem); }
+    .compact li { line-height:1.33; }
+    .card-grid { display:grid; gap:clamp(.55rem,1.2vw,1rem); min-height:0; }
+    .cols-1 { grid-template-columns:1fr; }
+    .cols-2 { grid-template-columns:repeat(2,1fr); }
+    .cols-3 { grid-template-columns:repeat(3,1fr); }
+    .card { border:1px solid #bfd3d9; background:#f8fbfc; padding:clamp(.55rem,1.2vw,1rem); min-height:0; }
+    .card h3 { margin:0 0 .28em; color:var(--ccnu-dark); font-size:var(--h3-size); line-height:1.2; }
+    .card p { margin:0; font-size:var(--body-size); line-height:1.38; }
+    .card.warning { border-color:#e4aa9c; background:#fdf4f1; }
+    .card.positive { border-color:#a8cec3; background:#f1f8f6; }
+    .callout { border-left:5px solid var(--ccnu); background:var(--ccnu-pale); padding:clamp(.5rem,1vw,.9rem) clamp(.65rem,1.4vw,1.1rem); }
+    .callout strong { display:block; color:var(--ccnu-dark); font-size:var(--h3-size); margin-bottom:.2em; }
+    .callout p { margin:0; font-size:var(--body-size); line-height:1.4; }
+    .callout.warning { border-color:var(--warning); background:#fdf1ed; }
+    .callout.takeaway { border-color:var(--positive); background:#edf7f4; }
+    .callout.definition { border-color:var(--ccnu); }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:clamp(.5rem,1vw,.9rem); }
+    .stat { border-top:5px solid var(--ccnu); background:#f5fafb; padding:clamp(.55rem,1vw,.95rem); text-align:center; }
+    .stat strong { display:block; color:var(--ccnu-dark); font-size:clamp(1.25rem,2.6vw,2.2rem); line-height:1.05; }
+    .stat span { display:block; margin-top:.3em; font-size:var(--body-size); }
+    .stat small { display:block; margin-top:.22em; color:var(--muted); font-size:var(--small-size); }
+    .image-panel { margin:0; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .image-panel img { display:block; width:auto; height:auto; max-width:100%; max-height:min(61vh,500px); object-fit:contain; }
+    .image-panel.mini img { max-height:min(40vh,300px); }
+    :is(#frame-7,#frame-8,#frame-28,#frame-32,#frame-43,#frame-46,#frame-48,#frame-53,#frame-67,#frame-68) .image-panel img {
+      max-height:min(66vh,530px);
+    }
+    .image-panel figcaption { margin-top:.3rem; color:var(--muted); font-size:var(--small-size); text-align:center; }
+    .image-fallback { display:none; color:var(--muted); font-size:var(--body-size); border:1px dashed #9bb7bf; padding:1rem; }
+    .image-error img { display:none; }
+    .image-error .image-fallback { display:block; }
+    .equation { margin:clamp(.35rem,1vh,.7rem) 0; text-align:center; color:var(--ccnu-dark); font-size:clamp(1rem,2vw,1.65rem); }
+    /* This display equation shares a narrow supporting column with a dense
+       evidence figure. Keep KaTeX inside the column rather than allowing its
+       visible glyphs to paint across the image. */
+    #frame-10 .equation { font-size:clamp(.95rem,1.55vw,1.35rem); }
+    .table-wrap { width:100%; overflow:hidden; border:1px solid #bdd0d5; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--body-size); }
+    th { background:var(--ccnu); color:#fff; font-weight:600; }
+    th,td { padding:clamp(.36rem,.75vw,.68rem); border-right:1px solid #cbdcdf; border-bottom:1px solid #cbdcdf; vertical-align:top; line-height:1.3; }
+    tbody tr:nth-child(even) { background:#f1f7f8; }
+    .compact-table { font-size:clamp(.65rem,1.2vw,1.02rem); }
+    .source-note { margin:.4rem 0 0; color:var(--muted); font-size:var(--small-size); }
+    .code-box { border:1px solid #aac4cb; background:#f4f8f9; min-width:0; }
+    .code-label { background:var(--ccnu-mid); color:#fff; padding:.3rem .65rem; font-size:var(--small-size); }
+    pre { margin:0; padding:clamp(.55rem,1vw,.9rem); overflow:hidden; }
+    code { font-family:"CMU Typewriter Text","SFMono-Regular",Consolas,monospace; font-size:clamp(.62rem,1vw,.9rem); line-height:1.45; white-space:pre-wrap; }
+    #frame-27 code { font-size:clamp(.82rem,1.15vw,1.05rem); line-height:1.38; }
+    .step-stack { display:flex; flex-direction:column; gap:clamp(.35rem,.75vh,.65rem); }
+    .step-stack > div { display:flex; align-items:center; gap:.75rem; border-bottom:1px solid #c6d8dd; padding:.35rem 0; }
+    .step-stack b { width:2em; height:2em; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--ccnu); color:#fff; font-size:var(--body-size); }
+    .step-stack span { display:flex; flex-direction:column; }
+    .step-stack strong { font-size:var(--body-size); }
+    .step-stack small { color:var(--muted); font-size:var(--small-size); }
+    /* Frame 8 is the narrative key for the adjacent training-flow figure.
+       Give its four stages a deliberate vertical spine and a clearer title /
+       qualifier hierarchy, without turning the list into unrelated cards. */
+    #frame-8 .step-stack { min-height:min(58vh,430px); justify-content:space-between; gap:0; padding:.3rem .4rem .3rem .2rem; }
+    #frame-8 .step-stack > div { min-height:clamp(4.15rem,9.3vh,5.15rem); gap:clamp(.86rem,1.45vw,1.15rem); padding:clamp(.48rem,1vh,.76rem) 0; }
+    #frame-8 .step-stack b { width:clamp(3.05rem,5.2vw,3.85rem); height:clamp(3.05rem,5.2vw,3.85rem); font-size:clamp(1.28rem,2.1vw,1.62rem); }
+    #frame-8 .step-stack span { gap:.19rem; }
+    #frame-8 .step-stack strong { font-size:clamp(1.42rem,2.5vw,1.95rem); line-height:1.08; letter-spacing:.01em; }
+    #frame-8 .step-stack small { font-size:clamp(.78rem,1.2vw,.98rem); line-height:1.2; letter-spacing:.01em; }
+    .journey { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:clamp(.6rem,1.4vw,1.25rem); align-items:center; }
+    .journey > div { border-top:6px solid var(--ccnu); background:#f1f7f8; padding:clamp(.8rem,2vw,1.5rem); text-align:center; }
+    .journey b { display:block; color:var(--ccnu); font-size:clamp(1.7rem,4vw,3.5rem); }
+    .journey span { display:block; font-size:var(--h2-size); font-weight:600; }
+    .journey small { display:block; color:var(--muted); font-size:var(--small-size); margin-top:.45rem; }
+    .journey i { color:var(--ccnu); font-size:clamp(1.3rem,3vw,2.5rem); font-style:normal; }
+    .toc-grid { display:grid; grid-template-columns:1fr; gap:clamp(.75rem,2.1vh,1.3rem); width:min(100%,760px); margin:0 auto 0 clamp(2rem,6vw,5rem); }
+    .toc-entry { display:grid; grid-template-columns:clamp(3rem,4.8vw,4.2rem) 1fr; align-items:center; gap:clamp(.85rem,1.8vw,1.4rem); }
+    .toc-entry b { width:clamp(2.9rem,4.6vw,4rem); aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:var(--ccnu); color:#fff; font-size:clamp(1.15rem,2vw,1.6rem); }
+    .toc-entry span { display:flex; flex-direction:column; gap:.18rem; }
+    .toc-entry strong { color:var(--ccnu-dark); font-size:clamp(1.2rem,2.25vw,1.75rem); line-height:1.18; }
+    .toc-entry small { color:var(--muted); font-size:clamp(.82rem,1.25vw,1.05rem); line-height:1.28; }
+    .toc-entry.appendix b { background:#9eb8bf; }
+    .formula-flow { display:flex; align-items:center; justify-content:center; gap:clamp(.35rem,1vw,.9rem); flex-wrap:wrap; }
+    .formula-flow span { border:1px solid #b7ced4; background:#f3f8f9; padding:clamp(.55rem,1vw,.9rem); text-align:center; font-size:var(--body-size); }
+    .formula-flow small { color:var(--muted); font-size:var(--small-size); }
+    .formula-flow b { color:var(--ccnu); font-size:var(--h2-size); }
+    .formula-flow .accent { background:var(--ccnu); color:#fff; border-color:var(--ccnu); }
+    .decision { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid #b8d0d6; }
+    .decision > div { display:grid; grid-template-rows:auto 1fr 1fr; text-align:center; border-right:1px solid #b8d0d6; }
+    .decision b { background:var(--ccnu); color:#fff; padding:.55rem .25rem; font-size:var(--h3-size); }
+    .decision span { padding:clamp(.55rem,1vw,.9rem) .3rem; font-size:var(--body-size); border-top:1px solid #d5e2e5; }
+    .constraint-map { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(.45rem,1vw,.8rem); align-items:center; }
+    .constraint-map span,.constraint-map strong { padding:clamp(.55rem,1.2vw,1rem); text-align:center; font-size:var(--body-size); border:1px solid #b8d0d6; }
+    .constraint-map strong { background:var(--ccnu); color:#fff; font-size:var(--h2-size); }
+    .stack { display:flex; flex-direction:column; gap:.35rem; }
+    .stack > div { display:grid; grid-template-columns:8rem 1fr; border:1px solid #bed3d9; }
+    .stack span { background:var(--ccnu); color:#fff; padding:.55rem; text-align:center; font-size:var(--body-size); }
+    .stack b { padding:.55rem 1rem; font-size:var(--body-size); }
+    .big-method { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(.6rem,1.5vw,1.2rem); }
+    .big-method div { display:flex; align-items:center; gap:.65rem; padding:clamp(.7rem,1.5vw,1.2rem); background:#f2f8f9; border:1px solid #bfd4d9; }
+    .big-method b { font-size:clamp(1.6rem,3vw,2.6rem); color:var(--ccnu); }
+    .big-method span { font-size:var(--body-size); }
+    .section-body,.closing-body {
+      flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+      padding:var(--frame-padding); background:var(--paper);
+    }
+    .section-number { font-size:clamp(3.5rem,10vw,8rem); line-height:1; color:var(--ccnu); opacity:.24; font-weight:700; }
+    .section-body h1,.closing-body h1 { margin:.1em 0; font-size:var(--title-size); color:var(--ccnu-dark); }
+    .section-body p,.closing-body p { margin:.3rem 0; font-size:clamp(1rem,2vw,1.6rem); color:var(--muted); }
+    .section-rule { width:min(12rem,25vw); height:.38rem; background:var(--ccnu); margin-top:1rem; }
+    .closing-seal { width:clamp(5rem,15vh,9rem); max-height:25vh; }
+    .reference-frame .frame-content { justify-content:flex-start; padding-top:clamp(.65rem,1.5vh,1rem); }
+    .reference-list { margin:0; padding-left:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:clamp(.35rem,.8vh,.65rem) clamp(1rem,2vw,2rem); }
+    .reference-list li { padding-left:2.45em; text-indent:-2.45em; font-size:clamp(.64rem,1vw,.9rem); line-height:1.34; break-inside:avoid; overflow-wrap:anywhere; }
+    .reference-list span { display:inline; }
+    .reference-list a { color:var(--ccnu-mid); font-family:var(--font-latin); font-size:.88em; text-decoration:none; }
+    .footline { height:var(--footer-height); flex:none; color:#fff; font-size:var(--small-size); position:relative; }
+    .foot-top,.foot-bottom { height:50%; display:grid; align-items:center; padding:0 var(--frame-padding); }
+    .foot-top { grid-template-columns:1fr 1fr; background:var(--ccnu-mid); }
+    .foot-top span:last-child { text-align:right; }
+    .foot-bottom { grid-template-columns:1fr auto; background:var(--ccnu-dark); }
+    .progress { position:absolute; left:0; bottom:0; height:2px; background:#9fd1dc; }
+    .beamer-nav {
+      position:fixed; right:clamp(2.2rem,3.3vw,3.4rem); bottom:calc(var(--footer-height) + .28rem);
+      z-index:940; display:flex; gap:.12rem;
+    }
+    .beamer-nav button {
+      width:1.35rem; height:1.15rem; padding:0; border:0; background:transparent;
+      color:rgba(57,130,151,.42); font:700 .72rem/1 serif; cursor:pointer;
+    }
+    .beamer-nav button:hover,.beamer-nav button:focus-visible {
+      color:var(--ccnu-dark); outline:1px solid rgba(57,130,151,.35);
+    }
+    .speaker-notes { display:none; }
+    .notes-overlay {
+      position:fixed; z-index:1000; left:50%; bottom:calc(var(--footer-height) + .7rem); transform:translateX(-50%);
+      width:min(88vw,1100px); max-height:32vh; overflow:auto; background:rgba(20,49,58,.96); color:#fff;
+      border:1px solid rgba(255,255,255,.25); padding:clamp(.7rem,1.5vw,1.1rem); font-size:clamp(.75rem,1.2vw,1rem); line-height:1.45;
+      box-shadow:0 12px 35px rgba(0,0,0,.25);
+    }
+    /* === RIGHT-SIDE SLIDE RAIL ===
+       A Frontend Slides-inspired overview navigator.
+       The dot size and spacing scale with viewport height so all 87 frames remain visible. */
+    .slide-rail {
+      --rail-dot:clamp(2px,.52vh,6px);
+      --rail-gap:clamp(1px,.24vh,3px);
+      --rail-active:clamp(8px,1.55vh,15px);
+      position:fixed; z-index:950; right:0; top:var(--nav-height); bottom:var(--footer-height);
+      width:clamp(26px,2.6vw,42px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:var(--rail-gap); background:rgba(255,255,255,.94); border-left:1px solid #e4e7e8;
+      box-shadow:-4px 0 12px rgba(32,79,93,.035);
+    }
+    .slide-rail::before {
+      content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:1px;
+      background:#e0e3e4; transform:translateX(-50%);
+    }
+    .rail-dot {
+      appearance:none; flex:none; width:var(--rail-dot); height:var(--rail-dot); padding:0; border:0; border-radius:50%;
+      background:#d4d6d7; cursor:pointer; transition:width .22s var(--ease),height .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease),transform .22s var(--ease);
+    }
+    .rail-dot:hover,.rail-dot:focus-visible {
+      background:#9eaaae; transform:scale(1.55); outline:none; box-shadow:0 0 0 2px rgba(57,130,151,.18);
+    }
+    .rail-dot.active {
+      width:var(--rail-active); height:var(--rail-active); background:#f04419; box-shadow:0 0 0 3px rgba(240,68,25,.12);
+    }
+    .rail-dot.section-marker:not(.active) { background:#9eb8bf; }
+    /* Hover-open page thumbnails: the left edge stays unobtrusive until the
+       reader needs PowerPoint-like visual page navigation. */
+    .thumbnail-drawer {
+      position:fixed; z-index:945; left:0; top:var(--nav-height); bottom:var(--footer-height);
+      width:clamp(21rem,30vw,28rem); overflow:hidden; display:flex; align-items:stretch;
+      background:rgba(255,255,255,.96); border-right:0;
+      box-shadow:4px 0 12px rgba(32,79,93,.08); transform:translateX(-100%);
+      transition:transform .22s var(--ease);
+    }
+    .thumbnail-drawer.edge-open,.thumbnail-drawer:hover,.thumbnail-drawer:focus-within { transform:translateX(0); }
+    .thumbnail-list {
+      width:0; min-width:0; flex:1; opacity:0; overflow-y:auto; overflow-x:hidden; padding:.55rem;
+      display:flex; flex-direction:column; gap:.45rem; transition:opacity .15s var(--ease);
+    }
+    .thumbnail-drawer:hover .thumbnail-list,.thumbnail-drawer:focus-within .thumbnail-list,.thumbnail-drawer.open .thumbnail-list {
+      width:auto; opacity:1;
+    }
+    .thumbnail-item {
+      display:grid; grid-template-columns:1fr; justify-content:center; gap:0; align-items:center; width:100%;
+      padding:.12rem; border:1px solid transparent; background:#fff; color:var(--ink); text-align:left; cursor:pointer;
+    }
+    .thumbnail-item:hover,.thumbnail-item:focus-visible { border-color:#8eb5c0; background:#f2f8f9; outline:none; }
+    .thumbnail-item.active { border-color:var(--ccnu); background:var(--ccnu-pale); }
+    .thumbnail-item img { width:100%; aspect-ratio:16/9; object-fit:cover; background:#edf2f3; border:1px solid #d0dde0; }
+    .thumbnail-item img.image-missing { display:none; }
+    .thumbnail-item span { display:none; }
+    [data-pause] { opacity:0; transition:opacity .28s var(--ease); }
+    [data-pause].paused-visible { opacity:1; }
+    @media(max-height:700px) {
+      :root { --frame-padding:clamp(.65rem,2.6vw,2rem); --content-gap:clamp(.3rem,.9vw,.75rem); --nav-height:clamp(2.25rem,6.5vh,3.2rem); --footer-height:clamp(1.7rem,4.8vh,2.5rem); --body-size:clamp(.72rem,1.3vw,1.05rem); }
+      .card { padding:clamp(.4rem,.8vw,.7rem); }
+      .image-panel img { max-height:min(44vh,330px); }
+    }
+    @media(max-height:600px) {
+      :root { --title-size:clamp(1.05rem,3.5vw,2rem); --body-size:clamp(.66rem,1.1vw,.88rem); --meta-size:clamp(.72rem,1.25vw,1rem); --h2-size:clamp(.88rem,2.1vw,1.35rem); --h3-size:clamp(.7rem,1.4vw,1rem); --frame-padding:clamp(.4rem,2.2vw,1.35rem); --content-gap:.25rem; }
+      .title-band { margin-top:.35rem; min-height:clamp(3rem,13vh,4.5rem); }
+      .image-panel img { max-height:min(38vh,230px); }
+      .journey small,.source-note { display:none; }
+      .notes-overlay { display:none!important; }
+      .beamer-nav { display:none; }
+      #frame-10 .equation { font-size:clamp(.62rem,1.05vw,.82rem); }
+    }
+    @media(max-height:500px) {
+      :root { --nav-height:2.05rem; --titlebar-height:1.85rem; --footer-height:1.55rem; --body-size:clamp(.6rem,.95vw,.76rem); --small-size:clamp(.48rem,.65vw,.62rem); }
+      .nav-section { flex-direction:row; gap:.4rem; }
+      .dots { gap:.12rem; }
+      .seal { width:2.5rem; height:2.5rem; }
+      .title-body { gap:.18rem; }
+      .card p,.item-list li,.enum-list li { line-height:1.25; }
+      .image-panel figcaption { display:none; }
+      .compact-table { font-size:clamp(.52rem,.72vw,.64rem); }
+      .reference-list { gap:.12rem .55rem; }
+      .reference-list li { font-size:clamp(.46rem,.72vw,.58rem); line-height:1.18; }
+      .slide-rail { width:22px; }
+      #frame-54 .frame-content { padding-top:.2rem; padding-bottom:.2rem; }
+      #frame-54 .columns { gap:.18rem; }
+      #frame-54 .stat { padding:.25rem .35rem; }
+      #frame-54 .callout { padding:.25rem .45rem; }
+      #frame-54 .callout p { line-height:1.16; }
+      #frame-3 .toc-grid { width:100%; margin-left:0; gap:.15rem; }
+      #frame-3 .toc-entry { grid-template-columns:1.95rem 1fr; gap:.42rem; }
+      #frame-3 .toc-entry b { width:1.85rem; font-size:.85rem; }
+      #frame-3 .toc-entry strong { font-size:.88rem; }
+      #frame-3 .toc-entry small { font-size:.6rem; }
+      .thumbnail-drawer { display:none; }
+    }
+    @media(max-width:500px) {
+      .cols-3 { grid-template-columns:1fr 1fr; }
+      .two-col,.text-image,
+      .columns.two-col:has(.image-panel),
+      .columns.two-col:has(> :last-child .image-panel),
+      .columns.two-col:has(> :first-child .image-panel) { grid-template-columns:1fr; }
+      .two-col .image-panel { display:none; }
+      .journey { grid-template-columns:1fr; }
+      .journey i { display:none; }
+      .toc-grid { grid-template-columns:1fr; gap:.28rem; }
+      #frame-3 .toc-grid { width:100%; margin-left:0; }
+      #frame-3 .toc-entry { grid-template-columns:2.25rem 1fr; gap:.55rem; }
+      #frame-3 .toc-entry b { width:2.15rem; font-size:1rem; }
+      #frame-3 .toc-entry strong { font-size:1rem; }
+      #frame-3 .toc-entry small { font-size:.7rem; }
+      .decision { grid-template-columns:1fr 1fr; }
+      .decision > div:last-child { display:none; }
+      .reference-list { grid-template-columns:1fr 1fr; gap:.18rem .5rem; padding-left:0; }
+      .reference-list li { font-size:clamp(.44rem,1.6vw,.58rem); line-height:1.18; }
+      .big-method { grid-template-columns:1fr; }
+      .constraint-map { grid-template-columns:1fr 1fr; }
+      .stack > div { grid-template-columns:5rem 1fr; }
+      .thumbnail-drawer { display:none; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.2s!important; }
+      html { scroll-behavior:auto; }
+    }
+  </style>
+</head>
+<body>
+  <main id="deck"><section data-source-frame="source-001" class="frame title-frame" id="frame-1" data-index="0" data-group="model">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="title-band"><h1>DeepSeek-R1 技术解读及推理部署</h1></div>
+      <div class="title-body">
+        <p class="subtitle">从模型架构、训练范式到推理系统的逐层解析</p>
+        <p class="meta author"></p>
+        <p class="meta">华中师范大学计算机学院</p>
+        <p class="meta date"><time data-presentation-date></time></p>
+        <img class="seal" src="deck.assets/image-3eb313617d3d25b1.jpg" alt="华中师范大学校徽">
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>1 / 74</span></div>
+    <i class="progress" style="width:1.35%"></i>
+  </footer><aside class="speaker-notes">开场：本次分享不只介绍模型指标，而是沿着“为什么有效—如何训练—怎样部署—如何使用”建立完整技术路径。</aside>
+    </section>
+<section data-source-frame="source-002" class="frame content-frame" id="frame-2" data-index="1" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">这场分享要回答什么？</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>方法</h3><p>R1 如何把强化学习、冷启动数据与蒸馏组合成新的推理训练范式？</p></article><article class="card "><h3>系统</h3><p>MLA、MoE、FP8 与跨节点并行如何共同降低训练和推理成本？</p></article><article class="card "><h3>落地</h3><p>32B 与 671B 模型分别需要什么部署路径、硬件条件和使用策略？</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>2 / 74</span></div>
+    <i class="progress" style="width:2.70%"></i>
+  </footer><aside class="speaker-notes">面向有技术背景但并非推理模型专家的听众，先给出三条主线。</aside>
+  </section>
+<section data-source-frame="source-003" class="frame content-frame" id="frame-3" data-index="2" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">目录</div>
+    <div class="frame-content"><div class="toc-grid">
+    <div class="toc-entry"><b>01</b><span><strong>模型与训练范式</strong><small>R1、MLA、MoE、GRPO 与蒸馏</small></span></div>
+    <div class="toc-entry"><b>02</b><span><strong>推理部署</strong><small>从 32B 蒸馏模型到 671B 全参数模型</small></span></div>
+    <div class="toc-entry"><b>03</b><span><strong>开源基础设施</strong><small>五个代码库与一套推理系统</small></span></div>
+    <div class="toc-entry"><b>04</b><span><strong>其他推理模型</strong><small>从架构差异到部署选型</small></span></div>
+    <div class="toc-entry"><b>05</b><span><strong>理论研究与最佳实践</strong><small>推理能力从哪里来，怎样用得更好</small></span></div>
+    
+  </div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>3 / 74</span></div>
+    <i class="progress" style="width:4.05%"></i>
+  </footer><aside class="speaker-notes">整套内容采用逐层教学结构，先理解模型与训练，再进入部署、基础设施、模型比较与实践。</aside>
+  </section>
+<section data-source-frame="source-004" class="frame section-frame" id="frame-4" data-index="3" data-group="model">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="section-body">
+        <span class="section-number">01</span>
+        <h1>模型与训练范式</h1>
+        <p>理解 DeepSeek-R1 的方法创新</p>
+        <div class="section-rule"></div>
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>4 / 74</span></div>
+    <i class="progress" style="width:5.41%"></i>
+  </footer>
+    </section>
+<section data-source-frame="source-005" class="frame content-frame" id="frame-5" data-index="4" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DeepSeek：从量化背景到大模型研究</div>
+    <div class="frame-content"><div class="columns two-col text-image"><div><ul class="item-list"><li>DeepSeek 是幻方量化旗下的大模型企业，成立于 2023 年 7 月。</li><li>公司目标是探索人工智能本质，并将算法、系统与硬件协同优化。</li><li>原文记录：幻方量化此前拥有一万多张 A100，用于量化投资。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-ce17277ca269a3a9.png" alt="DeepSeek 公司与产品概览" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek 公司与产品概览</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>5 / 74</span></div>
+    <i class="progress" style="width:6.76%"></i>
+  </footer><aside class="speaker-notes">这里保留原文公司背景口径，不扩展未经原文验证的商业信息。</aside>
+  </section>
+<section data-source-frame="source-006" class="frame content-frame" id="frame-6" data-index="5" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">R1 系列：三条能力获得路径</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="card-grid cols-1"><article class="card "><h3>R1-Zero</h3><p>不用 SFT，直接以大规模强化学习提升推理能力。</p></article><article class="card "><h3>R1</h3><p>少量 CoT 冷启动数据 SFT 后再做 RL，兼顾性能与可读性。</p></article><article class="card "><h3>Distill</h3><p>用 R1 生成的高质量样例微调小模型，显著降低推理成本。</p></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-d5a78578fb1829e1.png" alt="DeepSeek-R1 系列模型能力对比" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1 系列模型能力对比</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>6 / 74</span></div>
+    <i class="progress" style="width:8.11%"></i>
+  </footer><aside class="speaker-notes">核心记忆点：R1-Zero 证明纯 RL 可行；R1 证明少量冷启动数据能改善产品可用性。</aside>
+  </section>
+<section data-source-frame="source-007" class="frame content-frame" id="frame-7" data-index="6" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">R1 与 V3：不是替代，而是能力叠加</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="callout definition"><strong>关系</strong><p>DeepSeek-R1 基于 DeepSeek-V3-Base，通过强化学习与蒸馏进一步提升推理能力。</p></div></div><div><figure class="image-panel "><img src="deck.assets/image-78d0c2bbcf318ece.jpg" alt="DeepSeek-R1 与 DeepSeek-V3 的关系" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1 与 DeepSeek-V3 的关系</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>7 / 74</span></div>
+    <i class="progress" style="width:9.46%"></i>
+  </footer><aside class="speaker-notes">V3 提供强大的基座能力，R1 的关键贡献是后训练与推理能力塑造。</aside>
+  </section>
+<section data-source-frame="source-008" class="frame content-frame" id="frame-8" data-index="7" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">完整训练流程：两次 SFT + 两次 RL</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="step-stack">
+      <div><b>1</b><span><strong>冷启动 SFT</strong><small>数千条高质量 CoT</small></span></div>
+      <div><b>2</b><span><strong>推理 RL</strong><small>数学、代码与逻辑推理</small></span></div>
+      <div><b>3</b><span><strong>拒绝采样 SFT</strong><small>60 万推理 + 20 万非推理样本</small></span></div>
+      <div><b>4</b><span><strong>全场景 RL</strong><small>有用性、无害性与人类偏好</small></span></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-13fa92d52435ebec.jpg" alt="DeepSeek-R1 四阶段训练流程" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1 四阶段训练流程</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>8 / 74</span></div>
+    <i class="progress" style="width:10.81%"></i>
+  </footer><aside class="speaker-notes">两个 SFT 阶段负责能力植入与表达规范，两个 RL 阶段负责推理模式泛化和偏好对齐。</aside>
+  </section>
+<section data-source-frame="source-009" class="frame content-frame" id="frame-9" data-index="8" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">新范式不是单点突破，而是全链路协同</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list compact"><li><b>结构：</b>MLA 压缩 KV Cache，DeepSeekMoE 减少参数冗余。</li><li><b>算法：</b>GRPO 简化强化学习，无辅助损失策略改善 MoE 训练。</li><li><b>精度：</b>FP8 混合精度降低显存占用并提高吞吐。</li><li><b>系统：</b>DualPipe 与跨节点通信内核降低并行气泡。</li><li><b>数据：</b>长思维链数据与多阶段后训练塑造推理能力。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-2a9d2541d8cba905.png" alt="DeepSeek-R1/V3 的突破创新" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1/V3 的突破创新</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>9 / 74</span></div>
+    <i class="progress" style="width:12.16%"></i>
+  </footer><aside class="speaker-notes">不要把 R1 的成本优势归因于某一个算法；它来自模型、训练、通信和数据的联合优化。</aside>
+  </section>
+<section data-source-frame="source-010" class="frame content-frame" id="frame-10" data-index="9" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">MLA：低秩压缩 KV Cache</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="callout definition"><strong>定义（Multi-Head Latent Attention）</strong><p>对 Key 与 Value 进行低秩联合压缩，用较小潜在向量保存注意力状态。</p></div>
+      <div class="equation">$$c_t^{KV}=W^{DKV}h_t,\qquad \dim(c_t^{KV})\ll\dim(h_t)$$</div>
+      <ul class="item-list"><li>显著减少推理阶段 KV Cache。</li><li>保持模型性能的同时降低内存占用。</li></ul>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-ce28a12d02d479a6.jpg" alt="MLA 的 KV 压缩机制" onerror="this.closest('figure').classList.add('image-error')"><figcaption>MLA 的 KV 压缩机制</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>10 / 74</span></div>
+    <i class="progress" style="width:13.51%"></i>
+  </footer><aside class="speaker-notes">讲清直觉即可：不为每个 token 保存完整 K/V，而是保存可重建信息的低维表示。</aside>
+  </section>
+<section data-source-frame="source-011" class="frame content-frame" id="frame-11" data-index="10" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DeepSeekMoE：更细专家、更少冗余</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>专家负载不均会使端到端性能下降 10% 以上。</li><li>热点专家触及容量上限后丢弃 Token，会直接影响模型效果。</li><li>DeepSeek 使用“专家数量多 + 单个专家 shape 小 + 共享专家”策略。</li><li>细粒度专家分割和共享专家隔离减少冗余参数与资源消耗。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-c213605c06f9e693.jpg" alt="DeepSeekMoE 结构创新" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeekMoE 结构创新</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>11 / 74</span></div>
+    <i class="progress" style="width:14.86%"></i>
+  </footer><aside class="speaker-notes">MoE 的价值不是总参数更少，而是每个 token 只激活一部分专家；系统难点转向路由与负载均衡。</aside>
+  </section>
+<section data-source-frame="source-012" class="frame content-frame" id="frame-12" data-index="11" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">MTP：从逐 Token 生成到多 Token 预测</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <ul class="item-list"><li>传统自回归生成逐个预测 Token，速度慢且容易局部最优。</li><li>多个顺序模块同时预测多个未来 Token。</li><li>大模型验证小模块给出的候选：概率高则保留，概率低则重新生成。</li><li>目标是同时改善训练收敛与推理速度。</li></ul>
+      <div class="callout takeaway"><strong>核心直觉</strong><p>从“一字一句”走向更长跨度的候选生成与验证。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-8650e74ab1f7e563.png" alt="MTP 多 Token 预测优化" onerror="this.closest('figure').classList.add('image-error')"><figcaption>MTP 多 Token 预测优化</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>12 / 74</span></div>
+    <i class="progress" style="width:16.22%"></i>
+  </footer><aside class="speaker-notes">MTP 需要与验证/接受机制配合，关键是让一次前向计算覆盖更多未来 token。</aside>
+  </section>
+<section data-source-frame="source-013" class="frame content-frame" id="frame-13" data-index="12" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">FP8 混合精度：把数值格式纳入系统设计</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="card-grid cols-1"><article class="card "><h3>显存</h3><p>比 BF16 / FP32 更低的模型与激活占用。</p></article><article class="card "><h3>吞吐</h3><p>利用 Hopper 等硬件的 FP8 Tensor Core。</p></article><article class="card "><h3>通信</h3><p>配合 DualPipe 与通信优化，减少端到端等待。</p></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-fecc6423ed19ea7f.png" alt="FP8 混合精度训练框架" onerror="this.closest('figure').classList.add('image-error')"><figcaption>FP8 混合精度训练框架</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>13 / 74</span></div>
+    <i class="progress" style="width:17.57%"></i>
+  </footer><aside class="speaker-notes">FP8 并不是简单把所有张量都降到 8 位；需要细粒度缩放、累积精度与通信格式协同。</aside>
+  </section>
+<section data-source-frame="source-014" class="frame content-frame" id="frame-14" data-index="13" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">GRPO：让强化学习训练更“平民化”</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="callout definition"><strong>变化</strong><p>GRPO 将强化学习流程中原本需要维护的两个模型训练，简化为一个模型的训练。</p></div>
+      <ul class="item-list"><li>减少额外价值模型带来的训练成本与复杂度。</li><li>通过组内相对奖励估计优势，推动策略更新。</li><li>更容易把规则奖励用于数学、代码和逻辑推理。</li></ul>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-76f6df2cfc8fc503.png" alt="DeepSeek 对 GRPO 的应用" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek 对 GRPO 的应用</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>14 / 74</span></div>
+    <i class="progress" style="width:18.92%"></i>
+  </footer><aside class="speaker-notes">这里强调训练工程价值；原文将其概括为降低强化学习训练复杂度。</aside>
+  </section>
+<section data-source-frame="source-015" class="frame content-frame" id="frame-15" data-index="14" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">R1-Zero 的启示：纯 RL 可提升推理，但不等于可用</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card positive"><h3>证明了什么</h3><p>完全不做 SFT，仅依靠 RL，也能显著提升 LLM 的推理能力。</p></article><article class="card warning"><h3>暴露了什么</h3><p>输出可读性不足、语言混合，表达与人类偏好仍有差距。</p></article><article class="card "><h3>R1 的选择</h3><p>适度加入 SFT，再用四阶段训练兼顾推理能力、可读性和质量。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>15 / 74</span></div>
+    <i class="progress" style="width:20.27%"></i>
+  </footer><aside class="speaker-notes">能力与产品可用性是两个目标；SFT 主要提供格式遵循和人类语言表达。</aside>
+  </section>
+<section data-source-frame="source-016" class="frame content-frame" id="frame-16" data-index="15" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">阶段 1：少量高质量数据冷启动</div>
+    <div class="frame-content"><div class="columns two-col "><div><ol class="enum-list"><li>对长 CoT 使用 few-shot，提示 R1-Zero 进行反思与验证。</li><li>由人工标注者后处理，细化回答格式和表达。</li><li>总量仅为数千样本，远少于传统大规模 SFT。</li><li>结果：显著增强可读性，并为后续 RL 提供更稳定起点。</li></ol></div><div><div class="callout takeaway"><strong>方法价值</strong><p>少量、精选、结构良好的推理样本，可以比盲目扩大 SFT 数据量更有效。</p></div></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>16 / 74</span></div>
+    <i class="progress" style="width:21.62%"></i>
+  </footer><aside class="speaker-notes">冷启动不是为了替代 RL，而是给 RL 一个更可读、更规范的初始策略。</aside>
+  </section>
+<section data-source-frame="source-017" class="frame content-frame" id="frame-17" data-index="16" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">阶段 2：面向推理场景的强化学习</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>任务</h3><p>数学、代码与逻辑推理继续沿用 R1-Zero 的 RL 路线。</p></article><article class="card "><h3>准确性奖励</h3><p>规则可验证任务使用答案正确性作为主要信号。</p></article><article class="card "><h3>语言一致性奖励</h3><p>统计目标语言占比，抑制混合语言输出。</p></article></div><div class="callout takeaway"><strong>结果</strong><p>奖励不仅塑造“答对”，也能塑造“用正确语言清晰回答”。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>17 / 74</span></div>
+    <i class="progress" style="width:22.97%"></i>
+  </footer><aside class="speaker-notes">语言一致性奖励是对 R1-Zero 产品问题的直接修复。</aside>
+  </section>
+<section data-source-frame="source-018" class="frame content-frame" id="frame-18" data-index="17" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">阶段 3：拒绝采样 + SFT</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>60 万</strong><span>推理样本</span><small>拒绝采样 + 规则奖励 / LLM-as-judge</small></article><article class="stat"><strong>20 万</strong><span>非推理样本</span><small>由 DeepSeek-V3 生成</small></article><article class="stat"><strong>80 万</strong><span>SFT 总样本</span><small>训练 2 个 epoch</small></article></div></div><div><ul class="item-list"><li>过滤混合语言、超长段落和代码块式 CoT。</li><li>对无法规则验证的数据，使用 DeepSeek-V3 作为评审。</li><li>在 V3-Base 上进行第二次 SFT，增强通用能力。</li></ul></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>18 / 74</span></div>
+    <i class="progress" style="width:24.32%"></i>
+  </footer><aside class="speaker-notes">这一阶段把前一阶段模型产生的高质量推理轨迹沉淀成稳定监督数据。</aside>
+  </section>
+<section data-source-frame="source-019" class="frame content-frame" id="frame-19" data-index="18" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">阶段 4：适配所有场景的强化学习</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card "><h3>推理数据</h3><p>基于规则奖励，继续提升数学、编程与逻辑推理。</p></article><article class="card "><h3>通用数据</h3><p>使用 DeepSeek-V3 的奖励模型进行评分。</p></article><article class="card "><h3>有用性</h3><p>主要评估最终总结，减少对中间推理的干扰。</p></article><article class="card "><h3>无害性</h3><p>评估完整响应过程，识别风险、偏见与有害内容。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>19 / 74</span></div>
+    <i class="progress" style="width:25.68%"></i>
+  </footer><aside class="speaker-notes">最终 RL 的目标是能力与偏好平衡，而不只是继续堆高数学指标。</aside>
+  </section>
+<section data-source-frame="source-020" class="frame content-frame" id="frame-20" data-index="19" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">蒸馏：大模型先探索，小模型再继承</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <ul class="item-list"><li>使用阶段 3 的高质量数据对小模型进行 SFT，无需再做 RL。</li><li>实验显示：蒸馏强模型输出，通常优于直接在小模型上做 SFT + RL。</li><li>训练大模型形成高质量推理轨迹，再用小模型承接能力，可显著降低部署成本。</li></ul>
+      <div class="callout takeaway"><strong>经验</strong><p>要做出效果好的小模型，往往先要具备把大模型做好的能力。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-cd0c5a859c5e03a5.png" alt="DeepSeek-R1 蒸馏模型评估" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1 蒸馏模型评估</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>20 / 74</span></div>
+    <i class="progress" style="width:27.03%"></i>
+  </footer><aside class="speaker-notes">蒸馏模型不是 671B R1 本体；它们是使用 R1 输出数据微调得到的推理增强模型。</aside>
+  </section>
+<section data-source-frame="source-021" class="frame content-frame" id="frame-21" data-index="20" data-group="model">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section active"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">第一部分小结：R1 的方法组合</div>
+    <div class="frame-content"><div class="formula-flow">
+    <span>强基座<br><small>DeepSeek-V3</small></span><b>+</b>
+    <span>少量冷启动<br><small>数千 CoT</small></span><b>+</b>
+    <span>两阶段 RL<br><small>推理 → 全场景</small></span><b>+</b>
+    <span>拒绝采样<br><small>80 万 SFT</small></span><b>→</b>
+    <span class="accent">R1 / 蒸馏模型</span>
+  </div><div class="callout takeaway"><strong>核心记忆点</strong><p>新范式的关键不是“不要 SFT”，而是让 SFT、RL、奖励与系统优化各自承担最适合的角色。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>21 / 74</span></div>
+    <i class="progress" style="width:28.38%"></i>
+  </footer><aside class="speaker-notes">在进入部署前，用一张图把训练故事收束。</aside>
+  </section>
+<section data-source-frame="source-022" class="frame section-frame" id="frame-22" data-index="21" data-group="deploy">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="section-body">
+        <span class="section-number">02</span>
+        <h1>推理部署</h1>
+        <p>从 32B 蒸馏模型到 671B 全参数模型</p>
+        <div class="section-rule"></div>
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>22 / 74</span></div>
+    <i class="progress" style="width:29.73%"></i>
+  </footer>
+    </section>
+<section data-source-frame="source-023" class="frame content-frame" id="frame-23" data-index="22" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">三条部署路径，对应三种资源约束</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>32B 全精度蒸馏</h3><p>vLLM + LLaMA-Factory，适合单机多卡服务化。</p></article><article class="card "><h3>671B 量化 / 半精度</h3><p>llama.cpp / KTransformers，以内存换显存。</p></article><article class="card "><h3>671B FP8 全精度</h3><p>vLLM + Ray 跨机分布式，需要支持 FP8 的大显存集群。</p></article></div><div class="callout takeaway"><strong>先问目标</strong><p>追求模型能力、成本、吞吐、延迟与并发，不能同时最大化；部署前先明确约束。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>23 / 74</span></div>
+    <i class="progress" style="width:31.08%"></i>
+  </footer><aside class="speaker-notes">原文实践覆盖 vLLM、llama.cpp 和 KTransformers。</aside>
+  </section>
+<section data-source-frame="source-024" class="frame content-frame" id="frame-24" data-index="23" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">模型家族：只有 671B 才是 R1 本体</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="table-wrap"><table class="compact-table"><thead><tr><th>模型</th><th>总参数</th><th>激活参数</th><th>上下文</th></tr></thead><tbody><tr><td>DeepSeek-R1-Zero</td><td>671B</td><td>37B</td><td>128K</td></tr><tr><td>DeepSeek-R1</td><td>671B</td><td>37B</td><td>128K</td></tr><tr><td>Distill-Qwen</td><td>1.5B / 7B / 14B / 32B</td><td>密集</td><td>依基座</td></tr><tr><td>Distill-Llama</td><td>8B / 70B</td><td>密集</td><td>依基座</td></tr></tbody></table></div></div><div><figure class="image-panel "><img src="deck.assets/image-ae095ee58073c6e4.png" alt="Unsloth 动态量化模型" onerror="this.closest('figure').classList.add('image-error')"><figcaption>Unsloth 动态量化模型</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>24 / 74</span></div>
+    <i class="progress" style="width:32.43%"></i>
+  </footer><aside class="speaker-notes">蒸馏模型本质是基座模型使用 R1 数据进行微调；命名中含 R1 不代表架构就是 R1。</aside>
+  </section>
+<section data-source-frame="source-025" class="frame content-frame" id="frame-25" data-index="24" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">效果评估：R1 的优势集中在高难度推理</div>
+    <div class="frame-content"><div class="stats"><article class="stat"><strong>79.8</strong><span>AIME 2024 Pass@1</span><small>原文评估表</small></article><article class="stat"><strong>97.3</strong><span>MATH-500 Pass@1</span><small>原文评估表</small></article><article class="stat"><strong>65.9</strong><span>LiveCodeBench Pass@1-COT</span><small>原文评估表</small></article><article class="stat"><strong>2029</strong><span>Codeforces Rating</span><small>接近 o1-1217</small></article></div><div class="callout definition"><strong>评估设置</strong><p>最大生成 32768 tokens；采样基准 temperature=0.6、top-p=0.95，并为每个查询生成 64 个响应估计 pass@1。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>25 / 74</span></div>
+    <i class="progress" style="width:33.78%"></i>
+  </footer><aside class="speaker-notes">完整评估表保留在飞书原文，这里选取最能体现推理能力的指标。</aside>
+  </section>
+<section data-source-frame="source-026" class="frame content-frame" id="frame-26" data-index="25" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">部署决策：先看模型体量，再看精度与并发</div>
+    <div class="frame-content"><div class="decision">
+    <div><b>模型体量</b><span>≤32B</span><span>671B</span></div>
+    <div><b>精度</b><span>BF16 / FP16</span><span>Q4 / 动态量化 / FP8</span></div>
+    <div><b>硬件</b><span>单机多卡</span><span>大内存异构 / H 系列集群</span></div>
+    <div><b>框架</b><span>vLLM</span><span>KTransformers / vLLM + Ray</span></div>
+    <div><b>服务目标</b><span>高并发、低运维</span><span>能力优先、成本可控</span></div>
+  </div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>26 / 74</span></div>
+    <i class="progress" style="width:35.14%"></i>
+  </footer><aside class="speaker-notes">这张是后续部署内容的索引。</aside>
+  </section>
+<section data-source-frame="source-027" class="frame content-frame" id="frame-27" data-index="26" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">32B：容器化推理服务栈</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="code-box"><div class="code-label">部署流程（节选）</div><pre><code># NVIDIA PyTorch 基础镜像
+FROM nvcr.io/nvidia/pytorch:24.01-py3
+
+# 安装 LLaMA-Factory / FlashAttention / vLLM
+WORKDIR /app
+RUN pip install -e .
+
+# 启动 OpenAI 兼容服务
+vllm serve DeepSeek-R1-Distill-Qwen-32B</code></pre></div></div><div><ul class="item-list"><li>用 NVIDIA 官方 PyTorch 镜像固定 CUDA 与框架环境。</li><li>重编译 FlashAttention 与 vLLM，匹配目标显卡与 CUDA。</li><li>通过 LLaMA-Factory 模板或 vLLM 提供 OpenAI 兼容接口。</li><li>容器化便于复现、回滚和多环境部署。</li></ul></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>27 / 74</span></div>
+    <i class="progress" style="width:36.49%"></i>
+  </footer><aside class="speaker-notes">原文包含完整 Dockerfile 与命令；演讲页只保留部署骨架。</aside>
+  </section>
+<section data-source-frame="source-028" class="frame content-frame" id="frame-28" data-index="27" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">32B：显存占用与服务可行性</div>
+    <div class="frame-content"><div class="columns two-col "><div><figure class="image-panel "><img src="deck.assets/image-02a2dda1a1711372.png" alt="DeepSeek-R1-Distill-Qwen-32B 推理服务显存占用" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek-R1-Distill-Qwen-32B 推理服务显存占用</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div><div><div class="card-grid cols-1"><article class="card "><h3>模型</h3><p>32B 蒸馏模型保留较强推理能力，成本远低于 671B。</p></article><article class="card "><h3>框架</h3><p>vLLM 利用 PagedAttention、连续批处理提升吞吐。</p></article><article class="card "><h3>适用</h3><p>企业内部服务、研发验证和中等并发场景。</p></article></div></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>28 / 74</span></div>
+    <i class="progress" style="width:37.84%"></i>
+  </footer><aside class="speaker-notes">显存占用受上下文长度、并发、KV Cache 和精度共同影响。</aside>
+  </section>
+<section data-source-frame="source-029" class="frame content-frame" id="frame-29" data-index="28" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">蒸馏模型的 think 标签问题</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>早期模板可能只输出结束标签 `</think>`，没有开始标签 `<think>`。</li><li>仅补开始标签但缺少结束标签仍会影响解析。</li><li>新版 LLaMA-Factory 已支持 Distill-Qwen-32B 模板。</li><li>模板能保证标签结构，但思考区域可能为空：格式正确不等于一定进行了长推理。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-3a188bb839c3bd1a.png" alt="R1 蒸馏模型的思考过程示例" onerror="this.closest('figure').classList.add('image-error')"><figcaption>R1 蒸馏模型的思考过程示例</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>29 / 74</span></div>
+    <i class="progress" style="width:39.19%"></i>
+  </footer><aside class="speaker-notes">服务端需要对模型输出协议做健壮解析，不能只依赖字符串截取。</aside>
+  </section>
+<section data-source-frame="source-030" class="frame content-frame" id="frame-30" data-index="29" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">KTransformers：用异构计算降低显存门槛</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>稀疏 MoE 专家参数卸载到 CPU 内存，GPU 只承担关键计算。</li><li>多线程、NUMA 感知与 Intel AMX 优化 CPU 路径。</li><li>动态平衡内存与显存，并允许结合量化策略。</li><li>目标是在资源受限环境运行千亿级 MoE 模型。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-eb30ce7f7924dc3e.png" alt="KTransformers 框架" onerror="this.closest('figure').classList.add('image-error')"><figcaption>KTransformers 框架</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>30 / 74</span></div>
+    <i class="progress" style="width:40.54%"></i>
+  </footer><aside class="speaker-notes">低显存不等于低硬件要求：它把压力从显存转移到内存容量、带宽和 CPU 指令集。</aside>
+  </section>
+<section data-source-frame="source-031" class="frame content-frame" id="frame-31" data-index="30" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">推理系统范式：从 GPU 中心到全系统协同</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="callout "><strong>传统</strong><p>GPU 提供高算力与高带宽，模型与 KV Cache 尽量留在显存中。</p></div>
+      <div class="callout definition"><strong>异构</strong><p>外部内存和磁盘容量更大、成本更低，但需要极致调度来弥补算力与带宽差距。</p></div>
+      <div class="callout takeaway"><strong>核心理念</strong><p>以存换算：让数据分层放置，并把计算安排在最合适的硬件上。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-529cc0aec606e1e3.png" alt="GPU 缓存与外部存储层次" onerror="this.closest('figure').classList.add('image-error')"><figcaption>GPU 缓存与外部存储层次</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>31 / 74</span></div>
+    <i class="progress" style="width:41.89%"></i>
+  </footer><aside class="speaker-notes">KTransformers 的价值在于显式编排 CPU、GPU、内存和存储。</aside>
+  </section>
+<section data-source-frame="source-032" class="frame content-frame" id="frame-32" data-index="31" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">KTransformers 实测：硬件细节决定 Token 速度</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>8×A800</strong><span>GPU</span><small>80GB / 卡</small></article><article class="stat"><strong>1 TB</strong><span>内存</span><small>DDR4</small></article><article class="stat"><strong>1.3 tok/s</strong><span>实测生成速度</span><small>Q4 671B，早期版本</small></article></div></div><div><div>
+      <ul class="item-list compact"><li>CPU：Intel Xeon Platinum 8358，不支持 AMX。</li><li>DDR4 内存带宽低于官方 DDR5 环境。</li><li>内存与显存占用符合预期，但速度明显受内存带宽限制。</li><li>早期版本还出现过量化与 MLA 矩阵吸收相关的回答异常。</li></ul>
+      <figure class="image-panel mini"><img src="deck.assets/image-f9875fe1a0abc33d.png" alt="KTransformers 实际推理速度" onerror="this.closest('figure').classList.add('image-error')"><figcaption>KTransformers 实际推理速度</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure>
+    </div></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>32 / 74</span></div>
+    <i class="progress" style="width:43.24%"></i>
+  </footer><aside class="speaker-notes">原文明确提醒：这不是对框架上限的判断，而是特定服务器与早期版本的实测。</aside>
+  </section>
+<section data-source-frame="source-033" class="frame content-frame" id="frame-33" data-index="32" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">“单张 4090 跑满血 R1”为什么容易误导？</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card warning"><h3>显存换内存</h3><p>14GB VRAM 的同时仍可能需要约 382GB DRAM。</p></article><article class="card warning"><h3>Q4 不是 FP8</h3><p>可运行的往往是 4 位量化版本，不是原生 8 位精度。</p></article><article class="card "><h3>速度依赖带宽</h3><p>AMX、DDR5 与 NUMA 配置会直接影响 Token 速度。</p></article><article class="card "><h3>并发曾受限</h3><p>早期版本更适合个人或小团队；v0.2.4 后增加异步调度和多并发。</p></article></div><div class="callout takeaway"><strong>判断原则</strong><p>看到“低显存”宣传时，同时询问内存容量、内存带宽、量化精度、并发与 TTFT。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>33 / 74</span></div>
+    <i class="progress" style="width:44.59%"></i>
+  </footer><aside class="speaker-notes">KTransformers 是有价值的框架，但需要完整披露硬件和服务指标。</aside>
+  </section>
+<section data-source-frame="source-034" class="frame content-frame" id="frame-34" data-index="33" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">671B FP8：先算显存，再谈分布式</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="equation">$$M=\frac{P\times4}{32/Q}\times1.2$$</div>
+      <ul class="item-list"><li>$M$：显存 GB；$P$：参数量（B）；$Q$：精度位数。</li><li>671B、Q8 按保守公式约需 805.2GB 显存。</li><li>额外开销来自模型副本、上下文与 KV Cache。</li><li>单机无法装载时，可采用 vLLM + Ray 跨机分布式推理。</li></ul>
+    </div></div><div><div class="stats"><article class="stat"><strong>671B</strong><span>总参数</span></article><article class="stat"><strong>37B</strong><span>激活参数</span></article><article class="stat"><strong>≈805GB</strong><span>保守显存估计</span></article></div></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>34 / 74</span></div>
+    <i class="progress" style="width:45.95%"></i>
+  </footer><aside class="speaker-notes">公式是容量规划起点，不代表实际最终占用；上下文和并发会进一步改变 KV Cache。</aside>
+  </section>
+<section data-source-frame="source-035" class="frame content-frame" id="frame-35" data-index="34" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">FP8 部署的两个血泪坑</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="card-grid cols-1"><article class="card warning"><h3>显卡必须支持 FP8</h3><p>A100 / A800 不支持原生 FP8 推理；H100 / H800 支持。</p></article><article class="card warning"><h3>卡数与并行拓扑</h3><p>原文实践提醒使用 2 的指数张数，避免某些张量并行配置失败。</p></article><article class="card "><h3>BF16 兜底</h3><p>不支持 FP8 时可转换 BF16，但显存占用约翻倍。</p></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-fbd8fe988995fc58.jpg" alt="A100 与 A800 不支持 FP8 推理" onerror="this.closest('figure').classList.add('image-error')"><figcaption>A100 与 A800 不支持 FP8 推理</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>35 / 74</span></div>
+    <i class="progress" style="width:47.30%"></i>
+  </footer><aside class="speaker-notes">满足总显存只是第一步，数据类型支持与并行拓扑同样决定能否启动。</aside>
+  </section>
+<section data-source-frame="source-036" class="frame content-frame" id="frame-36" data-index="35" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">服务器集群：容量、带宽、互联缺一不可</div>
+    <div class="frame-content"><div class="table-wrap"><table class="compact-table"><thead><tr><th>GPU</th><th>显存</th><th>显存带宽</th><th>NVLink</th><th>FP8 稠密算力</th><th>适用判断</th></tr></thead><tbody><tr><td>H800 SXM</td><td>80GB</td><td>3.35TB/s</td><td>400GB/s</td><td>3958 TFLOPS*</td><td>可部署，互联受限</td></tr><tr><td>H100 SXM</td><td>80GB</td><td>3.35TB/s</td><td>900GB/s</td><td>3958 TFLOPS*</td><td>高性能集群</td></tr><tr><td>H20</td><td>96/141GB</td><td>4.0TB/s</td><td>900GB/s</td><td>296 TFLOPS</td><td>容量优势明显</td></tr><tr><td>H200</td><td>141GB</td><td>4.8TB/s</td><td>900GB/s</td><td>1979 TFLOPS</td><td>高容量高带宽</td></tr></tbody></table></div><p class="source-note">* 数值沿用原文表格口径；采购与合规判断应基于实际型号和当前政策。</p></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>36 / 74</span></div>
+    <i class="progress" style="width:48.65%"></i>
+  </footer><aside class="speaker-notes">一台 8×141GB H20 服务器具备 1128GB 总显存，容量上可装载 671B FP8；吞吐仍取决于算力与互联。</aside>
+  </section>
+<section data-source-frame="source-037" class="frame content-frame" id="frame-37" data-index="36" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">官方推荐的推理参数</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>Temperature</h3><p>0.5–0.7，建议 0.6，避免重复或不连贯输出。</p></article><article class="card "><h3>Top-p</h3><p>评估设置中使用 0.95；实际服务结合任务调优。</p></article><article class="card "><h3>System Prompt</h3><p>原文建议避免，将 instructions 放入 user prompt。</p></article><article class="card "><h3>数学答案</h3><p>可要求逐步推理，并把最终答案放入 `\boxed{}`。</p></article><article class="card "><h3>评估</h3><p>进行多次测试并取平均，不用单次样本下结论。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>37 / 74</span></div>
+    <i class="progress" style="width:50.00%"></i>
+  </footer><aside class="speaker-notes">这些建议来自原文记录的 DeepSeek 官方推荐设置。</aside>
+  </section>
+<section data-source-frame="source-038" class="frame content-frame" id="frame-38" data-index="37" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">文件与搜索场景：Prompt 要把上下文边界写清</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="code-box"><div class="code-label">文件上传模板</div><pre><code>[file name]: {file_name}
+[file content begin]
+{file_content}
+[file content end]
+{question}</code></pre></div></div><div><div class="code-box"><div class="code-label">搜索问答模板（简化展示）</div><pre><code># 以下内容来自搜索结果
+{search_results}
+
+要求：
+- 结合当前日期 {cur_date}
+- 筛选与问题最相关的内容
+- 在对应句末使用 [citation:X]
+- 回答语言与用户问题一致
+
+用户消息：{question}</code></pre></div></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>38 / 74</span></div>
+    <i class="progress" style="width:51.35%"></i>
+  </footer><aside class="speaker-notes">原文提供了更完整的中英文搜索模板；这里保留结构核心，避免整页塞入长 Prompt。</aside>
+  </section>
+<section data-source-frame="source-039" class="frame content-frame" id="frame-39" data-index="38" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">第二部分小结：部署是约束优化问题</div>
+    <div class="frame-content"><div class="constraint-map">
+    <span>模型能力</span><span>显存容量</span><span>内存带宽</span>
+    <span>首 Token 延迟</span><strong>部署方案</strong><span>输出吞吐</span>
+    <span>并发规模</span><span>精度损失</span><span>运维复杂度</span>
+  </div><div class="callout takeaway"><strong>实践顺序</strong><p>先用 32B 验证业务价值，再根据质量差距评估是否值得升级到量化 671B 或 FP8 集群。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>39 / 74</span></div>
+    <i class="progress" style="width:52.70%"></i>
+  </footer><aside class="speaker-notes">不要从“我有几张卡”出发，先从业务目标与服务指标出发。</aside>
+  </section>
+<section data-source-frame="source-040" class="frame section-frame" id="frame-40" data-index="39" data-group="deploy">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="section-body">
+        <span class="section-number">03</span>
+        <h1>开源基础设施</h1>
+        <p>五个代码库与一套推理系统</p>
+        <div class="section-rule"></div>
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>40 / 74</span></div>
+    <i class="progress" style="width:54.05%"></i>
+  </footer>
+    </section>
+<section data-source-frame="source-041" class="frame content-frame" id="frame-41" data-index="40" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">开源周：覆盖 AI 全链路</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>2025.2.24–2.28 连续五天开源核心代码库与技术文档。</li><li>从注意力与矩阵计算，延伸到专家通信、流水线、负载均衡与存储。</li><li>核心项目：FlashMLA、DeepEP、DeepGEMM、DualPipe / EPLB、3FS / Smallpond。</li><li>它们共同解释了 DeepSeek 的成本效率从何而来。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-4e56dad35b915201.png" alt="DeepSeek 开源周发布内容" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek 开源周发布内容</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>41 / 74</span></div>
+    <i class="progress" style="width:55.41%"></i>
+  </footer><aside class="speaker-notes">这一章把模型侧创新连接到基础设施实现。</aside>
+  </section>
+<section data-source-frame="source-042" class="frame content-frame" id="frame-42" data-index="41" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">FlashMLA：为 Hopper 优化的 MLA 解码内核</div>
+    <div class="frame-content"><div class="stats"><article class="stat"><strong>3000 GB/s</strong><span>内存带宽</span><small>原文记录</small></article><article class="stat"><strong>580 TFLOPS</strong><span>计算性能</span><small>H800 SXM5 场景</small></article><article class="stat"><strong>变长序列</strong><span>重点优化</span><small>长文档与长对话</small></article></div><ul class="item-list compact"><li>借鉴 FlashAttention 的分块 Tiling 与“以算代存”。</li><li>低秩 KV 压缩、Split-KV、多 SM 合并 partial 结果。</li><li>利用 SM90 Tensor Core、TMA 与共享内存细粒度优化。</li><li>通过调度元数据支持变长序列并行，缓解负载不均。</li></ul></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>42 / 74</span></div>
+    <i class="progress" style="width:56.76%"></i>
+  </footer><aside class="speaker-notes">FlashMLA 把 MLA 的算法优势转化为 Hopper GPU 上的实际吞吐。</aside>
+  </section>
+<section data-source-frame="source-043" class="frame content-frame" id="frame-43" data-index="42" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DeepEP：MoE 的高性能通信层</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="card-grid cols-1"><article class="card "><h3>节点内</h3><p>优化 NVLink 传输，普通模式可达 158GB/s。</p></article><article class="card "><h3>跨节点</h3><p>优化 RDMA，原文测试为 43–47GB/s。</p></article><article class="card "><h3>低延迟</h3><p>低延迟模式可到 163μs，并保持 39–46GB/s RDMA。</p></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-bb15893682d848cc.png" alt="DeepEP 性能测试" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepEP 性能测试</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>43 / 74</span></div>
+    <i class="progress" style="width:58.11%"></i>
+  </footer><aside class="speaker-notes">实现层包括预分配缓冲区、CUDA IPC、NVSHMEM、独立通信流、双缓冲与 TMA。</aside>
+  </section>
+<section data-source-frame="source-044" class="frame content-frame" id="frame-44" data-index="43" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DeepGEMM：轻量但高度专用的 FP8 GEMM</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list compact"><li>面向 FP8 常规 GEMM 与 MoE 分组 GEMM。</li><li>运行时 JIT 生成内核，不需要安装时编译。</li><li>两级累积缓解 FP8 Tensor Core 累积精度问题。</li><li>持久化 warp 特化、TMA、stmatrix PTX 与寄存器控制。</li><li>核心内核约 300 行，目标是在简洁实现中达到专家级性能。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-9155e70cd123ad3b.png" alt="DeepGEMM 技术细节" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepGEMM 技术细节</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>44 / 74</span></div>
+    <i class="progress" style="width:59.46%"></i>
+  </footer><aside class="speaker-notes">目前原文描述其主要支持 NVIDIA Hopper Tensor Core。</aside>
+  </section>
+<section data-source-frame="source-045" class="frame content-frame" id="frame-45" data-index="44" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DualPipe：让计算与通信真正重叠</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>前向与后向阶段尽可能完全重叠计算和通信。</li><li>从流水线两端同时输入 micro-batch，减少 Pipeline Bubble。</li><li>适配跨节点专家并行，在扩大模型规模时维持较低通信开销。</li><li>浅层与深层部署到同一 PP Rank，复用参数与梯度、降低显存。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-c9adcbba13f07519.png" alt="DualPipe 双向流水线" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DualPipe 双向流水线</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>45 / 74</span></div>
+    <i class="progress" style="width:60.81%"></i>
+  </footer><aside class="speaker-notes">原文指出 DualPipe 目前面向 NVIDIA H 系列环境。</aside>
+  </section>
+<section data-source-frame="source-046" class="frame content-frame" id="frame-46" data-index="45" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">EPLB：为热点专家增加“分身”</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>复制高负载专家，形成冗余专家副本。</li><li>启发式调整专家在 GPU 与节点间的分配。</li><li>尽量把同组专家放在同一节点，减少跨节点传输。</li><li>适配不同规模 MoE，不只服务于 DeepSeek 模型。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-2a7ca963e4ade2b4.png" alt="多节点专家分布示例" onerror="this.closest('figure').classList.add('image-error')"><figcaption>多节点专家分布示例</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>46 / 74</span></div>
+    <i class="progress" style="width:62.16%"></i>
+  </footer><aside class="speaker-notes">EPLB 解决的是路由后的物理放置问题：让专家计算量和通信量更均衡。</aside>
+  </section>
+<section data-source-frame="source-047" class="frame content-frame" id="frame-47" data-index="46" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">DualPipe + EPLB：编排时间，也编排负载</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>DualPipe</h3><p>像多条双向生产线，用别的任务填补等待时间。</p></article><article class="card "><h3>EPLB</h3><p>像专家排班系统，给热门专家增加副本并均衡分工。</p></article><article class="card "><h3>共同目标</h3><p>减少 GPU 空转，让扩展更多节点真正带来吞吐提升。</p></article></div><div class="callout takeaway"><strong>系统观点</strong><p>大模型性能不仅取决于单卡算力，更取决于调度能否把计算、通信和负载拼成连续流水。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>47 / 74</span></div>
+    <i class="progress" style="width:63.51%"></i>
+  </footer><aside class="speaker-notes">用通俗类比帮助非专家建立系统直觉。</aside>
+  </section>
+<section data-source-frame="source-048" class="frame content-frame" id="frame-48" data-index="47" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">3FS：为训练与推理提供共享存储层</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>180</strong><span>存储节点</span><small>大型压测集群</small></article><article class="stat"><strong>500+</strong><span>客户端节点</span></article><article class="stat"><strong>≈6.6TB/s</strong><span>聚合读吞吐</span><small>训练背景流量下</small></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-62de8175c69864c0.jpg" alt="大型 3FS 集群读压测吞吐" onerror="this.closest('figure').classList.add('image-error')"><figcaption>大型 3FS 集群读压测吞吐</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>48 / 74</span></div>
+    <i class="progress" style="width:64.86%"></i>
+  </footer><aside class="speaker-notes">3FS 利用 NVMe SSD 与 RDMA，提供去中心化、高吞吐、低延迟的共享文件系统。</aside>
+  </section>
+<section data-source-frame="source-049" class="frame content-frame" id="frame-49" data-index="48" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">Smallpond：把数据准备变成训练流水线的一部分</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card "><h3>分析引擎</h3><p>基于 DuckDB 的列式存储与向量化执行。</p></article><article class="card "><h3>与 3FS 协同</h3><p>直接利用共享存储，避免反复搬迁数据。</p></article><article class="card "><h3>GraySort 实测</h3><p>110.5TB 数据排序耗时 30分14秒，平均 3.66TB/分钟。</p></article><article class="card "><h3>范式变化</h3><p>从“先处理后训练”转向“边处理边训练”。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>49 / 74</span></div>
+    <i class="progress" style="width:66.22%"></i>
+  </footer><aside class="speaker-notes">原文测试集群包含 25 个存储节点与 50 个计算节点。</aside>
+  </section>
+<section data-source-frame="source-050" class="frame content-frame" id="frame-50" data-index="49" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">V3 / R1 在线推理：大规模跨节点专家并行</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>优化目标：更大吞吐、更低延迟。</li><li>Prefill：路由专家 EP32，MLA 与共享专家 DP32；部署单元为 4 节点。</li><li>Decode：路由专家 EP144，MLA 与共享专家 DP144；部署单元为 18 节点。</li><li>更大 overall batch 为每个专家提供足够 expert batch，提高 GEMM 效率。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-d747321a5b0e1776.jpg" alt="DeepSeek 推理系统架构" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek 推理系统架构</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>50 / 74</span></div>
+    <i class="progress" style="width:67.57%"></i>
+  </footer><aside class="speaker-notes">高度稀疏的 MoE 需要大 batch 才能让每个专家吃饱；这推动了跨节点 EP。</aside>
+  </section>
+<section data-source-frame="source-051" class="frame content-frame" id="frame-51" data-index="50" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">计算通信重叠：Prefill 与 Decode 分别编排</div>
+    <div class="frame-content"><div class="columns two-col "><div><figure class="image-panel "><img src="deck.assets/image-774c8e0a8575cdaa.png" alt="Prefill：双 batch 交错计算与通信" onerror="this.closest('figure').classList.add('image-error')"><figcaption>Prefill：双 batch 交错计算与通信</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div><div><figure class="image-panel "><img src="deck.assets/image-5aac0c36325d74b6.png" alt="Decode：拆成五阶段流水线" onerror="this.closest('figure').classList.add('image-error')"><figcaption>Decode：拆成五阶段流水线</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div><div class="callout takeaway"><strong>思路</strong><p>一个 batch 计算时掩盖另一个 batch 的通信；Decode 再把 Attention 拆阶段以匹配不同耗时。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>51 / 74</span></div>
+    <i class="progress" style="width:68.92%"></i>
+  </footer><aside class="speaker-notes">多机多卡引入通信不可避免，目标是把通信藏在有用计算后面。</aside>
+  </section>
+<section data-source-frame="source-052" class="frame content-frame" id="frame-52" data-index="51" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">三类负载均衡器</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>Prefill LB</h3><p>均衡各 DP 的 core-attention 计算量与输入 token 数。</p></article><article class="card "><h3>Decode LB</h3><p>均衡 KV Cache 占用与请求数量。</p></article><article class="card "><h3>Expert LB</h3><p>均衡每张 GPU 接收的专家 dispatch 量，处理天然热点专家。</p></article></div><div class="callout warning"><strong>为什么重要</strong><p>一个 GPU 过载会让其他 GPU 等待，集群性能由最慢的那个节点决定。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>52 / 74</span></div>
+    <i class="progress" style="width:70.27%"></i>
+  </footer><aside class="speaker-notes">计算负载、通信负载和 KV Cache 占用都需要动态平衡。</aside>
+  </section>
+<section data-source-frame="source-053" class="frame content-frame" id="frame-53" data-index="52" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">线上规模：节点随昼夜负载动态调整</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>278</strong><span>峰值节点</span><small>每节点 8×H800</small></article><article class="stat"><strong>226.75</strong><span>平均节点</span></article><article class="stat"><strong>$87,072/天</strong><span>假定租赁成本</span><small>$2 / GPU·小时</small></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-05c6ab3bd878b1e7.jpg" alt="推理服务 H800 节点数量" onerror="this.closest('figure').classList.add('image-error')"><figcaption>推理服务 H800 节点数量</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>53 / 74</span></div>
+    <i class="progress" style="width:71.62%"></i>
+  </footer><aside class="speaker-notes">白天节点服务推理，夜间减少推理节点并释放给研究与训练。</aside>
+  </section>
+<section data-source-frame="source-054" class="frame content-frame" id="frame-54" data-index="53" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">线上 Token 统计与理论收益</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="stats"><article class="stat"><strong>608B</strong><span>输入 Token</span></article><article class="stat"><strong>56.3%</strong><span>命中 KVCache 硬盘缓存</span></article><article class="stat"><strong>168B</strong><span>输出 Token</span></article><article class="stat"><strong>20–22 tps</strong><span>平均输出速率</span></article></div>
+      <div class="callout warning"><strong>原文估算</strong><p>若全部 Token 按 R1 定价，理论日收入为 562,027 美元，成本利润率 545%；实际收入会因 V3 低价、免费流量与夜间折扣明显更低。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-44ebea33bf10a552.jpg" alt="DeepSeek 成本与理论收益" onerror="this.closest('figure').classList.add('image-error')"><figcaption>DeepSeek 成本与理论收益</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>54 / 74</span></div>
+    <i class="progress" style="width:72.97%"></i>
+  </footer><aside class="speaker-notes">明确区分理论收入估算与实际商业收入。</aside>
+  </section>
+<section data-source-frame="source-055" class="frame content-frame" id="frame-55" data-index="54" data-group="deploy">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div><div class="nav-section"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">第三部分小结：开源的是一套“效率栈”</div>
+    <div class="frame-content"><div class="stack">
+    <div><span>模型</span><b>MLA · MoE · MTP</b></div>
+    <div><span>算子</span><b>FlashMLA · DeepGEMM</b></div>
+    <div><span>通信</span><b>DeepEP</b></div>
+    <div><span>调度</span><b>DualPipe · EPLB · Load Balancer</b></div>
+    <div><span>数据</span><b>3FS · Smallpond</b></div>
+  </div><div class="callout takeaway"><strong>核心记忆点</strong><p>DeepSeek 的效率不是“便宜显卡训练出的奇迹”，而是从算法到基础设施逐层消除浪费。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>55 / 74</span></div>
+    <i class="progress" style="width:74.32%"></i>
+  </footer><aside class="speaker-notes">将开源周内容重新放回全栈结构中。</aside>
+  </section>
+<section data-source-frame="source-056" class="frame section-frame" id="frame-56" data-index="55" data-group="practice">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="section-body">
+        <span class="section-number">04</span>
+        <h1>其他推理模型</h1>
+        <p>从架构差异到部署选型</p>
+        <div class="section-rule"></div>
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>56 / 74</span></div>
+    <i class="progress" style="width:75.68%"></i>
+  </footer>
+    </section>
+<section data-source-frame="source-057" class="frame content-frame" id="frame-57" data-index="56" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">QwQ-32B：密集模型的本地推理路线</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>32B 密集模型，在数学、编程、通用能力、指令遵循与函数调用上表现突出。</li><li>集成 Agent 能力，可在工具使用和环境反馈中继续推理。</li><li>原文判断：能力可接近 DeepSeek-R1 与 o1-mini，且更适合本地部署。</li><li>在缺少 671B 算力时，原文建议优先考虑 QwQ-32B，而非 R1 蒸馏 32B。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-415acc7917a65f6b.jpg" alt="QwQ-32B 基准测试" onerror="this.closest('figure').classList.add('image-error')"><figcaption>QwQ-32B 基准测试</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>57 / 74</span></div>
+    <i class="progress" style="width:77.03%"></i>
+  </footer><aside class="speaker-notes">该结论基于原文当时的模型与测试口径。</aside>
+  </section>
+<section data-source-frame="source-058" class="frame content-frame" id="frame-58" data-index="57" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">密集模型 vs MoE：没有绝对优劣</div>
+    <div class="frame-content"><div class="table-wrap"><table class="compact-table"><thead><tr><th>维度</th><th>密集模型（QwQ-32B）</th><th>MoE（DeepSeek-R1）</th></tr></thead><tbody><tr><td>计算</td><td>所有神经元参与，单 Token 计算成本高</td><td>只激活部分专家，计算效率高</td></tr><tr><td>连贯性</td><td>全模型共同处理上下文，推理连贯</td><td>依赖路由与专家协同</td></tr><tr><td>容量</td><td>参数扩展受算力与存储限制</td><td>可通过增加专家扩大总容量</td></tr><tr><td>系统</td><td>部署相对简单，适合本地</td><td>路由、负载均衡和通信复杂</td></tr><tr><td>场景</td><td>深度推理、阅读、算法设计</td><td>知识密集、大规模数据与云端服务</td></tr></tbody></table></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>58 / 74</span></div>
+    <i class="progress" style="width:78.38%"></i>
+  </footer><aside class="speaker-notes">选择模型时同时考虑任务、数据、资源、预算与实时性。</aside>
+  </section>
+<section data-source-frame="source-059" class="frame content-frame" id="frame-59" data-index="58" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">Qwen3：把“思考”变成可切换模式</div>
+    <div class="frame-content"><div class="columns two-col "><div><ul class="item-list"><li>2025.4.29 开源：2 个 MoE 模型与 6 个稠密模型。</li><li>覆盖 0.6B–32B，以及 30B-A3B、235B-A22B 两个 MoE。</li><li>支持思考 / 非思考模式切换，由用户控制推理深度。</li><li>支持 MCP 与 Agent，覆盖 119 种语言和方言。</li></ul></div><div><figure class="image-panel "><img src="deck.assets/image-13f56da0609c658a.jpg" alt="Qwen3 系列模型" onerror="this.closest('figure').classList.add('image-error')"><figcaption>Qwen3 系列模型</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>59 / 74</span></div>
+    <i class="progress" style="width:79.73%"></i>
+  </footer><aside class="speaker-notes">Qwen3 的混合思考模式把“规划者”和“执行者”能力放进同一模型。</aside>
+  </section>
+<section data-source-frame="source-060" class="frame content-frame" id="frame-60" data-index="59" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">Qwen3 选型：从端侧到云端</div>
+    <div class="frame-content"><div class="table-wrap"><table class="compact-table"><thead><tr><th>应用场景</th><th>模型</th><th>选择理由</th></tr></thead><tbody><tr><td>本地测试 / 科研</td><td>0.6B / 1.7B</td><td>硬件要求低，快速实验</td></tr><tr><td>手机端侧</td><td>4B</td><td>性能与效率平衡</td></tr><tr><td>电脑 / 汽车端</td><td>8B</td><td>适合对话、语音助手</td></tr><tr><td>企业落地</td><td>14B / 32B</td><td>复杂任务能力更强</td></tr><tr><td>云端高并发</td><td>30B-A3B / 235B-A22B</td><td>MoE 激活参数低，速度或能力优先</td></tr></tbody></table></div><div class="callout takeaway"><strong>选型原则</strong><p>端侧优先参数规模与延迟；企业优先任务质量；云端优先激活参数、吞吐与并发。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>60 / 74</span></div>
+    <i class="progress" style="width:81.08%"></i>
+  </footer><aside class="speaker-notes">表格沿用原文的场景划分。</aside>
+  </section>
+<section data-source-frame="source-061" class="frame content-frame" id="frame-61" data-index="60" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">o3-mini：用推理强度交换质量与延迟</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="stats"><article class="stat"><strong>56%</strong><span>人类偏好度</span><small>相对 o1-mini</small></article><article class="stat"><strong>−39%</strong><span>重大错误率</span><small>复杂现实问题</small></article><article class="stat"><strong>7.7s</strong><span>平均响应时间</span><small>比 o1-mini 快 24%</small></article></div>
+      <ul class="item-list compact"><li>针对 STEM 优化，提供 low / medium / high 推理强度。</li><li>高推理强度在数学、科学与编码任务上明显提升。</li><li>结合 Python 工具可进一步提升 FrontierMath 表现。</li></ul>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-aa68ca52261b4d55.png" alt="o3-mini 数学能力" onerror="this.closest('figure').classList.add('image-error')"><figcaption>o3-mini 数学能力</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>61 / 74</span></div>
+    <i class="progress" style="width:82.43%"></i>
+  </footer><aside class="speaker-notes">数据来自原文引用的 o3-mini System Card 与官方资料。</aside>
+  </section>
+<section data-source-frame="source-062" class="frame content-frame" id="frame-62" data-index="61" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">模型比较：部署选择比榜单排名更重要</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card "><h3>DeepSeek-R1 671B</h3><p>能力与系统研究价值高；部署门槛、并行与运维复杂。</p></article><article class="card "><h3>QwQ-32B</h3><p>密集模型，本地落地友好；连贯推理强但计算成本不低。</p></article><article class="card "><h3>Qwen3</h3><p>参数范围广、混合思考与 Agent 能力，覆盖端侧到云端。</p></article><article class="card "><h3>o3-mini</h3><p>托管服务，推理强度可调；无需自建基础设施。</p></article></div><div class="callout takeaway"><strong>决策问题</strong><p>是要掌控权重与数据、降低首 Token 延迟、提高高难任务准确率，还是减少部署与运维成本？</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>62 / 74</span></div>
+    <i class="progress" style="width:83.78%"></i>
+  </footer><aside class="speaker-notes">把模型选择从单一能力榜单转回真实业务约束。</aside>
+  </section>
+<section data-source-frame="source-063" class="frame section-frame" id="frame-63" data-index="62" data-group="practice">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+      <div class="section-body">
+        <span class="section-number">05</span>
+        <h1>理论研究与最佳实践</h1>
+        <p>推理能力从哪里来，怎样用得更好</p>
+        <div class="section-rule"></div>
+      </div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>63 / 74</span></div>
+    <i class="progress" style="width:85.14%"></i>
+  </footer>
+    </section>
+<section data-source-frame="source-064" class="frame content-frame" id="frame-64" data-index="63" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">优秀推理模型的五个条件</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>强 Base</h3><p>基座模型必须先具备足够知识与潜在推理路径。</p></article><article class="card "><h3>高质量数据</h3><p>覆盖全面、难度均衡、结果可验证。</p></article><article class="card "><h3>预训练渗透</h3><p>在预训练后期加入推理数据。</p></article><article class="card "><h3>奖励模型</h3><p>能对结果乃至 CoT 进行针对性评分。</p></article><article class="card "><h3>后训练</h3><p>SFT 与 RL 都加入推理任务，兼顾能力与行为。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>64 / 74</span></div>
+    <i class="progress" style="width:86.49%"></i>
+  </footer><aside class="speaker-notes">原文综合 R1、Seed、Kimi 与 Qwen3 得出的训练要点。</aside>
+  </section>
+<section data-source-frame="source-065" class="frame content-frame" id="frame-65" data-index="64" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">四条训练路径的共同结构</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card "><h3>DeepSeek-R1</h3><p>R1-Zero → 冷启动 SFT → 推理 RL → 80万 SFT → 通用 RL</p></article><article class="card "><h3>Seed-Thinking-v1.5</h3><p>重投入训练数据、奖励模型、RL 算法与基础设施</p></article><article class="card "><h3>Kimi-K1.5</h3><p>多模态；强调覆盖、难度平衡与可客观评估的 RL Prompt</p></article><article class="card "><h3>Qwen3</h3><p>Long CoT 冷启动 → 推理 RL → 思考模式融合 → 通用 RL</p></article></div><div class="callout takeaway"><strong>共同点</strong><p>强基座提供边界，数据定义问题空间，奖励塑造分布，SFT 与 RL 决定可用行为。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>65 / 74</span></div>
+    <i class="progress" style="width:87.84%"></i>
+  </footer><aside class="speaker-notes">不同团队的流程不同，但都围绕数据、奖励和多阶段后训练组织。</aside>
+  </section>
+<section data-source-frame="source-066" class="frame content-frame" id="frame-66" data-index="65" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">RL 是否真的扩展了推理能力？</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="callout definition"><strong>DeepSeek-Math</strong><p>RL 提升 Maj@K，却未提升 Pass@K：更像把正确答案推到更高概率，而非创造全新推理能力。</p></div>
+      <div class="callout definition"><strong>清华 + 上交研究</strong><p>RL 模型的大多数推理路径已存在于 Base 模型采样分布；RL 让高奖励路径更容易被采样。</p></div>
+      <div class="callout takeaway"><strong>边界</strong><p>RL 提升稳定性和效率，但探索边界可能仍受 Base 模型限制。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-822078a66f401d2e.png" alt="RL 对 Pass@K 与 Maj@K 的影响" onerror="this.closest('figure').classList.add('image-error')"><figcaption>RL 对 Pass@K 与 Maj@K 的影响</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>66 / 74</span></div>
+    <i class="progress" style="width:89.19%"></i>
+  </footer><aside class="speaker-notes">蒸馏可能扩展小模型的可达边界，因为它注入了来自更强模型的新轨迹。</aside>
+  </section>
+<section data-source-frame="source-067" class="frame content-frame" id="frame-67" data-index="66" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">Underthinking：更长不一定更对</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>+225%</strong><span>错误答案 Token 消耗</span><small>相对正确答案</small></article><article class="stat"><strong>+418%</strong><span>错误答案思路切换</span><small>频率增加</small></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-39f019dfb9ecc714.png" alt="正确与错误回答的 Token 与思路切换" onerror="this.closest('figure').classList.add('image-error')"><figcaption>正确与错误回答的 Token 与思路切换</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div><div class="callout warning"><strong>现象</strong><p>模型可能很早就走上正确路线，却浅尝辄止、频繁换路，后续数千 Token 只增加成本而不增加正确率。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>67 / 74</span></div>
+    <i class="progress" style="width:90.54%"></i>
+  </footer><aside class="speaker-notes">数据来自原文引用的 MATH500、GPQA Diamond 与 AIME2024 实验。</aside>
+  </section>
+<section data-source-frame="source-068" class="frame content-frame" id="frame-68" data-index="67" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">错误回答中，常常已经出现正确思路</div>
+    <div class="frame-content"><div class="columns two-col "><div><div class="stats"><article class="stat"><strong>>70%</strong><span>错误回答</span><small>至少包含一个正确思路</small></article><article class="stat"><strong>>50%</strong><span>错误回答</span><small>10%以上思路正确</small></article></div></div><div><figure class="image-panel "><img src="deck.assets/image-b31070b2a4dc8b46.png" alt="错误回答中存在正确推理路径" onerror="this.closest('figure').classList.add('image-error')"><figcaption>错误回答中存在正确推理路径</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div><div class="callout takeaway"><strong>问题不是完全不会</strong><p>模型需要学会识别值得继续的路径，并减少过早放弃。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>68 / 74</span></div>
+    <i class="progress" style="width:91.89%"></i>
+  </footer><aside class="speaker-notes">这为解码阶段干预提供了空间：不改模型参数，也可能改善答案质量。</aside>
+  </section>
+<section data-source-frame="source-069" class="frame content-frame" id="frame-69" data-index="68" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">TIP：对过早思路切换施加惩罚</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <ul class="item-list"><li>Thought Switching Penalty 类似“至少沿当前方法再尝试一会儿”。</li><li>检测 “Alternatively…” 等切换关键词，降低其生成概率。</li><li>通过惩罚强度 α 与持续时间 β 控制抑制程度。</li><li>无需重新训练，只调整解码过程。</li></ul>
+      <div class="stats"><article class="stat"><strong>41.7→45.8%</strong><span>AIME2024 准确率</span></article><article class="stat"><strong>72.4→68.2</strong><span>UT Score</span></article></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-31f3e3139eacfbb5.png" alt="TIP 提高推理专注度" onerror="this.closest('figure').classList.add('image-error')"><figcaption>TIP 提高推理专注度</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>69 / 74</span></div>
+    <i class="progress" style="width:93.24%"></i>
+  </footer><aside class="speaker-notes">原文实验对象为 QwQ-32B-Preview。</aside>
+  </section>
+<section data-source-frame="source-070" class="frame content-frame" id="frame-70" data-index="69" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">简洁解码：并行生成，选择最短答案</div>
+    <div class="frame-content"><div class="big-method">
+    <div><b>1</b><span>同一问题并行运行模型 5 次</span></div>
+    <div><b>2</b><span>比较候选答案的 Token 数</span></div>
+    <div><b>3</b><span>选择最短且满足格式要求的答案</span></div>
+  </div><div class="stats"><article class="stat"><strong>+6%–7%</strong><span>AIME2024 准确率</span><small>原文初步实验</small></article><article class="stat"><strong>更快</strong><span>相对 Consensus Decoding</span></article></div><div class="callout warning"><strong>提醒</strong><p>“短”只是统计启发式，不是普适真理；实际系统仍需结合可验证性、格式与安全约束。</p></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>70 / 74</span></div>
+    <i class="progress" style="width:94.59%"></i>
+  </footer><aside class="speaker-notes">该观察来自 Alex Dimakis：推理模型的错误答案往往更长。</aside>
+  </section>
+<section data-source-frame="source-071" class="frame content-frame" id="frame-71" data-index="70" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">推理模型 Prompt：目标清楚，比“请逐步思考”更重要</div>
+    <div class="frame-content"><div class="card-grid cols-3"><article class="card "><h3>简洁明确</h3><p>直接说明目标，不堆叠无关角色设定与冗长背景。</p></article><article class="card "><h3>避免 CoT 提示</h3><p>模型已内置推理能力，不必反复要求“一步一步思考”。</p></article><article class="card "><h3>清楚分隔</h3><p>用 Markdown、XML 标签和标题区分输入区域。</p></article><article class="card "><h3>先零样本</h3><p>复杂格式需要时再增加严格匹配的示例。</p></article><article class="card "><h3>明确约束</h3><p>列出预算、长度、工具、格式与禁止项。</p></article><article class="card "><h3>定义成功</h3><p>说明可验证的完成标准，让模型围绕目标优化。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>71 / 74</span></div>
+    <i class="progress" style="width:95.95%"></i>
+  </footer><aside class="speaker-notes">原文还提到 developer message 与 Markdown 输出开关，这些依具体 API 版本而定。</aside>
+  </section>
+<section data-source-frame="source-072" class="frame content-frame" id="frame-72" data-index="71" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">推理模型做规划，非推理模型做执行</div>
+    <div class="frame-content"><div class="columns two-col "><div><div>
+      <div class="card-grid cols-1"><article class="card "><h3>推理模型</h3><p>适合模糊问题、复杂决策、可靠性要求高的规划任务。</p></article><article class="card "><h3>非推理模型</h3><p>适合定义清楚、延迟敏感、成本优先的大规模执行任务。</p></article></div>
+      <div class="callout takeaway"><strong>组合工作流</strong><p>让推理模型拆解与验收，让非推理模型批量执行；把昂贵推理用在真正困难的节点。</p></div>
+    </div></div><div><figure class="image-panel "><img src="deck.assets/image-313d7c444ab86403.png" alt="推理模型与非推理模型组合" onerror="this.closest('figure').classList.add('image-error')"><figcaption>推理模型与非推理模型组合</figcaption><span class="image-fallback">图片加载失败，请检查网络连接</span></figure></div></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>72 / 74</span></div>
+    <i class="progress" style="width:97.30%"></i>
+  </footer><aside class="speaker-notes">两类模型没有绝对优劣，关键是把任务分层。</aside>
+  </section>
+<section data-source-frame="source-073" class="frame content-frame" id="frame-73" data-index="72" data-group="practice">
+    <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot"></i></div></div></header>
+    <div class="frame-title">最终记住这四点</div>
+    <div class="frame-content"><div class="card-grid cols-2"><article class="card "><h3>① 方法</h3><p>R1 用少量冷启动、两阶段 RL、拒绝采样 SFT 与蒸馏形成新训练范式。</p></article><article class="card "><h3>② 系统</h3><p>MLA、MoE、FP8 与开源基础设施共同消除显存、通信和调度浪费。</p></article><article class="card "><h3>③ 部署</h3><p>32B、量化 671B 与 FP8 671B 是三种完全不同的工程问题。</p></article><article class="card "><h3>④ 实践</h3><p>更长思考不必然更正确；清楚目标、合理选模与解码策略同样重要。</p></article></div></div>
+    <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>73 / 74</span></div>
+    <i class="progress" style="width:98.65%"></i>
+  </footer><aside class="speaker-notes">结束主体内容，随后进入参考资料附录。</aside>
+  </section>
+<section data-source-frame="source-081" class="frame closing-frame" id="frame-74" data-index="73" data-group="practice">
+      <header class="smoothbar" aria-label="章节导航"><div class="nav-section"><span>模型与训练</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section"><span>部署与系统</span><div class="dots"><i class="dot on"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div><div class="nav-section active"><span>对比与实践</span><div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i><i class="dot on"></i></div></div></header>
+      <div class="closing-body"><img class="closing-seal" src="deck.assets/image-3eb313617d3d25b1.jpg" alt="华中师范大学校徽"><h1>Thanks</h1>
+</div>
+      <footer class="footline">
+    <div class="foot-top"><span></span><span>华中师范大学计算机学院</span></div>
+    <div class="foot-bottom"><span>DeepSeek-R1 技术解读及推理部署</span><span>74 / 74</span></div>
+    <i class="progress" style="width:100.00%"></i>
+  </footer><aside class="speaker-notes">可围绕训练范式、部署硬件、系统优化与模型选型展开讨论。</aside>
+    </section> </main>
+  <aside id="thumbnail-drawer" class="thumbnail-drawer" aria-label="幻灯片缩略图">
+    <div id="thumbnail-list" class="thumbnail-list"></div>
+  </aside>
+  <nav id="slide-rail" class="slide-rail" aria-label="幻灯片快速导航"></nav>
+  <nav class="beamer-nav" aria-label="幻灯片导航">
+    <button type="button" data-nav="home" aria-label="第一页">⌂</button>
+    <button type="button" data-nav="prev" aria-label="上一页">◀</button>
+    <button type="button" data-nav="next" aria-label="下一页">▶</button>
+    <button type="button" data-nav="end" aria-label="最后一页">■</button>
+  </nav>
+  <div id="notes-overlay" class="notes-overlay" hidden aria-live="polite"></div>
+  <script>
+    const presentationDate = new Date();
+    const presentationDateElement = document.querySelector("[data-presentation-date]");
+    if (presentationDateElement) {
+      const year = presentationDate.getFullYear();
+      const month = String(presentationDate.getMonth() + 1).padStart(2, "0");
+      const day = String(presentationDate.getDate()).padStart(2, "0");
+      presentationDateElement.dateTime = year + "-" + month + "-" + day;
+      presentationDateElement.textContent = new Intl.DateTimeFormat("zh-CN", {
+        year:"numeric", month:"long", day:"numeric"
+      }).format(presentationDate);
+    }
+
+    class AcademicPresentation {
+      constructor() {
+        this.frames = [...document.querySelectorAll(".frame")];
+        this.currentFrame = 0;
+        this.currentPause = 0;
+        this.notesVisible = false;
+        this.notes = document.getElementById("notes-overlay");
+        this.rail = document.getElementById("slide-rail");
+        this.railDots = [];
+        this.thumbnailDrawer = document.getElementById("thumbnail-drawer");
+        this.thumbnailList = document.getElementById("thumbnail-list");
+        this.thumbnails = [];
+        this.wheelLocked = false;
+        this.init();
+      }
+      init() {
+        this.setupSideRail();
+        this.setupThumbnailDrawer();
+        this.setupNavigation();
+        this.setupObserver();
+        this.setupMath();
+        this.showFrame(this.indexFromHash(), false);
+      }
+      indexFromHash() {
+        const match = location.hash.match(/frame-(\d+)/);
+        return match ? Math.min(this.frames.length - 1, Math.max(0, Number(match[1]) - 1)) : 0;
+      }
+      setupNavigation() {
+        document.querySelectorAll("[data-nav]").forEach(button => button.addEventListener("click", () => {
+          const action = button.dataset.nav;
+          if (action === "home") this.showFrame(0, false);
+          else if (action === "end") this.showFrame(this.frames.length - 1, false);
+          else if (action === "next") this.next();
+          else this.prev();
+        }));
+        addEventListener("keydown", e => {
+          if (["ArrowRight","ArrowDown"," ","PageDown"].includes(e.key)) { e.preventDefault(); this.next(); }
+          if (["ArrowLeft","ArrowUp","PageUp"].includes(e.key)) { e.preventDefault(); this.prev(); }
+          if (e.key === "Home") { e.preventDefault(); this.showFrame(0); }
+          if (e.key === "End") { e.preventDefault(); this.showFrame(this.frames.length - 1); }
+          if (e.key.toLowerCase() === "n") { e.preventDefault(); this.toggleNotes(); }
+        });
+        let touchStartY = 0;
+        addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; }, {passive:true});
+        addEventListener("touchend", e => {
+          const dy = touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(dy) > 50) dy > 0 ? this.next() : this.prev();
+        }, {passive:true});
+        addEventListener("wheel", e => {
+          if (this.wheelLocked || Math.abs(e.deltaY) < 20) return;
+          e.preventDefault();
+          this.wheelLocked = true;
+          e.deltaY > 0 ? this.next() : this.prev();
+          setTimeout(() => this.wheelLocked = false, 450);
+        }, {passive:false});
+        addEventListener("hashchange", () => this.showFrame(this.indexFromHash(), false));
+      }
+      setupSideRail() {
+        const fragment = document.createDocumentFragment();
+        this.frames.forEach((frame, index) => {
+          const dot = document.createElement("button");
+          const title = frame.querySelector(".frame-title,h1")?.textContent?.trim() || "幻灯片";
+          dot.type = "button";
+          dot.className = "rail-dot" + (frame.classList.contains("section-frame") ? " section-marker" : "");
+          dot.setAttribute("aria-label", "跳转到第 " + (index + 1) + " 页：" + title);
+          dot.title = (index + 1) + ". " + title;
+          dot.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.showFrame(index, false);
+          });
+          fragment.appendChild(dot);
+          this.railDots.push(dot);
+        });
+        this.rail.appendChild(fragment);
+      }
+      setupThumbnailDrawer() {
+        // The drawer has no permanent icon or visible edge strip. Reaching the
+        // browser's left edge reveals it; leaving the panel hides it again.
+        document.addEventListener("pointermove", event => {
+          if (event.clientX <= 32) this.thumbnailDrawer.classList.add("edge-open");
+        }, { passive:true });
+        this.thumbnailDrawer.addEventListener("pointerleave", () => {
+          this.thumbnailDrawer.classList.remove("edge-open");
+        });
+        this.thumbnailList.addEventListener("wheel", event => {
+          // The document-level wheel navigator must not receive scrolling that
+          // is intended for the thumbnail list.
+          event.stopPropagation();
+        }, { passive:true });
+        const fragment = document.createDocumentFragment();
+        this.frames.forEach((frame, index) => {
+          const button = document.createElement("button");
+          const number = index + 1;
+          const title = frame.querySelector(".frame-title,h1")?.textContent?.trim() || "幻灯片";
+          button.type = "button";
+          button.className = "thumbnail-item";
+          button.setAttribute("aria-label", "跳转到第 " + number + " 页：" + title);
+          const image = document.createElement("img");
+          image.loading = "lazy";
+          image.src = "previews/slide-" + String(number).padStart(2, "0") + ".png";
+          image.alt = "第 " + number + " 页缩略图";
+          image.addEventListener("error", () => image.classList.add("image-missing"), { once:true });
+          const label = document.createElement("span");
+          label.textContent = number + ". " + title;
+          button.append(image, label);
+          button.addEventListener("click", () => this.showFrame(index, false));
+          fragment.appendChild(button);
+          this.thumbnails.push(button);
+        });
+        this.thumbnailList.appendChild(fragment);
+      }
+      setupObserver() {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && entry.intersectionRatio > .55) {
+              this.currentFrame = Number(entry.target.dataset.index);
+              this.updateSideRail();
+              this.updateNotes();
+            }
+          });
+        }, {threshold:[.55]});
+        this.frames.forEach(frame => observer.observe(frame));
+      }
+      setupMath() {
+        const render = () => {
+          if (!window.renderMathInElement) return setTimeout(render, 80);
+          renderMathInElement(document.body, {
+            delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],
+            throwOnError:false
+          });
+        };
+        render();
+      }
+      next() {
+        if (this.advancePause()) return;
+        if (this.currentFrame < this.frames.length - 1) this.showFrame(this.currentFrame + 1);
+      }
+      prev() {
+        if (this.currentFrame > 0) this.showFrame(this.currentFrame - 1);
+      }
+      advancePause() {
+        const frame = this.frames[this.currentFrame];
+        const next = this.currentPause + 1;
+        const found = [...frame.querySelectorAll("[data-pause]")].filter(el => Number(el.dataset.pause) === next);
+        if (!found.length) return false;
+        found.forEach(el => el.classList.add("paused-visible"));
+        this.currentPause = next;
+        return true;
+      }
+      showFrame(index, smooth = true) {
+        const leaving = this.frames[this.currentFrame];
+        leaving?.querySelectorAll("[data-pause]").forEach(el => el.classList.remove("paused-visible"));
+        this.currentFrame = Math.max(0, Math.min(index, this.frames.length - 1));
+        this.currentPause = 0;
+        this.frames[this.currentFrame].scrollIntoView({behavior:smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto"});
+        history.replaceState(null, "", "#frame-" + (this.currentFrame + 1));
+        this.updateSideRail();
+        this.updateNotes();
+      }
+      updateSideRail() {
+        this.railDots.forEach((dot, index) => {
+          const active = index === this.currentFrame;
+          dot.classList.toggle("active", active);
+          if (active) dot.setAttribute("aria-current", "page");
+          else dot.removeAttribute("aria-current");
+        });
+        this.thumbnails.forEach((thumbnail, index) => {
+          const active = index === this.currentFrame;
+          thumbnail.classList.toggle("active", active);
+          if (active) thumbnail.setAttribute("aria-current", "page");
+          else thumbnail.removeAttribute("aria-current");
+          if (active && (this.thumbnailDrawer.matches(":hover") || this.thumbnailDrawer.classList.contains("open"))) {
+            thumbnail.scrollIntoView({ block:"nearest" });
+          }
+        });
+      }
+      toggleNotes() {
+        this.notesVisible = !this.notesVisible;
+        this.notes.hidden = !this.notesVisible;
+        this.updateNotes();
+      }
+      updateNotes() {
+        if (!this.notesVisible) return;
+        const text = this.frames[this.currentFrame].querySelector(".speaker-notes")?.textContent?.trim() || "本页暂无演讲备注。";
+        this.notes.textContent = "演讲备注 · " + (this.currentFrame + 1) + " / " + this.frames.length + " — " + text;
+      }
+    }
+    new AcademicPresentation();
+  </script>
+</body>
+</html>
