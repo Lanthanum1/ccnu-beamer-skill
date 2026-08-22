@@ -84,7 +84,7 @@ Do not place metadata in a tiny isolated card. Use whitespace and typographic sc
 - Equations: centered and colored with the dark CCNU tone when emphasis is useful.
 - Tables: restrained rules, no spreadsheet grid; emphasize headers with CCNU blue.
 - Code: light neutral background, readable monospace, limited lines.
-- Citations: small but readable and visually subordinate.
+- Citations: place a small but readable, visually subordinate **gray (`#6B7280`)** citation strip immediately above the two-level footer. Use IEEE short form—`[n] 作者/机构, “标题,” 载体或来源, 年份。`—with web URLs retained as hyperlinks rather than visible text; do not append bibliography pages unless the user explicitly asks.
 - Example blocks: white or near-white body with a CCNU title treatment, matching Beamer `exampleblock`.
 - Proof blocks: restrained left rule, italic proof label, and a QED square when appropriate.
 - Captions: numbered and centered beneath the figure or table.

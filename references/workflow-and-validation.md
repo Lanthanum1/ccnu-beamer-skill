@@ -52,11 +52,10 @@ When converting a source document without permission to rewrite:
 
 ### 5. Format references
 
-- Use IEEE numbered references by default for computer-science and engineering decks unless the user requests another style.
-- For online sources with incomplete metadata, do not invent authors, dates, venues, or identifiers. Preserve the supplied title, source label, and URL, then use `[Online]. Available:` and the actual access date.
-- Keep the same reference numbering, wording, URLs, and pagination across HTML, XeLaTeX, and PPTX.
-- Use a hanging indent and make URLs clickable in HTML; keep the full visible citation editable in PPTX.
-- Paginate by measured fit. The DeepSeek example used up to 16 short references per 1280×720 frame in two columns; treat that as a density ceiling, not a mandatory count.
+- By default, do **not** add a final bibliography/appendix section. Put only the sources used by each frame in a small citation strip directly above the two-level footer.
+- Use IEEE short form: `[n] 作者/机构, “标题,” 载体或来源, 年份。` For a web source, append `[Online]` and retain its supplied URL as a hyperlink in HTML and PPTX rather than visible text. Do not invent authors, dates, venues, identifiers, or other bibliographic metadata absent from the source.
+- Keep the numbering, wording, and URLs stable across HTML, XeLaTeX, and PPTX. The citation strip must be readable but visually subordinate, set in gray `#6B7280` (normally 9–11 pt in PPTX), and remain native editable text in PPTX.
+- If a frame has too many sources for one or two citation lines, split the substantive content into additional frames. Create dedicated reference pages only when the user explicitly requests them.
 
 ## HTML viewport contract
 

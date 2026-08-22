@@ -42,6 +42,5 @@ does not force the complete line into an English typeface. Its QA exports and
 re-imports the PPTX to check named native objects, object counts, notes, and
 text-run fonts before per-slide rendered comparisons.
 
-`legacy-81/` is retained solely as a historical before-improvement comparison.
-Its model, layout, script, and PPTX represent the old 81-frame deck and must
-not be used as input or delivery target for the current 74-frame presentation.
+The former 81-frame builder and its reference appendix were removed. This
+directory contains only the current 74-frame HTML-to-PPTX route.

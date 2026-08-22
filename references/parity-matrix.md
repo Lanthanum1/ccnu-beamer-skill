@@ -23,7 +23,7 @@ The bundled XeLaTeX theme assets and their rendered reference behavior provide t
 | Numbered captions | Missing | Add figure/table caption pattern |
 | Listings and line numbers | Missing | Add code block and editable PPTX text treatment |
 | Algorithms/pseudocode | Missing | Add algorithm pattern |
-| Bibliography text items | Missing | Add references frame pattern |
+| Bibliography text items | Missing | Add a per-slide editable citation strip above the footer; create reference frames only on explicit request |
 | Bottom-right navigation symbols | Replaced by hint | Add Beamer-like navigation control cluster |
 | Latin Modern + STKaiti | Different web fonts | Prefer local matching fonts with portable fallbacks |
 
@@ -143,5 +143,5 @@ text, and images, including pseudo-elements and fixed presentation chrome.
 
 - Start multi-format work from `assets/slide-model.example.json`.
 - Validate stable metadata, sections, frame ids, kinds, and component roles against `references/slide-model.schema.json`.
-- Render the same component role in each output: `cards` remains cards, `callout` remains a callout, `table` remains a table, and `references` remains IEEE numbered references.
+- Render the same component role in each output: `cards` remains cards, `callout` remains a callout, `table` remains a table, and each frame's citations remain an editable IEEE-short `[n] 作者/机构, “标题,” 载体或来源, 年份。` strip above the footer. Use `references` frames only when the user explicitly requests a bibliography section.
 - Derive the overview rail, smoothbars state, counters, and total frame count from the final `frames` array.
