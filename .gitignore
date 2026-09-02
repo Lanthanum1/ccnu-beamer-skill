@@ -10,7 +10,7 @@ examples/**/qa/
 examples/**/*.inspect.ndjson
 
 # Rebuildable HTML intermediates and cache directories. Keep the lightweight
-# editable deck, its external assets, canonical model, and frame workspace.
+# editable deck, its external assets, and the canonical model.
 examples/**/incremental-html-qa/
 examples/**/*.work.html
 examples/**/*.embedded.html
@@ -18,7 +18,7 @@ examples/**/*.standalone.html
 examples/**/full/
 
 # Rebuildable HTML-to-PPTX candidates, caches, and render evidence. Keep the
-# approved lightweight HTML, canonical model, frame workspace, and scripts.
+# approved lightweight HTML, the canonical model, and the scripts.
 examples/**/deck-local-deps-candidate*/
 examples/**/local-deps-*/
 examples/**/html-to-pptx/*.pptx
@@ -31,3 +31,12 @@ examples/**/html-to-pptx/html-layout.json
 # Local graph-analysis scratch outputs.
 graphify-corpus/
 graphify-out/
+
+# Session scratch directories. Never commit build scratch.
+.tmp/
+*.tmp/
+
+# Frame workspaces are derived from the canonical slide model and round-trip
+# byte-identically. Regenerate with scripts/split_slide_model.mjs instead of
+# committing the per-frame JSON files.
+examples/**/frame-workspace/

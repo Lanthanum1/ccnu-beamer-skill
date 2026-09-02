@@ -15,8 +15,18 @@ no reference appendix.
   the legacy PPTX baseline.
 - `presentation/previews/`: thumbnail resources used by the deck's thumbnail
   drawer; these are part of the interactive HTML, not QA cache.
-- `slide-model.canonical.json` and `frame-workspace/`: the 74-frame canonical
-  editing source.
+- `slide-model.canonical.json`: the 74-frame canonical editing source. The
+  per-frame workspace is derived, not committed; regenerate it on demand and it
+  reassembles byte-identically:
+
+  ```bash
+  node scripts/split_slide_model.mjs \
+    examples/deepseek-r1/slide-model.canonical.json \
+    examples/deepseek-r1/frame-workspace
+  node scripts/assemble_slide_model.mjs \
+    examples/deepseek-r1/frame-workspace \
+    examples/deepseek-r1/slide-model.reassembled.json
+  ```
 - `html-to-pptx/`: the current full-frame 1280×720 paint IR, display-equation
   assets, and native editable PPTX builder for this 74-frame presentation.
 
