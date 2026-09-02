@@ -192,12 +192,20 @@ speaker notes 和文字 run 的字体，并将导回渲染与同尺寸 HTML 逐�
 [`examples/deepseek-r1/`](examples/deepseek-r1/) 是本项目的完整回归案例，包括：
 
 - 74 页物理生成的 `presentation` HTML（无 Base64、无运行时隐藏附录）
-- canonical slide model 与逐页 workspace
+- canonical slide model；逐页 workspace 为派生产物，不入库，按需用
+  `scripts/split_slide_model.mjs` 重建（`assemble_slide_model.mjs` 可逐字节还原）
 - 当前 HTML 的 1280×720 完整帧 paint IR、display 公式局部资产与原生 PPTX builder：`html-to-pptx/`
 
 当前 PPTX 像素级复刻应以 `presentation/deck.html` 和其 74 页 layout
 IR 为唯一输入；旧 81 页 baseline 已删除。详细说明见
 [`examples/deepseek-r1/README.md`](examples/deepseek-r1/README.md)。
+
+## 其他示例
+
+- [`examples/visual-guide-quantization/`](examples/visual-guide-quantization/)：
+  量化可视化指南的 HTML → PPTX 复刻案例，含 source、canonical model 与 parity 证据。
+- [`examples/kimi-k3/`](examples/kimi-k3/)：Kimi-K3 技术报告解读的成品交付，
+  standalone HTML 与对应 PPTX，仅作视觉参考，不参与回归。
 
 ## 仓库结构
 
@@ -212,8 +220,14 @@ ccnu-beamer-skill/
 │   └── slide-model.example.json     # canonical model 示例
 ├── references/                      # 主题、工作流、组件与一致性规范
 ├── scripts/                         # 构建、校验、布局提取与资源内嵌
-└── examples/deepseek-r1/            # 74 页 canonical HTML 与 PPTX 复刻基线
+└── examples/
+    ├── deepseek-r1/                 # 74 页 canonical HTML 与 PPTX 复刻基线
+    ├── visual-guide-quantization/   # 量化可视化指南的 HTML → PPTX 案例
+    └── kimi-k3/                     # Kimi-K3 解读成品（HTML + PPTX）
 ```
+
+派生产物一律不入库：frame workspace、QA 截图缓存、layout IR 候选与本地依赖
+目录都由 `scripts/` 下的脚本按需重建，规则见 [`.gitignore`](.gitignore)。
 
 ## 配套 Skills 与运行环境
 
