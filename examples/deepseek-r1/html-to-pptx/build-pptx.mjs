@@ -4,6 +4,7 @@
  * The full-frame IR is authoritative: no legacy inputs, hand-authored chrome,
  * slide screenshots, or alternate title/section/closing implementation paths.
  */
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ function usage(exitCode = 0) {
     + `      --full-layout <file>  Full-frame layout IR (default: ./full-layout-v27-script-runs-trimmed-equations.json)\n`
     + `      --model <file>        Canonical model (default: ../slide-model.canonical.json)\n`
     + `      --qa-tier <tier>      Evidence persistence: release (default), forensic, or iteration\n`
-    + `      --changed-frames <ids> Comma-separated visible slide numbers or frame ids for iteration evidence\n`
+    + `      --changed-frames <ids> Comma-separated visible slide numbers or frame ids for iteration evidence\n      --imported-layout-cache <dir> Optional cache of imported layout JSON keyed by IR frame + renderer hash\n`
     + `  -h, --help                Show this help\n\n`
     + `release and forensic retain complete QA evidence. iteration still exports, imports, and validates every slide,\n`
     + `but persists full evidence only for changed, failing, and complexity-sentinel slides. Without --changed-frames,\n`
@@ -41,7 +42,7 @@ function usage(exitCode = 0) {
 }
 
 function parseArgs(argv) {
-  const options = { output: DEFAULT_OUTPUT, qaDir: null, profile: "presentation", fullLayout: DEFAULT_LAYOUT, model: DEFAULT_MODEL, qaTier: "release", changedFrames: null };
+  const options = { output: DEFAULT_OUTPUT, qaDir: null, profile: "presentation", fullLayout: DEFAULT_LAYOUT, model: DEFAULT_MODEL, qaTier: "release", changedFrames: null, importedLayoutCache: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "-h" || arg === "--help") return { help: true };
@@ -52,7 +53,8 @@ function parseArgs(argv) {
           : arg === "--full-layout" ? "fullLayout"
             : arg === "--model" ? "model"
               : arg === "--qa-tier" ? "qaTier"
-                : arg === "--changed-frames" ? "changedFrames" : null;
+                : arg === "--changed-frames" ? "changedFrames"
+                  : arg === "--imported-layout-cache" ? "importedLayoutCache" : null;
     if (!field) throw new Error(`Unknown option: ${arg}`);
     const value = argv[++index];
     if (!value || value.startsWith("-")) throw new Error(`Missing value for ${arg}`);
@@ -125,7 +127,7 @@ function speakerNotesFor(frame, layoutFrame) {
 }
 
 function componentLedger(frame, counts) {
-  const htmlPaint = { shape: 0, text: 0, image: 0 };
+  const htmlPaint = { shape: 0, text: 0, image: 0, table: 0 };
   for (const item of frame.paint || []) if (Object.hasOwn(htmlPaint, item.kind)) htmlPaint[item.kind] += 1;
   const expectedNative = {
     namedShapes: (frame.paint || []).filter(item => item.kind === "shape").map(item => item.name),
@@ -139,7 +141,8 @@ function componentLedger(frame, counts) {
   return {
     frameId: frame.id, sourceFrame: frame.sourceFrame, index: frame.index, kind: frame.kind,
     htmlPaint, expectedNative, pptxObjects: counts,
-    status: htmlPaint.shape === counts.shapes && htmlPaint.text === counts.texts && htmlPaint.image === counts.images ? "matched" : "mismatch",
+    tables: (frame.paint || []).filter(item => item.kind === "table").length,
+    status: htmlPaint.shape === counts.shapes && htmlPaint.text === counts.texts && htmlPaint.image === counts.images && ((frame.paint || []).filter(item => item.kind === "table").length === (counts.tables || 0)) ? "matched" : "mismatch",
   };
 }
 
@@ -361,10 +364,11 @@ function evidenceFrameIndexes({ qaTier, changedIndexes, ledger, layoutFrames }) 
   return selected;
 }
 
-function qaSummary({ options, layoutFrames, ledger, evidenceIndexes, importedQaPassed }) {
+function qaSummary({ options, layoutFrames, ledger, evidenceIndexes, importedQaPassed, importedLayoutCache }) {
   return {
     schema: "ccnu-html-pptx-qa-summary/v1",
     qaTier: options.qaTier,
+    importedLayoutCache: importedLayoutCache || null,
     changedFrames: options.changedFrames ? options.changedFrames.split(",").map(value => value.trim()).filter(Boolean) : null,
     validation: {
       allSlidesExportedAndImported: true,
@@ -401,10 +405,56 @@ async function writeAuthoringQa(presentation, qaDir, evidenceIndexes, writeMonta
   if (writeMontage) await writeBlob(path.join(qaDir, "authoring-montage.webp"), await presentation.export({ format: "webp", montage: true, scale: 1 }));
 }
 
-async function collectImportedLayouts(imported) {
+function sha256(value) {
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+function stableJSON(value) {
+  return JSON.stringify(value);
+}
+
+async function rendererHash() {
+  const files = [
+    path.resolve(HERE, "../../../assets/pptx/ccnu-components.mjs"),
+    path.resolve(HERE, "../../../assets/pptx/metrics-profile.mjs"),
+    path.resolve(HERE, "../../../assets/pptx/metrics-profiles/ccnu-text-metrics.v1.json"),
+    path.resolve(HERE, "build-pptx.mjs"),
+  ];
+  const bytes = await Promise.all(files.map(file => fs.readFile(file)));
+  return sha256(stableJSON({ files: files.map((file, index) => ({ file: path.basename(file), sha256: sha256(bytes[index]) })), slideSize: [1280, 720], schema: FULL_LAYOUT_SCHEMA }));
+}
+
+function framePaintHash(frame) {
+  return sha256(stableJSON({ id: frame.id, index: frame.index, sourceFrame: frame.sourceFrame, paint: frame.paint, displayEquations: frame.displayEquations || [] }));
+}
+
+async function collectImportedLayouts(imported, layoutFrames, cacheDir, hash) {
   const layouts = [];
-  for (const slide of imported.slides.items) layouts.push(JSON.parse(await (await slide.export({ format: "layout" })).text()));
-  return layouts;
+  const stats = { hits: 0, misses: 0, rendererHash: hash };
+  if (cacheDir) await fs.mkdir(cacheDir, { recursive: true });
+  for (const [index, slide] of imported.slides.items.entries()) {
+    const key = sha256(stableJSON({ renderer: hash, frame: framePaintHash(layoutFrames[index]) }));
+    const cached = cacheDir ? path.join(cacheDir, "v1", key, "layout.json") : null;
+    if (cached) {
+      try {
+        const text = await fs.readFile(cached, "utf8");
+        layouts.push(JSON.parse(text));
+        stats.hits += 1;
+        continue;
+      } catch {
+        stats.misses += 1;
+      }
+    } else {
+      stats.misses += 1;
+    }
+    const layout = JSON.parse(await (await slide.export({ format: "layout" })).text());
+    layouts.push(layout);
+    if (cached) {
+      await fs.mkdir(path.dirname(cached), { recursive: true });
+      try { await fs.writeFile(cached, `${JSON.stringify(layout)}\n`, { flag: "wx" }); } catch {}
+    }
+  }
+  return { layouts, stats };
 }
 
 async function writeImportedQa(imported, qaDir, layouts, evidenceIndexes, writeMontage) {
@@ -458,7 +508,9 @@ async function main() {
   // Layout export is deliberately full-deck even in iteration mode: the
   // imported object/rich-run gate below must see every slide before any
   // evidence filtering decision is made.
-  const importedLayouts = await collectImportedLayouts(imported);
+  const rendererFingerprint = await rendererHash();
+  const importedLayoutResult = await collectImportedLayouts(imported, layoutFrames, options.importedLayoutCache, rendererFingerprint);
+  const importedLayouts = importedLayoutResult.layouts;
   const importedInspect = await imported.inspect({ kind: "slide,textbox,shape,image,table,chart,notes", maxChars: 250000 });
   // The mixed object inspection is intentionally capped and can truncate on a
   // 74-slide deck. Request notes separately so every slide's speaker notes
@@ -479,7 +531,7 @@ async function main() {
       fs.writeFile(path.join(options.qaDir, "imported-notes-inspect.ndjson"), importedNotesInspect.ndjson),
     ]);
   }
-  const summary = qaSummary({ options, layoutFrames, ledger, evidenceIndexes, importedQaPassed });
+  const summary = qaSummary({ options, layoutFrames, ledger, evidenceIndexes, importedQaPassed, importedLayoutCache: importedLayoutResult.stats });
   await fs.writeFile(path.join(options.qaDir, "qa-summary.json"), JSON.stringify(summary, null, 2));
   // Persist the frame-by-frame diagnosis even for a rejected build, so the
   // exception is actionable and cannot hide a real import regression.
@@ -487,7 +539,7 @@ async function main() {
   await fs.writeFile(path.join(options.qaDir, "component-ledger.json"), JSON.stringify(persistedLedger, null, 2));
   if (!importedQaPassed) throw new Error("Imported PPTX lost editable shapes, images, text boxes, typefaces, or speaker notes; QA failed. See component-ledger.json for the frame-level diagnosis.");
   await fs.writeFile(path.join(options.qaDir, "build-summary.json"), JSON.stringify({ output: options.output, qaDir: options.qaDir, slides: layoutFrames.length, schema: fullLayout.schema, profile: options.profile, qaTier: options.qaTier, fullFrameOnly: true }, null, 2));
-  console.log(JSON.stringify({ output: options.output, qaDir: options.qaDir, slides: layoutFrames.length, profile: options.profile, qaTier: options.qaTier, evidenceFrames: evidenceIndexes.size }, null, 2));
+  console.log(JSON.stringify({ output: options.output, qaDir: options.qaDir, slides: layoutFrames.length, profile: options.profile, qaTier: options.qaTier, evidenceFrames: evidenceIndexes.size, importedLayoutCache: importedLayoutResult.stats }, null, 2));
 }
 
 main().catch(error => { console.error(error.stack || error); process.exitCode = 1; });

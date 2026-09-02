@@ -13,7 +13,7 @@
  * origin (top-edge) recommendation.
  *
  * Usage:
- *   node scripts/probe_pptx_text_baseline.mjs [--output-dir <new-directory>]
+ *   node scripts/probe_pptx_text_baseline.mjs [--output-dir <new-directory>] [--emit-profile]
  *
  * The output directory must not already exist.  The default is a fresh
  * timestamped directory under /tmp; this keeps diagnostic artifacts out of
@@ -26,6 +26,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FileBlob, Presentation, PresentationFile } from "@oai/artifact-tool";
 import { addEditableText } from "../assets/pptx/ccnu-components.mjs";
+import { metricsKey } from "../assets/pptx/metrics-profile.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WIDTH = 1280;
@@ -46,21 +47,23 @@ const CASES = [
 ];
 
 function usage(exitCode = 0) {
-  console[exitCode ? "error" : "log"](`Usage: node scripts/probe_pptx_text_baseline.mjs [--output-dir <new-directory>]\n\nCreates a non-overwriting HTML/PPTX text-origin diagnostic under /tmp by default.`);
+  console[exitCode ? "error" : "log"](`Usage: node scripts/probe_pptx_text_baseline.mjs [--output-dir <new-directory>] [--emit-profile]\n\nCreates a non-overwriting HTML/PPTX text-origin diagnostic under /tmp by default.`);
   process.exitCode = exitCode;
 }
 
 function parseArgs(argv) {
   if (argv.includes("-h") || argv.includes("--help")) return { help: true };
   let outputDir = path.join(os.tmpdir(), `ccnu-pptx-text-baseline-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+  let emitProfile = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (arg === "--emit-profile") { emitProfile = true; continue; }
     if (arg !== "--output-dir") throw new Error(`Unknown option: ${arg}`);
     const value = argv[++index];
     if (!value || value.startsWith("-")) throw new Error("Missing value for --output-dir");
     outputDir = path.resolve(process.cwd(), value);
   }
-  return { outputDir };
+  return { outputDir, emitProfile };
 }
 
 async function assertMissing(file) {
@@ -185,8 +188,28 @@ async function main() {
     return { ...specimen, htmlComputed: htmlComputed.find(entry => entry.id === specimen.id) || null, htmlInkBounds: html, authoringInkBounds: authored, importedInkBounds: reimported, deltaAuthoringVsHtml: delta(html, authored), deltaImportedVsHtml: delta(html, reimported), deltaImportedVsAuthoring: delta(authored, reimported) };
   });
   const report = { schema: "ccnu-pptx-text-baseline-probe/v1", generatedAt: new Date().toISOString(), caveat: "Measurements are raster ink bounds, not font-internal baselines. Treat a non-zero inkTop as a visual-origin diagnostic only.", environment: { slideSize: { width: WIDTH, height: HEIGHT }, fontSizePx: FONT_SIZE, artifactToolRoundTrip: "Presentation.create -> PresentationFile.exportPptx -> PresentationFile.importPptx" }, files, rows, recommendation: recommendation(rows) };
+  if (options.emitProfile) {
+    const entries = rows.map(row => {
+      const origin = Number.isFinite(row.deltaImportedVsHtml?.inkTop) ? -row.deltaImportedVsHtml.inkTop : 0;
+      const extraWidth = Number.isFinite(row.deltaImportedVsHtml?.width) ? Math.max(0, -row.deltaImportedVsHtml.width) : 0;
+      const extraHeight = Number.isFinite(row.deltaImportedVsHtml?.height) ? Math.max(0, -row.deltaImportedVsHtml.height) : 0;
+      const key = metricsKey({ typeface: row.typeface, weight: "400", style: "normal", sizePx: FONT_SIZE, lineHeight: 1, letterSpacingPx: 0, script: row.id.includes("cjk") ? "cjk" : "latin", wrap: "none" });
+      return {
+        key,
+        status: "candidate",
+        match: { typeface: row.typeface, script: row.id.includes("cjk") ? "cjk" : "latin", sizePx: FONT_SIZE },
+        originAdjustmentPx: origin,
+        frameEnvelopePx: { extraWidth, extraHeight, minHeight: 0 },
+        tolerancePx: 1,
+        evidence: { specimen: row.id, inkTopImportedVsHtml: row.deltaImportedVsHtml?.inkTop ?? null },
+      };
+    });
+    files.profile = path.join(options.outputDir, "metrics-profile.candidate.json");
+    await fs.writeFile(files.profile, `${JSON.stringify({ schema: "ccnu-pptx-text-metrics/v1", version: 1, generatedAt: report.generatedAt, entries }, null, 2)}\n`);
+    report.candidateProfile = files.profile;
+  }
   await fs.writeFile(files.report, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(JSON.stringify({ outputDir: options.outputDir, report: files.report, recommendation: report.recommendation }, null, 2));
+  console.log(JSON.stringify({ outputDir: options.outputDir, report: files.report, recommendation: report.recommendation, candidateProfile: report.candidateProfile || null }, null, 2));
 }
 
 main().catch(error => { console.error(`probe_pptx_text_baseline: ${error.message}`); process.exitCode = 1; });

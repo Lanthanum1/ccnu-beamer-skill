@@ -64,6 +64,25 @@
           "title": { "type": "string" },
           "subtitle": { "type": "string" },
           "notes": { "type": "string" },
+          "layout": {
+            "type": "object",
+            "description": "Optional reusable HTML layout contract. Omit it or use preset auto to retain composition-based legacy layout selection.",
+            "properties": {
+              "preset": {
+                "enum": ["auto", "hero-visual", "split", "stacked", "two-up"],
+                "default": "auto",
+                "description": "Explicit content-frame arrangement. split places non-image components beside image components; the other presets retain component order."
+              },
+              "ratio": {
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 0.75,
+                "default": 0.5,
+                "description": "For the split preset only: fraction of the content width reserved for the image column. The remaining width belongs to non-image components."
+              }
+            },
+            "additionalProperties": false
+          },
           "includeIn": {
             "type": "array",
             "description": "Names of output profiles that include this frame. Omit to include the frame in every declared profile.",
@@ -79,6 +98,20 @@
               "properties": {
                 "type": {
                   "enum": ["text", "bullets", "card-grid", "cards", "callout", "stats", "code-box", "step-stack", "constraint-map", "decision", "formula-flow", "big-method", "block", "equation", "image", "table", "diagram", "caption"]
+                },
+                "role": {
+                  "enum": ["primary", "supporting"],
+                  "description": "Image emphasis. primary is the principal evidence visual; supporting images remain subordinate. Ignored by non-image components."
+                },
+                "fit": {
+                  "enum": ["contain", "cover"],
+                  "default": "contain",
+                  "description": "Image fitting intent. Use cover only to remove non-semantic whitespace or when an intentional crop is safe."
+                },
+                "aspectRatio": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Optional rendered image-box aspect ratio, primarily for an intentional cover crop that removes empty margins."
                 }
               },
               "additionalProperties": true

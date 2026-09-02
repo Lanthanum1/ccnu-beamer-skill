@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Composition validation fixture image">
+  <rect width="800" height="480" fill="#eaf3f5"/>
+  <path d="M45 390 235 165l135 145 125-105 260 185" fill="none" stroke="#398297" stroke-width="28" stroke-linejoin="round"/>
+  <circle cx="595" cy="145" r="58" fill="#f0a14a"/>
+</svg>

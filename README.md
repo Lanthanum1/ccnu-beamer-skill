@@ -80,6 +80,7 @@ node scripts/apply_frame_patch.mjs deck-workspace frame-id change.patch.json dec
 node scripts/assemble_slide_model.mjs deck-workspace-patched slide-model.patched.json
 node scripts/build_html.mjs slide-model.patched.json patched/deck.html assets/logo/CCNU.jpg
 node scripts/validate_html_incremental.mjs patched/deck.html --cache-dir deck.incremental-qa
+node scripts/build_html_contact_sheet.mjs deck.incremental-qa --only-miss
 ```
 
 验证器只在终端输出简短摘要；逐页详情写入 `report.json`，图片到 frame
@@ -133,6 +134,9 @@ PPTX 通过 `@oai/artifact-tool` 创建。普通文字、背景、边框、导�
 node scripts/extract_html_pptx_layout.mjs \
   path/to/deck.html \
   path/to/full-frame-layout.json
+
+# 诊断时只读 artifacts 切片，不要把完整 IR 读进模型上下文
+node scripts/inspect_html_pptx_frame_workspace.mjs path/to/full-frame-layout.json.artifacts
 
 # 仅复杂 display KaTeX：生成透明局部公式图，并将 TeX 保留在 IR/备注中
 node scripts/build_html_equation_layout_assets.mjs \
@@ -190,10 +194,9 @@ speaker notes 和文字 run 的字体，并将导回渲染与同尺寸 HTML 逐�
 - 74 页物理生成的 `presentation` HTML（无 Base64、无运行时隐藏附录）
 - canonical slide model 与逐页 workspace
 - 当前 HTML 的 1280×720 完整帧 paint IR、display 公式局部资产与原生 PPTX builder：`html-to-pptx/`
-- 旧 81 页 PPTX 复刻脚本、布局和 PPTX，仅用于改造前后比较：`html-to-pptx/legacy-81/`
 
 当前 PPTX 像素级复刻应以 `presentation/deck.html` 和其 74 页 layout
-IR 为唯一输入；不要把旧 81 页 baseline 当成交付版本。详细说明见
+IR 为唯一输入；旧 81 页 baseline 已删除。详细说明见
 [`examples/deepseek-r1/README.md`](examples/deepseek-r1/README.md)。
 
 ## 仓库结构

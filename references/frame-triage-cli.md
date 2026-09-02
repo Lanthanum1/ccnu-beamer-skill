@@ -1,5 +1,8 @@
 # Frame-scoped HTML-to-PPTX triage
 
+This CLI is the required reader for HTML→PPTX IR. Do not `cat` layout.json /
+paint-ir.json in agent context.
+
 After `extract_html_pptx_layout_incremental.mjs` creates a new artifacts
 directory, inspect it without loading the complete layout IR:
 

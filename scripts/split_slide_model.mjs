@@ -22,6 +22,40 @@ if (!legacy && (!source || typeof source !== "object" || !Array.isArray(source.f
   throw new Error("input must be a canonical {metadata, sections, frames} model or a legacy top-level frame array");
 }
 
+function unique(values) {
+  return [...new Set(values.filter(Boolean))];
+}
+
+function frameSummary(frame) {
+  const components = Array.isArray(frame.components) ? frame.components : [];
+  const componentTypes = unique(components.map(item => item?.type).filter(Boolean));
+  const synthesized = [];
+  if ((frame.lines || []).length) synthesized.push("text");
+  if ((frame.images || []).length) synthesized.push("image");
+  if ((frame.tables || []).length) synthesized.push("table");
+  if ((frame.references || []).length || frame.kind === "references") synthesized.push("references");
+  const types = componentTypes.length ? componentTypes : unique(synthesized);
+  const imageCount = (frame.images || []).length + components.filter(item => item?.type === "image").length;
+  const tableCount = (frame.tables || []).length + components.filter(item => item?.type === "table").length;
+  const equationCount = components.filter(item => item?.type === "equation").length;
+  const referenceCount = (frame.references || []).length;
+  const lineCount = (frame.lines || []).length + components.filter(item => item?.type === "text" || item?.type === "bullets").length;
+  const summary = {
+    kind: frame.kind || "unknown",
+    title: frame.title || "",
+  };
+  if (frame.section) summary.section = frame.section;
+  if (Array.isArray(frame.includeIn) && frame.includeIn.length) summary.includeIn = frame.includeIn;
+  if (types.length) summary.componentTypes = types;
+  if (imageCount) summary.imageCount = imageCount;
+  if (tableCount) summary.tableCount = tableCount;
+  if (equationCount) summary.equationCount = equationCount;
+  if (referenceCount) summary.referenceCount = referenceCount;
+  if (lineCount) summary.lineCount = lineCount;
+  if (frame.notes) summary.hasNotes = true;
+  return summary;
+}
+
 const frames = legacy ? source : source.frames;
 const seen = new Set();
 const entries = frames.map((frame, position) => {
@@ -30,7 +64,7 @@ const entries = frames.map((frame, position) => {
   if (seen.has(requestedId)) throw new Error(`duplicate frame id: ${requestedId}`);
   seen.add(requestedId);
   const file = `${String(position + 1).padStart(3, "0")}-${safeName(requestedId)}.json`;
-  return { id: requestedId, file, position, sourceId: Object.hasOwn(frame, "id") ? frame.id : null };
+  return { id: requestedId, file, position, sourceId: Object.hasOwn(frame, "id") ? frame.id : null, summary: frameSummary(frame) };
 });
 
 await fs.mkdir(path.join(workspace, "frames"), { recursive: true });

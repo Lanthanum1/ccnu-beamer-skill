@@ -32,6 +32,7 @@ const ordered = [...index.frames].sort((a, b) => a.position - b.position);
 const ids = new Set();
 const frames = await Promise.all(ordered.map(async (entry, expectedPosition) => {
   if (!entry || typeof entry.id !== "string" || !Number.isInteger(entry.position) || entry.position !== expectedPosition || typeof entry.file !== "string") throw new Error(`invalid frame index entry at ${expectedPosition}`);
+  // summary is a skim-only index field recomputed by split_slide_model.mjs.
   if (ids.has(entry.id)) throw new Error(`duplicate frame id in index: ${entry.id}`);
   ids.add(entry.id);
   if (path.basename(entry.file) !== entry.file || !entry.file.endsWith(".json")) throw new Error(`unsafe frame filename: ${entry.file}`);

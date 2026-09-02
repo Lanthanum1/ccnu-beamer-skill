@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "title": "A Visual Guide to Quantization",
+    "subtitle": "大模型量化的可视化入门：从数值表示到 BitNet",
+    "author": "",
+    "institute": "华中师范大学计算机学院",
+    "shortTitle": "A Visual Guide to Quantization",
+    "date": ""
+  },
+  "sections": [
+    { "id": "problem", "label": "LLM 的规模问题" },
+    { "id": "intro", "label": "量化基础" },
+    { "id": "ptq", "label": "训练后量化" },
+    { "id": "qat", "label": "量化感知训练与 BitNet" }
+  ],
+  "frames": [
+    { "id": "title", "kind": "title", "section": "problem", "title": "A Visual Guide to Quantization", "components": [] },
+    { "id": "contents", "kind": "contents", "section": "problem", "title": "目录", "components": [] },
+    { "id": "section-1", "kind": "section", "section": "problem", "title": "LLM 的规模问题", "number": "01", "subtitle": "为什么需要更小的模型", "components": [] },
+    { "id": "llm-scale", "kind": "content", "section": "problem", "title": "LLM 为什么“大”？", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "text", "text": "现代 LLM 通常包含数十亿参数，其中绝大多数是权重；推理时输入与权重相乘还会产生同样庞大的激活值。" },
+      { "type": "bullets", "items": ["参数规模：动辄数十亿，存储成本高。", "推理开销：权重与输入相乘生成激活，显存压力进一步放大。", "目标：在保持精度的前提下，用更少的比特表示这些数值。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-05b574184d76.png", "alt": "权重与输入相乘产生激活的可视化", "caption": "权重 × 输入 → 激活" }
+    ] },
+    { "id": "float-basics", "kind": "content", "section": "problem", "title": "数值表示：浮点数的三段结构", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["IEEE-754 用符号、指数和尾数三段比特表示一个浮点数。", "比特越多，可表示的数值越精确。", "动态范围：可表示数值的区间；精度：相邻两个可表示值之间的距离。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-07c51145dda8.png", "alt": "FP16 的符号、指数与尾数位分布", "caption": "FP16 位分布（1+5+10）" }
+    ] },
+    { "id": "memory-cost", "kind": "content", "section": "problem", "title": "显存代价：70B 模型的量化压力", "layout": { "preset": "split", "ratio": 0.62 }, "components": [
+      { "type": "stats", "items": [
+        { "value": "280GB", "label": "FP32 加载 70B 模型" },
+        { "value": "140GB", "label": "FP16 加载 70B 模型" },
+        { "value": "70GB", "label": "INT8 加载 70B 模型" }
+      ] },
+      { "type": "callout", "variant": "takeaway", "label": "核心矛盾", "text": "降低比特数可以显著减少显存，但精度下降通常带来精度损失——量化就是在两者之间找平衡。" },
+      { "type": "image", "role": "primary", "src": "assets/image-da942b657d40.png", "alt": "64/32/16-bit 表示 70B 模型所需显存", "caption": "不同位宽下 70B 模型的显存需求" }
+    ] },
+    { "id": "section-2", "kind": "section", "section": "intro", "title": "量化基础", "number": "02", "subtitle": "从 FP32 到 INT8 的映射", "components": [] },
+    { "id": "quant-intro", "kind": "content", "section": "intro", "title": "量化：用更少的比特近似原值", "layout": { "preset": "split", "ratio": 0.66 }, "components": [
+      { "type": "text", "text": "量化把模型参数从高位宽（如 FP32）映射到低位宽（如 INT8），不可避免地损失一部分粒度。" },
+      { "type": "image", "role": "primary", "src": "assets/image-29646707bba4.png", "alt": "FP32 连续分布被量化到 INT4 的示意", "caption": "FP32 → INT4：连续值被压进离散桶" }
+    ] },
+    { "id": "image-analogy", "kind": "content", "section": "intro", "title": "直觉类比：只用 8 种颜色的图像", "layout": { "preset": "hero-visual" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-b06844c8a079.jpg", "alt": "原图与只用 8 种颜色量化的对比图", "caption": "原图 vs 8 色量化（图片改编自 Slava Sidorov）" }
+    ] },
+    { "id": "common-types", "kind": "content", "section": "intro", "title": "常见数据类型对比", "layout": { "preset": "auto" }, "components": [
+      { "type": "table", "rows": [
+        ["类型", "位宽", "特点", "典型用途"],
+        ["FP32", "32", "全精度，范围大", "训练基线"],
+        ["FP16", "16", "范围比 FP32 小", "混合精度训练"],
+        ["BF16", "16", "指数位多，范围接近 FP32", "深度学习训练"],
+        ["INT8", "8", "整数表示，计算更快", "推理量化"]
+      ] }
+    ] },
+    { "id": "data-range", "kind": "content", "section": "intro", "title": "常见数据类型的动态范围", "layout": { "preset": "hero-visual" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-26b929061137.png", "alt": "FP32/BF16/FP16/INT8 的动态范围对比", "caption": "四种类型的动态范围与精度" }
+    ] },
+    { "id": "symmetric", "kind": "content", "section": "intro", "title": "对称量化（absmax）", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["以最大绝对值 α 为缩放基准，把浮点范围对称映射到 [-127, 127]。", "缩放因子 s = 127 / α；量化 x_q = round(s·x)；反量化 x = x_q / s。", "零点对齐：FP32 中的 0 映射后仍是 0。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-169dc3b79d83.jpg", "alt": "对称量化公式：缩放因子与量化步骤", "caption": "对称量化公式" }
+    ] },
+    { "id": "symmetric-example", "kind": "content", "section": "intro", "title": "对称量化示例与量化误差", "layout": { "preset": "stacked" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-42dc7780f7ce.jpg", "alt": "对称量化数值示例：s=11.76", "caption": "示例：s = 127/10.8 ≈ 11.76" },
+      { "type": "image", "role": "supporting", "src": "assets/image-ea1ed8f42db3.png", "alt": "量化-反量化往返造成精度损失", "caption": "量化→反量化：3.08 与 3.02 都映射到 36" },
+      { "type": "callout", "variant": "definition", "label": "量化误差", "text": "原始值与反量化值之差。比特数越低，量化误差通常越大。" }
+    ] },
+    { "id": "asymmetric", "kind": "content", "section": "intro", "title": "非对称量化（zero-point）", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["把浮点范围 [β, α] 映射到 INT8 的 [-128, 127]，零点不再对齐。", "缩放因子 s = 255 / (α - β)；零点 z = round(-s·β) - 128。", "反量化：x = x_q / s + z。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-eeb0617c02ee.png", "alt": "非对称量化公式：缩放因子、零点与量化步骤", "caption": "非对称量化公式" }
+    ] },
+    { "id": "asymmetric-example", "kind": "content", "section": "intro", "title": "非对称量化示例", "layout": { "preset": "hero-visual" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-4a35e87b71b5.png", "alt": "非对称量化数值示例：s=13.86, z=-23", "caption": "示例：s = 255/(10.8-(-7.59)) ≈ 13.86，z = -23" }
+    ] },
+    { "id": "sym-vs-asym", "kind": "content", "section": "intro", "title": "对称 vs 非对称", "layout": { "preset": "hero-visual" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-23b34d665c8b.png", "alt": "对称与非对称量化的映射对比", "caption": "对称：零点居中；非对称：零点偏移" }
+    ] },
+    { "id": "clipping", "kind": "content", "section": "intro", "title": "范围映射与裁剪（clipping）", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["离群值会拉大量化范围，让普通值的区分度变差。", "裁剪：手动设定动态范围（如 [-5, 5]），超出范围的值统一映射到边界。", "代价：非离群值误差降低，但离群值本身误差增大。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-7a4f74e41e2f.png", "alt": "裁剪动态范围后离群值被映射到边界", "caption": "裁剪 [-5,5]：超出范围的值被压到 ±127" }
+    ] },
+    { "id": "calibration", "kind": "content", "section": "intro", "title": "校准：如何选择量化范围", "layout": { "preset": "split", "ratio": 0.62 }, "components": [
+      { "type": "card-grid", "columns": 3, "items": [
+        { "title": "百分位裁剪", "body": "手动选择输入范围的某个百分位，类似裁剪。" },
+        { "title": "MSE 优化", "body": "最小化原始值与量化值之间的均方误差。" },
+        { "title": "熵最小化", "body": "最小化原始分布与量化分布的 KL 散度。" }
+      ] },
+      { "type": "image", "role": "primary", "src": "assets/image-25c9d5a79901.png", "alt": "校准数据集通过 LLM 收集激活分布", "caption": "校准：用代表性数据收集激活分布" }
+    ] },
+    { "id": "section-3", "kind": "section", "section": "ptq", "title": "训练后量化", "number": "03", "subtitle": "PTQ、GPTQ 与 GGUF", "components": [] },
+    { "id": "ptq-overview", "kind": "content", "section": "ptq", "title": "训练后量化（PTQ）", "layout": { "preset": "stacked" }, "components": [
+      { "type": "text", "text": "PTQ 是最流行的量化技术之一：在模型训练完成后，对其权重和激活进行量化。" },
+      { "type": "bullets", "items": ["训练完成后对权重和激活进行量化。", "权重：用对称或非对称量化。", "激活：需要推断其分布——动态量化在推理时逐层计算，静态量化用校准集提前算好。"] }
+    ] },
+    { "id": "dynamic-static", "kind": "content", "section": "ptq", "title": "动态 vs 静态量化", "layout": { "preset": "split", "ratio": 0.65 }, "components": [
+      { "type": "decision", "columns": [
+        { "label": "维度", "values": ["计算时机", "精度", "速度"] },
+        { "label": "动态量化", "values": ["推理时逐层计算", "更高", "更慢"] },
+        { "label": "静态量化", "values": ["校准集提前计算", "略低", "更快"] }
+      ] },
+      { "type": "image", "role": "primary", "fit": "cover", "aspectRatio": 1.8, "src": "assets/image-3a27aca7039b.png", "alt": "动态量化的激活值计算流程", "caption": "动态量化：每层独立计算 s 和 z" }
+    ] },
+    { "id": "four-bit", "kind": "content", "section": "ptq", "title": "4-bit 量化：GPTQ 与 GGUF", "layout": { "preset": "stacked" }, "components": [
+      { "type": "text", "text": "低于 8-bit 后，量化误差随比特数减少而增大；好在有聪明的方法可以降到 6-bit、4-bit 甚至 2-bit（通常不建议低于 4-bit）。" },
+      { "type": "card-grid", "columns": 2, "items": [
+        { "title": "GPTQ", "body": "逐层量化，用逆 Hessian 矩阵重新分配误差；整个模型留在 GPU 上。" },
+        { "title": "GGUF", "body": "超级块/子块两级缩放；可把部分层卸载到 CPU，缓解显存不足。" }
+      ] }
+    ] },
+    { "id": "gptq-hessian", "kind": "content", "section": "ptq", "title": "GPTQ：用逆 Hessian 补偿误差", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["逐层处理：先把该层权重量化-反量化，计算量化误差 q。", "用逆 Hessian h 加权误差：q = (x₁ - x̄₁) / h₁。", "把加权误差分配给该行其他权重，保持网络输出不变。", "逆 Hessian 值越小，该权重越“重要”，误差补偿越多。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-5e397423fc48.png", "alt": "权重矩阵与逆 Hessian 矩阵", "caption": "逆 Hessian：权重敏感度的倒数" }
+    ] },
+    { "id": "gptq-update", "kind": "content", "section": "ptq", "title": "GPTQ：误差重分配", "layout": { "preset": "stacked" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-53f995ff5e94.png", "alt": "GPTQ 把量化误差按逆 Hessian 分配给其他权重", "caption": "误差重分配：x₂ += q·h₂" },
+      { "type": "image", "role": "supporting", "src": "assets/image-5625bc12c2d2.png", "alt": "GPTQ 量化误差计算公式", "caption": "q = (x₁ - x̄₁)/h₁ = .203" }
+    ] },
+    { "id": "gguf-blocks", "kind": "content", "section": "ptq", "title": "GGUF：超级块与子块", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["权重先分成“超级块”，每个超级块内再分“子块”。", "子块用 absmax 量化，缩放因子 s_sub 再用超级块的 s_super 量化。", "超级块精度更高，子块精度更低——两级缩放平衡精度与体积。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-e02f3ca29cf6.png", "alt": "GGUF 超级块与子块结构", "caption": "超级块 ⊃ 子块：两级缩放因子" }
+    ] },
+    { "id": "gguf-levels", "kind": "content", "section": "ptq", "title": "GGUF 量化级别示例", "layout": { "preset": "hero-visual" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-3462a0c67055.png", "alt": "GGUF 2/4/6-bit 量化级别参数表", "caption": "Q2_K / Q4_K / Q6_K 的位宽与块大小" }
+    ] },
+    { "id": "section-4", "kind": "section", "section": "qat", "title": "量化感知训练与 BitNet", "number": "04", "subtitle": "QAT、1-bit 与 1.58-bit", "components": [] },
+    { "id": "qat-intro", "kind": "content", "section": "qat", "title": "量化感知训练（QAT）", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["训练过程中插入“伪量化”：前向传播时先量化再反量化。", "模型在训练时就感知量化误差，学习适应低精度表示。", "目标：在低位宽（如 INT4）下获得比 PTQ 更低的损失。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-df4ef2f44594.jpg", "alt": "QAT 在层间插入伪量化步骤", "caption": "QAT：量化→反量化→下一层" }
+    ] },
+    { "id": "qat-minima", "kind": "content", "section": "qat", "title": "QAT 寻找“宽”极小值", "layout": { "preset": "two-up" }, "components": [
+      { "type": "image", "role": "primary", "src": "assets/image-db473c67afee.png", "alt": "QAT 与 PTQ 在损失曲面上的对比", "caption": "PTQ 在 FP32 损失更低；QAT 在 INT4 损失更低" },
+      { "type": "image", "role": "supporting", "src": "assets/image-fbce2ca25864.png", "alt": "宽极小值与窄极小值的量化误差差异", "caption": "宽极小值：量化后损失更平稳" }
+    ] },
+    { "id": "bitnet-intro", "kind": "content", "section": "qat", "title": "BitNet：1-bit 权重", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["把线性层替换为 BitLinear：权重只用 -1 或 1（1-bit），激活用 INT8。", "训练时用 signum 函数量化权重，absmax 量化激活。", "跟踪 β（权重平均绝对值）和 α（激活最大绝对值）用于反量化。"] },
+      { "type": "image", "role": "primary", "fit": "cover", "aspectRatio": 1.3, "src": "assets/image-1ced9b1cd701.png", "alt": "BitLinear 层结构：1-bit 权重与 INT8 激活", "caption": "BitLinear：Y(INT8) = W(1-bit) × X(INT8)" }
+    ] },
+    { "id": "bitnet-steps", "kind": "content", "section": "qat", "title": "BitNet 三步流程", "layout": { "preset": "split", "ratio": 0.62 }, "components": [
+      { "type": "step-stack", "items": [
+        { "title": "权重量化", "detail": "INT8 → 1-bit（signum），记录 β = mean(|w|)。" },
+        { "title": "激活量化", "detail": "FP16 → INT8（absmax），记录 α = max(|x|)。" },
+        { "title": "反量化", "detail": "输出 × (α·β / 2^(b-1)) 回到 FP16。" }
+      ] },
+      { "type": "image", "role": "primary", "src": "assets/image-05b574184d76.png", "alt": "BitLinear 内部量化与反量化流程", "caption": "BitLinear：量化→矩阵乘→反量化" }
+    ] },
+    { "id": "bitnet-158-power", "kind": "content", "section": "qat", "title": "BitNet 1.58b：0 的力量", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["权重从 {-1, 1} 扩展为 {-1, 0, 1}（三值）。", "0 表示“忽略该特征”——矩阵乘法退化为纯加减法。", "1：加；0：跳过；-1：减。计算速度显著提升。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-f8bc83e8d541.png", "alt": "1.58-bit 权重矩阵乘法只需加减法", "caption": "1.58-bit：乘法消失，只剩加/减/跳过" }
+    ] },
+    { "id": "bitnet-158-quant", "kind": "content", "section": "qat", "title": "BitNet 1.58b：absmean 量化", "layout": { "preset": "split", "ratio": 0.64 }, "components": [
+      { "type": "bullets", "items": ["权重：absmean 量化——先除以平均绝对值 α，再四舍五入到 {-1, 0, 1}。", "激活：与 BitNet 相同的 absmax 量化，但范围变为 [-2^(b-1), 2^(b-1)]。", "结果：1.58 有效比特，模型更小、计算更快。"] },
+      { "type": "image", "role": "primary", "src": "assets/image-e3e5706ec25f.png", "alt": "absmean 量化：权重分布被压缩到 -1/0/1", "caption": "absmean：w = Sign(w/α)" }
+    ] },
+    { "id": "closing", "kind": "closing", "section": "qat", "title": "Thanks", "subtitle": "问题与讨论", "components": [] }
+  ]
+}

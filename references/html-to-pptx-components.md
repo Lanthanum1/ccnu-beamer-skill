@@ -46,6 +46,7 @@ PowerPoint reflows and font fallback differ from Chromium. The source of truth i
 
 - Preserve the declared CSS font stack as provenance, then inspect the actual fonts loaded by Chromium and the fonts installed/usable in the target PPTX editor before rendering. A declared CSS stack is not proof that its preferred face supplied every glyph.
 - Create one native editable textbox per measured visual line; preserve its measured bounds, font metrics, letter spacing, opacity, color, decoration, alignment, and line position.
+- Determine visual lines from the text node's actual `Range.getClientRects()` and character positions. Never use one union bounding box merely because a node is single-script: wrapped CJK-only text still has multiple visual lines, and treating it as one line creates an overlong native textbox that can cross a split boundary after import.
 - Apply browser-measured glyph/script or semantic spans as rich text runs inside that textbox. Preserve the exact concatenated run text and UTF-16 source offsets. Ordinary CJK, Latin/digits/ASCII punctuation, monospaced code, and native/simple math are separate typography classes when the source uses separate faces. Attach neutral punctuation and whitespace to their measured neighboring span; do not invent or drop characters.
 - An element-level or platform dominant `fontFamilyActual` report is not a whole-line font decision: it may represent only the largest glyph subset. Resolve typefaces from actual source glyph spans; never promote that report across a mixed line.
 - Do not split a visual line into overlapping textboxes merely to select fonts, and do not flatten it into an image. Do not shrink, rewrite, substitute, or introduce a generic font to force fit.
@@ -91,3 +92,19 @@ Antialiasing, font hinting, and a documented local equation rasterization may di
 ## Reference implementation
 
 Study `examples/deepseek-r1/html-to-pptx/` before creating a similar conversion. It demonstrates a full-frame ordered paint IR, native renderer import, image/equation resolver, component ledger, speaker-note TeX retention, and authoring/imported QA. Reuse the shared renderer and replace only document-specific source, assets, metadata, and section structure.
+
+
+## Native tables
+
+HTML `table` / `.table-wrap` elements are extracted as a single paint item with
+`kind: "table"` (cells, column widths, and measured frame). `renderMeasuredHtmlFrame()`
+must reconstruct them with `slide.tables.add`. Do not emit per-cell rectangles or
+textboxes for those descendants. Charts remain out of scope until explicit series
+data exists; SVG/canvas stay images.
+
+The native table rectangle must be the measured border box of the `table` itself,
+not the rectangle of `.table-wrap` or another composition owner. Wrappers commonly
+provide centering or unused stage height; using that larger box silently stretches
+row heights in PowerPoint. Keep the wrapper as its own paint shape when it has a
+visible border or fill, and verify table top, height, column widths, and every row
+boundary against the imported 1280x720 render.

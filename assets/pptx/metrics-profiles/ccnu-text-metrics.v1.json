@@ -1,0 +1,22 @@
+{
+  "schema": "ccnu-pptx-text-metrics/v1",
+  "version": 1,
+  "generatedAt": "2026-08-22T00:00:00Z",
+  "caveat": "Entries must come from browser\u2192export\u2192import probes. A missing key uses the measured HTML line rect with no correction.",
+  "source": {
+    "engine": "chromium",
+    "viewport": [
+      1280,
+      720
+    ],
+    "deviceScaleFactor": 1
+  },
+  "target": {
+    "engine": "@oai/artifact-tool",
+    "slideSize": [
+      1280,
+      720
+    ]
+  },
+  "entries": []
+}

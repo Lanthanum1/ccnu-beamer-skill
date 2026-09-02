@@ -64,6 +64,10 @@ const playwright = await import(pathToFileURL(playwrightEntry));
 const chromium = playwright.chromium || playwright.default?.chromium;
 if (!chromium) throw new Error(`Unable to load Chromium from ${playwrightEntry}`);
 
+function cssIdent(value) {
+  return String(value).replace(/[^A-Za-z0-9_-]/g, char => `\\${char}`);
+}
+
 const executablePath = executableArg || (process.platform === "darwin"
   ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   : undefined);
@@ -85,44 +89,6 @@ try {
       new Promise(resolve => setTimeout(resolve, 8_000)),
     ]);
   });
-  // CDP exposes the fonts Chromium actually used for a DOM node, including
-  // fallback faces. CSSOM alone only reports the declared/computed font chain.
-  const fontKeys = await page.evaluate(() => {
-    let index = 0;
-    const textTags = /^(h[1-6]|p|li|td|th|figcaption|pre|code|strong|b|span|small|time|a)$/i;
-    return [...document.querySelectorAll(".frame *")].filter(element => {
-      const directText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
-      return directText || textTags.test(element.tagName);
-    }).map(element => {
-      const key = `pptx-font-${++index}`;
-      element.setAttribute("data-pptx-font-key", key);
-      return key;
-    });
-  });
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("DOM.enable");
-  await cdp.send("CSS.enable");
-  const documentRoot = await cdp.send("DOM.getDocument", { depth: 1 });
-  const fontNodeIds = await cdp.send("DOM.querySelectorAll", { nodeId: documentRoot.root.nodeId, selector: "[data-pptx-font-key]" });
-  const platformFontRecords = {};
-  // Preserve DOM order from querySelectorAll; it matches the marking pass. A
-  // bounded worker pool avoids both serial CDP latency and DevTools overload.
-  let nextFontNode = 0;
-  await Promise.all(Array.from({ length: Math.min(16, fontNodeIds.nodeIds.length) }, async () => {
-    while (nextFontNode < fontNodeIds.nodeIds.length) {
-      const position = nextFontNode++;
-      try {
-        const result = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: fontNodeIds.nodeIds[position] });
-        const platformFonts = (result.fonts || []).map(font => ({ familyName: font.familyName, glyphCount: Number(font.glyphCount) || 0, isCustomFont: Boolean(font.isCustomFont) }));
-        platformFontRecords[fontKeys[position]] = platformFonts;
-      } catch {
-        // Keep an absent record; extraction must remain usable on Chrome builds
-        // which do not support this optional CDP method for a particular node.
-      }
-    }
-  }));
-  await page.evaluate(records => { window.__pptxPlatformFonts = records; }, platformFontRecords);
-
   const frameInventory = await page.evaluate(() => {
     const digest = value => {
       // FNV-1a is deliberately used only as a compact change detector. The
@@ -163,6 +129,43 @@ try {
   if (requestedFrameIds) {
     const unknown = [...requestedFrameIds].filter(id => !frameInventory.frames.some(frame => frame.id === id));
     if (unknown.length) throw new Error(`Unknown --frame-ids: ${unknown.join(", ")}`);
+  }
+  if (!indexOnly) {
+    const fontSelector = requestedFrameIds
+      ? [...requestedFrameIds].map(id => `#${cssIdent(id)} *`).join(",") || ".frame *"
+      : ".frame *";
+    const fontKeys = await page.evaluate(selector => {
+      let index = 0;
+      const textTags = /^(h[1-6]|p|li|td|th|figcaption|pre|code|strong|b|span|small|time|a)$/i;
+      return [...document.querySelectorAll(selector)].filter(element => {
+        const directText = [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+        return directText || textTags.test(element.tagName);
+      }).map(element => {
+        const key = `pptx-font-${++index}`;
+        element.setAttribute("data-pptx-font-key", key);
+        return key;
+      });
+    }, fontSelector);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const documentRoot = await cdp.send("DOM.getDocument", { depth: 1 });
+    const fontNodeIds = await cdp.send("DOM.querySelectorAll", { nodeId: documentRoot.root.nodeId, selector: "[data-pptx-font-key]" });
+    const platformFontRecords = {};
+    let nextFontNode = 0;
+    await Promise.all(Array.from({ length: Math.min(16, fontNodeIds.nodeIds.length) }, async () => {
+      while (nextFontNode < fontNodeIds.nodeIds.length) {
+        const position = nextFontNode++;
+        try {
+          const result = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: fontNodeIds.nodeIds[position] });
+          const platformFonts = (result.fonts || []).map(font => ({ familyName: font.familyName, glyphCount: Number(font.glyphCount) || 0, isCustomFont: Boolean(font.isCustomFont) }));
+          platformFontRecords[fontKeys[position]] = platformFonts;
+        } catch {
+          // Optional CDP method; extraction remains usable without it.
+        }
+      }
+    }));
+    await page.evaluate(records => { window.__pptxPlatformFonts = records; }, platformFontRecords);
   }
   const frames = [];
   for (let frameNumber = 0; frameNumber < frameCount; frameNumber += 1) {
@@ -375,25 +378,58 @@ try {
           return measured.filter(run => run.text);
         };
         const groups = [];
+        const measureRange = (node, start, end) => {
+          const range = document.createRange(); range.setStart(node, start); range.setEnd(node, end);
+          return range.getBoundingClientRect();
+        };
+        const mixedScript = text => {
+          let seen = null;
+          for (const char of text) {
+            const script = scriptOf(char);
+            if (script === "neutral") continue;
+            if (!seen) seen = script;
+            else if (seen !== script) return true;
+          }
+          return false;
+        };
+        const pushChar = (node, offset, rect, ch) => {
+          if (rect.width < 0.05 && rect.height < 0.05) return;
+          let group = groups.find(candidate => (!directOnly || candidate.node === node)
+            && Math.abs(candidate.top - rect.top) < 1.5 && Math.abs(candidate.bottom - rect.bottom) < 2);
+          if (!group) { group = { node: directOnly ? node : null, top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom, text: "", chars: [] }; groups.push(group); }
+          group.left = Math.min(group.left, rect.left); group.right = Math.max(group.right, rect.right); group.bottom = Math.max(group.bottom, rect.bottom); group.text += ch;
+          group.chars.push({ text: ch, rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } });
+        };
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, { acceptNode(node) {
           if (directOnly && node.parentElement !== element) return NodeFilter.FILTER_REJECT;
           return node.parentElement?.closest(".speaker-notes,.image-fallback") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         }});
         let node;
         while ((node = walker.nextNode())) {
-          for (let offset = 0; offset < node.data.length; offset += 1) {
-            const range = document.createRange(); range.setStart(node, offset); range.setEnd(node, offset + 1);
-            const rect = range.getBoundingClientRect();
-            if (rect.width < 0.05 && rect.height < 0.05) continue;
-            // When direct-only extraction is active, sibling KaTeX spans may
-            // split one visual line into several DOM text nodes. Keep those
-            // fragments separate so their original horizontal gaps (M / P / Q
-            // inside a Chinese list item) are not collapsed into one textbox.
-            let group = groups.find(candidate => (!directOnly || candidate.node === node)
-              && Math.abs(candidate.top - rect.top) < 1.5 && Math.abs(candidate.bottom - rect.bottom) < 2);
-            if (!group) { group = { node: directOnly ? node : null, top: rect.top, left: rect.left, right: rect.right, bottom: rect.bottom, text: "", chars: [] }; groups.push(group); }
-            group.left = Math.min(group.left, rect.left); group.right = Math.max(group.right, rect.right); group.bottom = Math.max(group.bottom, rect.bottom); group.text += node.data[offset];
-            group.chars.push({ text: node.data[offset], rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom } });
+          const value = node.data;
+          const katexGap = Boolean(node.parentElement?.closest(".katex"));
+          const nodeRange = document.createRange();
+          nodeRange.selectNodeContents(node);
+          const nodeLineRects = [...nodeRange.getClientRects()].filter(rect => rect.width >= 0.05 || rect.height >= 0.05);
+          // The fast proportional path is valid only for a text node that
+          // paints on one visual line. A single-script CJK node may wrap even
+          // though it has no Latin/CJK font boundary; collapsing its multiple
+          // client rects into one bounding box makes the editable PPTX receive
+          // one overlong textbox that paints across the adjacent column.
+          if (!directOnly && !katexGap && value.length && !mixedScript(value) && nodeLineRects.length <= 1) {
+            const rect = nodeLineRects[0] || measureRange(node, 0, value.length);
+            if (rect.width >= 0.05 || rect.height >= 0.05) {
+              const unit = value.length ? rect.width / value.length : rect.width;
+              for (let offset = 0; offset < value.length; offset += 1) {
+                const left = rect.left + unit * offset;
+                pushChar(node, offset, { left, top: rect.top, right: left + unit, bottom: rect.bottom, width: unit, height: rect.height }, value[offset]);
+              }
+              continue;
+            }
+          }
+          for (let offset = 0; offset < value.length; offset += 1) {
+            const rect = measureRange(node, offset, offset + 1);
+            pushChar(node, offset, rect, value[offset]);
           }
         }
         return groups.sort((a, b) => a.top - b.top || a.left - b.left).map(group => ({ text: clean(group.text), rect: { left: round(group.left - frameRect.left), top: round(group.top - frameRect.top), width: round(group.right - group.left), height: round(group.bottom - group.top) }, scriptRuns: scriptRunsOf(group) })).filter(line => line.text);
@@ -505,13 +541,82 @@ try {
         if (radii.some(radius => Number.parseFloat(radius) > 0)) return "roundRect";
         return "rect";
       };
+      const nativeTables = [...root.querySelectorAll("table")].filter(table => visible(table, frameRect) && !table.closest(".speaker-notes")).map((table, tableIndex) => {
+        const owner = table.closest(".table-wrap") || table;
+        const rows = [...table.rows];
+        if (!rows.length) return null;
+        const columnCount = Math.max(...rows.map(row => row.cells.length));
+        const firstRow = rows[0];
+        const columnWidths = [...firstRow.cells].map(cell => round(cell.getBoundingClientRect().width));
+        const rowHeights = rows.map(row => round(row.getBoundingClientRect().height));
+        const cells = [];
+        rows.forEach((row, r) => {
+          const rowStyle = getComputedStyle(row);
+          [...row.cells].forEach((cell, c) => {
+            const style = getComputedStyle(cell);
+            const cellRect = rectOf(cell, frameRect);
+            const cellFill = style.backgroundColor;
+            const effectiveFill = cellFill === "transparent" || cellFill === "rgba(0, 0, 0, 0)"
+              ? rowStyle.backgroundColor
+              : cellFill;
+            cells.push({
+              r, c,
+              rowspan: cell.rowSpan || 1,
+              colspan: cell.colSpan || 1,
+              header: cell.tagName === "TH" || r === 0,
+              text: clean(cell.textContent),
+              rect: cellRect,
+              // Row striping is frequently declared on <tr>; computed cell
+              // backgrounds stay transparent even though the row visibly
+              // paints behind them. Preserve that effective fill for the
+              // native editable table.
+              fill: effectiveFill,
+              color: style.color,
+              fontSize: style.fontSize,
+              fontWeight: style.fontWeight,
+              textAlign: style.textAlign,
+              verticalAlign: style.verticalAlign,
+              borders: {
+                top: { width: Number.parseFloat(style.borderTopWidth) || 0, color: style.borderTopColor },
+                right: { width: Number.parseFloat(style.borderRightWidth) || 0, color: style.borderRightColor },
+                bottom: { width: Number.parseFloat(style.borderBottomWidth) || 0, color: style.borderBottomColor },
+                left: { width: Number.parseFloat(style.borderLeftWidth) || 0, color: style.borderLeftColor },
+              },
+            });
+          });
+        });
+        // The wrapper can be substantially taller than the painted table (for
+        // example when a table-only slide vertically centers its table).  A
+        // native PPTX table must use the table's measured border box; using the
+        // composition owner's box stretches every row and breaks HTML parity.
+        const tableRect = rectOf(table, frameRect);
+        const ownerStyle = getComputedStyle(owner);
+        return {
+          kind: "table",
+          name: `table:${elementPath(table, root)}`,
+          rect: tableRect,
+          rows: rows.length,
+          columns: columnCount,
+          columnWidths,
+          rowHeights,
+          values: rows.map(row => [...row.cells].map(cell => clean(cell.textContent))),
+          cells,
+          zOrder: paint(ownerStyle, 0, owner).zOrder,
+        };
+      }).filter(Boolean);
+      const tableOwnerIds = new Set(nativeTables.map(item => item.name.replace(/^table:/, "")));
+      const isTableDescendant = item => {
+        const id = String(item.id || item.name || "");
+        return /(?:^|:)(table|thead|tbody|tr|th|td|table-wrap)\b/i.test(id) || [...tableOwnerIds].some(owner => id.includes(owner));
+      };
       // `paint` is the renderer-facing back-to-front IR. The grouped arrays above
       // remain useful for auditing, while this ordered stream preserves overlap.
       const orderedPaint = [
-        ...boxes.map(item => ({ kind: "shape", name: item.id, rect: item.rect, geometry: geometryFor(item), style: rendererStyle(item.paint), zOrder: item.paint.zOrder })),
-        ...pseudoElements.map(item => ({ kind: "shape", name: item.id, rect: item.rect, geometry: geometryFor(item), style: rendererStyle(item.paint), zOrder: item.paint.zOrder, pseudo: item.pseudo, content: item.content })),
-        ...texts.map(item => ({ kind: "text", name: item.id, text: item.text, rect: item.rect, lines: item.lines, inlineRuns: item.inlineRuns, style: item.style, zOrder: item.zOrder, displayEquationId: item.displayEquationId || undefined })),
+        ...boxes.filter(item => !isTableDescendant(item)).map(item => ({ kind: "shape", name: item.id, rect: item.rect, geometry: geometryFor(item), style: rendererStyle(item.paint), zOrder: item.paint.zOrder })),
+        ...pseudoElements.filter(item => !isTableDescendant(item)).map(item => ({ kind: "shape", name: item.id, rect: item.rect, geometry: geometryFor(item), style: rendererStyle(item.paint), zOrder: item.paint.zOrder, pseudo: item.pseudo, content: item.content })),
+        ...texts.filter(item => !isTableDescendant(item) && !/^(td|th)$/i.test(item.tag)).map(item => ({ kind: "text", name: item.id, text: item.text, rect: item.rect, lines: item.lines, inlineRuns: item.inlineRuns, style: item.style, zOrder: item.zOrder, displayEquationId: item.displayEquationId || undefined })),
         ...images.map(item => ({ kind: "image", name: item.id, src: item.src, source: item.src, localSrc: item.localSrc, alt: item.alt, rect: item.rect, fit: item.fit, objectPosition: item.objectPosition, zOrder: item.zOrder })),
+        ...nativeTables,
       ].sort((a, b) => {
         const [az, ao] = sortableOrder(a); const [bz, bo] = sortableOrder(b);
         return az - bz || ao - bo || a.name.localeCompare(b.name);
@@ -520,7 +625,7 @@ try {
         equation.textPaintIds = orderedPaint.filter(item => item.kind === "text" && item.displayEquationId === equation.id).map(item => item.name);
         if (!equation.textPaintIds.length) throw new Error(`No visible KaTeX text paint was extracted for ${equation.id}.`);
       }
-      return { id: root.id || `frame-${index + 1}`, index: index + 1, classes: serialClass(root), dataIndex: root.dataset.index ?? null, sourceFrame: root.dataset.sourceFrame ?? null, group: root.dataset.group ?? null, kind: root.classList.contains("title-frame") ? "title" : root.classList.contains("section-frame") ? "section" : root.classList.contains("closing-frame") ? "closing" : "content", title: clean(root.querySelector(".frame-title,h1")?.textContent || ""), viewport: { width: round(frameRect.width), height: round(frameRect.height) }, paint: orderedPaint, boxes, texts, images, pseudoElements, displayEquations };
+      return { id: root.id || `frame-${index + 1}`, index: index + 1, classes: serialClass(root), dataIndex: root.dataset.index ?? null, sourceFrame: root.dataset.sourceFrame ?? null, group: root.dataset.group ?? null, kind: root.classList.contains("title-frame") ? "title" : root.classList.contains("section-frame") ? "section" : root.classList.contains("closing-frame") ? "closing" : "content", title: clean(root.querySelector(".frame-title,h1")?.textContent || ""), viewport: { width: round(frameRect.width), height: round(frameRect.height) }, paint: orderedPaint, boxes, texts, images, pseudoElements, displayEquations, tables: nativeTables };
     }, frameNumber);
     frames.push(frame);
   }

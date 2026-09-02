@@ -1,3 +1,4 @@
+import { applyTextMetrics, lookupTextMetrics } from "./metrics-profile.mjs";
 export const CCNU_COLORS = Object.freeze({
   primary: "#398297",
   medium: "#398297",
@@ -444,17 +445,6 @@ function hasDecoration(style, token) {
   return String(style.textDecoration || "").split(/\s+/).includes(token);
 }
 
-function nativeTextTopCorrection(style) {
-  // The text-baseline probe compares Chromium against an Artifact Tool PPTX
-  // export that has been imported and rendered again. For the two ordinary
-  // faces actually used by this deck, their ink begins 4 CSS pixels lower in
-  // PPTX than it does in Chromium. KaTeX is deliberately excluded: it also
-  // changes horizontal glyph metrics and is handled as a formula asset by the
-  // HTML-to-PPTX pipeline rather than receiving a misleading baseline tweak.
-  const face = String(style.fontFamilyActual || style.fontFamily || "");
-  return /(?:^|,\s*)(?:STKaiti|Latin Modern Roman)(?:,|$)/i.test(face) ? -4 : 0;
-}
-
 function scriptTypeface(script, style, text) {
   // A browser element may contain both STKaiti and Times New Roman. CDP's
   // platform-font summary picks the face with the largest glyph count, which
@@ -567,27 +557,21 @@ function addMeasuredText(slide, item, colors) {
     // measured line rect rather than re-centering/re-wrapping within the
     // element box, which materially drifts mixed Chinese/Latin HTML layouts.
     const lineRect = line.rect || item.rect;
-    const nativeTop = lineRect.top + nativeTextTopCorrection(style);
-    const glyphCount = [...String(line.text || "")].length;
-    const hasCjk = /[\u3400-\u9fff]/.test(line.text);
     const scriptRuns = normalizedScriptRuns(line);
     const baseTypeface = scriptRuns.length
       ? scriptTypeface(scriptRuns[0].script, style, scriptRuns[0].text)
       : scriptTypeface(null, style, line.text);
-    // PowerPoint's font metrics are wider than Chromium's for a handful of
-    // large display strings (notably section labels such as "01"). Expand
-    // only the invisible right-hand text frame; the measured left/top glyph
-    // origin remains fixed and no source layout is reflowed.
-    const minimumNativeWidth = fontSize * glyphCount * (hasCjk ? 1.05 : 0.82) + 10;
+    const metrics = lookupTextMetrics(style, { typeface: baseTypeface, script: scriptRuns[0]?.script || "mixed", wrap: "none" });
+    const nativeBox = applyTextMetrics(lineRect, metrics);
     const shape = addEditableText(
       slide,
       `${item.name}-line-${lineIndex + 1}`,
       line.text,
       {
-        left: lineRect.left,
-        top: nativeTop,
-        width: Math.max(lineRect.width + 6, minimumNativeWidth, 2),
-        height: Math.max(lineRect.height + 4, Number.parseFloat(style.lineHeight) || lineRect.height),
+        left: nativeBox.left,
+        top: nativeBox.top,
+        width: nativeBox.width,
+        height: nativeBox.height,
       },
       {
         // Do not use a mixed element's single CDP-resolved font for its whole
@@ -663,7 +647,7 @@ async function addMeasuredImage(slide, image, index, resolveImage) {
 /**
  * Render a full-frame, back-to-front paint IR emitted by
  * scripts/extract_html_pptx_layout.mjs. A frame is:
- * { paint: Array<{kind: "shape"|"text"|"image", name, rect, ...}> }
+ * { paint: Array<{kind: "shape"|"text"|"image"|"table", name, rect, ...}> }
  *
  * Shape items accept geometry/type (`rect`, `ellipse`, or `roundRect`) or infer
  * `roundRect` from style.borderRadius; style accepts CSS-like backgroundColor,
@@ -671,12 +655,68 @@ async function addMeasuredImage(slide, image, index, resolveImage) {
  * Text items accept measured `lines: [{text, rect}]` and style. Image items use
  * `source`/`src` directly when it is a Blob payload or a data/http(s) URL.
  */
+function addMeasuredTable(slide, item, colors) {
+  if (!slide.tables?.add) {
+    throw new Error(`Native tables.add is unavailable for ${item.name}; refusing to flatten a measured HTML table.`);
+  }
+  const values = item.values || (item.cells || []).reduce((rows, cell) => {
+    rows[cell.r] ||= [];
+    rows[cell.r][cell.c] = cell.text || "";
+    return rows;
+  }, []);
+  const rows = item.rows || values.length;
+  const columns = item.columns || Math.max(0, ...values.map(row => row.length));
+  const table = slide.tables.add({
+    name: item.name,
+    rows,
+    columns,
+    left: item.rect.left,
+    top: item.rect.top,
+    width: item.rect.width,
+    height: item.rect.height,
+    values,
+    columnWidths: item.columnWidths,
+  });
+  if (item.name) table.name = item.name;
+  const sampleCell = item.cells?.find?.(cell => !cell.header) || item.cells?.[0];
+  const sampleBorder = sampleCell?.borders?.right || sampleCell?.borders?.bottom || sampleCell?.borders?.top;
+  const tableBorder = {
+    style: "solid",
+    fill: cssColor(sampleBorder?.color, "#CBDCDF"),
+    width: Number(sampleBorder?.width) || 1,
+  };
+  table.borders?.assign?.(tableBorder);
+  table.cells?.block?.({ row: 0, column: 0, rowCount: rows, columnCount: columns })?.assign?.({
+    textStyle: {
+      typeface: CCNU_FONT,
+      color: colors.ink,
+      fontSize: Number.parseFloat(sampleCell?.fontSize) || 16,
+      alignment: "left",
+    },
+    borders: tableBorder,
+  });
+  const header = table.cells?.block?.({ row: 0, column: 0, rowCount: 1, columnCount: columns });
+  header?.assign?.({
+    fill: colors.primary,
+    textStyle: { bold: true, typeface: CCNU_FONT, color: colors.white, fontSize: Number.parseFloat(item.cells?.[0]?.fontSize) || 16, alignment: "center" },
+  });
+  for (const cell of item.cells || []) {
+    if (cell.header || !table.getCell) continue;
+    const native = table.getCell(cell.r, cell.c);
+    if (!native) continue;
+    if (cell.fill && cell.fill !== "transparent" && !String(cell.fill).includes("rgba(0, 0, 0, 0)")) {
+      try { native.fill = cssColor(cell.fill, colors.pale); } catch {}
+    }
+  }
+  return table;
+}
+
 export async function renderMeasuredHtmlFrame(slide, frame, {
   resolveImage,
   colors = CCNU_COLORS,
 } = {}) {
   const paint = frame.paint || frame.items || [];
-  const counts = { shapes: 0, texts: 0, images: 0 };
+  const counts = { shapes: 0, texts: 0, images: 0, tables: 0 };
   for (const [index, item] of paint.entries()) {
     const kind = item.kind || item.type;
     if (kind === "image") {
@@ -684,6 +724,9 @@ export async function renderMeasuredHtmlFrame(slide, frame, {
     } else if (kind === "text") {
       addMeasuredText(slide, item, colors);
       counts.texts += 1;
+    } else if (kind === "table") {
+      addMeasuredTable(slide, item, colors);
+      counts.tables += 1;
     } else if (kind === "shape" || kind === "rect" || kind === "ellipse" || kind === "roundRect") {
       addMeasuredPaintShape(slide, item, colors);
       counts.shapes += 1;

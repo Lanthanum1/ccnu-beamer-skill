@@ -38,6 +38,15 @@ For multi-format work:
 3. Validate with `node scripts/validate_slide_model.mjs <model.json>`.
 4. Keep metadata and section ids in the model; do not repeat fixed author, institute, date, or total-frame constants in renderer code.
 
+Choose the frame layout while making this map. Leave `layout` absent (or use
+`preset: auto`) for backwards-compatible composition inference. Use
+`hero-visual`, `split`, `stacked`, or `two-up` when the relationship is part of
+the frame's meaning. For `split`, `layout.ratio` is the 0.25–0.75 share reserved
+for the visual column; mark the key evidence image as `role: primary` and
+secondary images as `role: supporting`. The HTML builder groups all non-image
+components and all images into the two split columns, so input order cannot
+silently shrink or strand the evidence visual.
+
 For 40+ speaker-led frames, distribute content across section dividers, concept frames, mechanism frames, examples, deployment/practice, synthesis, and references. Do not increase density just to reduce frame count.
 
 ### 4. Preserve
@@ -129,6 +138,59 @@ Require equal client and scroll dimensions. A one-pixel frame-level discrepancy 
 Ignore nonvisual MathML `annotation` nodes when checking descendant bounds.
 
 For equation-bearing split layouts, check the visible KaTeX glyph layer rather than only the `.equation` container: `scrollWidth` must not exceed `clientWidth`, and no visible formula glyph may intersect a primary image in the neighboring column. A formula that paints outside its narrow column must be resized, reflowed, or moved to a separate line before delivery.
+
+For every explicit `split`, `hero-visual`, `stacked`, or `two-up` frame, also
+inspect the declared primary image at 1280×720 and the short-height phone
+viewport. It must retain a materially larger usable area than supporting images
+and must not be forced into a global mixed-image `22dvh` cap. At narrow portrait
+widths, verify the renderer's single-column split/two-up fallback still keeps
+copy, images, captions, footer, and navigation inside the frame.
+
+At 1280×720, measure the client rects of the actual rendered text lines inside
+each explicit split copy column. Require at least 48 px between the rightmost
+line pixel and the copy-column boundary. This is an editable-PPTX safety gate:
+HTML scroll bounds alone cannot detect a PowerPoint glyph run painting into the
+adjacent visual column. After import, also reject any text-box paint that
+intersects the visual-column guard rectangle.
+
+For section-transition frames, compare the union center of the visible section
+number, title, and subtitle with the center of the usable frame-content region.
+The normalized vertical offset must not exceed 0.08 in either direction. A
+fixed top padding is not vertical centering and must fail this gate.
+
+For visual-free frames whose direct semantic components are an introduction and
+a related list, measure the gaps between consecutive component rectangles. A
+gap greater than 12% of the usable content height is a fragmented text stack and
+must fail, even if the union of the separated components satisfies the overall
+height-occupancy threshold. A declared compact `stacked` text group may use a
+lower 22% height-occupancy floor because its balance is established by grouping
+and centering rather than artificial row stretching.
+
+Inspect the utilization inside visible semantic containers, not only their
+outer union. Require a table to use at least 80% of its wrapper height and a
+decision matrix's real columns to use at least 80% of its width. For cards taller
+than 160 px, reject painted text occupying less than 30% of the card height.
+These gates prevent empty bordered stages from passing density checks.
+
+For `object-fit: contain` images, calculate the actual painted content rectangle
+from the element box and natural aspect ratio. On desktop splits, a primary
+image with natural aspect ratio at least 1.8 must receive at least 60% of the
+split width. A 100%-wide `<img>` element whose contained bitmap is still small
+does not satisfy the image-utilization requirement.
+
+For local raster/SVG images, also compute a visual-ink bounding box by ignoring
+transparent and near-white outer pixels. Apply the declared `contain`/`cover`
+transform to that ink box and require the transformed ink—not the source file
+canvas—to fill an allocated-region axis by at least 72%, while the full painted
+bitmap retains the 80% axis gate. Emit
+`primary-visual-ink-underused` when a large empty canvas hides a small diagram.
+Encode an approved whitespace-only crop as image-level `fit: cover` plus
+`aspectRatio` so HTML and editable PPTX stay synchronized.
+
+Verify the closing frame against the shared DeepSeek-R1 baseline: smoothbars,
+centered official seal, `Thanks`, and the two-level footer, with no ordinary
+frame-title band or deck-specific prose panel. This is emitted from
+`kind: closing`; do not reproduce it manually in each model.
 
 Use external local assets for the default editable HTML. Require zero Base64/data URI images in the lightweight build, keep its relative resource paths valid, and use that lightweight file for subsequent model-assisted edits. When a single-file deliverable is explicitly requested, run `scripts/embed_html_assets.mjs` into a separate standalone output, verify that no required local `<img src>` path remains, and retain the lightweight source without overwriting it.
 
@@ -233,6 +295,10 @@ For an approved HTML source, additionally require the following evidence chain:
    exact run concatenation, UTF-16 ranges, and typefaces for ordinary CJK,
    Latin/digits/punctuation, monospaced code, and native/simple math as
    applicable.
+   A single-script text node is not necessarily a single visual line. If its
+   DOM range returns multiple client rects, measure character positions and
+   emit one textbox per painted line; do not collapse the rect union into one
+   nowrap textbox.
 3. Use a local transparent image only for a complex display equation that has
    no faithful native representation. Retain its TeX in speaker notes and do
    not replace full frames, inline equations, or adjacent prose with an image.

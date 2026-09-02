@@ -112,6 +112,24 @@
 }
 .image-panel img { display:block; max-width:100%; max-height:min(50vh,430px); object-fit:contain; }
 .image-panel.mini img { max-height:min(22vh,180px); }
+
+/* Layout tiers: size figures by frame composition, not one global cap. */
+.layout-image-only > .image-panel img { max-height:min(54vh,520px); }
+.layout-two-images { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+.layout-two-images > .image-panel img { max-height:min(46vh,440px); }
+.layout-image-mixed > .image-panel:not(:only-child) img { max-height:min(33vh,320px); }
+@media (max-height:520px) {
+  .layout-image-only > .image-panel img { max-height:40dvh; }
+  .layout-two-images > .image-panel img { max-height:30dvh; }
+  .layout-image-mixed > .image-panel:not(:only-child) img { max-height:22dvh; }
+}
+
+/* Sparse-frame marker for QA and manual review. */
+.components-empty::after {
+  content: attr(data-empty-note);
+  color: var(--muted);
+  font-size: clamp(.95rem, 2.6vh, 1.35rem);
+}
 .image-panel figcaption {
   margin-top:.3rem;
   color:var(--muted);
@@ -190,10 +208,11 @@
 .formula-flow b { color:var(--ccnu); font-size:var(--h2-size); }
 .formula-flow .accent { background:var(--ccnu); color:#fff; border-color:var(--ccnu); }
 
-.decision { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid #b8d0d6; }
+.decision { display:grid; grid-template-columns:repeat(var(--decision-cols, 3),1fr); border:1px solid #b8d0d6; }
 .decision > div {
   display:grid;
-  grid-template-rows:auto 1fr 1fr;
+  grid-template-rows:auto;
+  grid-auto-rows:minmax(0,1fr);
   text-align:center;
   border-right:1px solid #b8d0d6;
 }
@@ -202,6 +221,29 @@
   padding:clamp(.55rem,1vw,.9rem) .3rem;
   font-size:var(--body-size);
   border-top:1px solid #d5e2e5;
+}
+
+/* Shared closing frame: keep the canonical CCNU seal + Thanks treatment
+   identical across decks instead of rebuilding it as ordinary content. */
+.closing-body {
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:clamp(.55rem,1.8vh,1rem);
+}
+.closing-body h1 {
+  margin:0;
+  color:var(--ccnu-dark);
+  font-size:clamp(2.7rem,7vh,4.3rem);
+  line-height:1;
+}
+.closing-seal {
+  width:clamp(5rem,15vh,9rem);
+  max-height:25vh;
+  object-fit:contain;
 }
 
 .constraint-map {
@@ -243,3 +285,15 @@
   .big-method { grid-template-columns:1fr; }
   .constraint-map { grid-template-columns:1fr 1fr; }
 }
+
+.cite-strip {
+  flex: none;
+  color: #6B7280;
+  font-size: clamp(10px, 1.35dvh, 13px);
+  line-height: 1.35;
+  padding: .4dvh 3.3vw .6dvh;
+  background: #f3f4f6;
+}
+.cite-strip span { display: inline; margin-right: 1.2em; }
+.cite-strip a { color: inherit; }
+.equation.math:empty { min-height: 1.6em; }

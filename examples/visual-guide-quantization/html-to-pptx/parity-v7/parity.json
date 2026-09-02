@@ -1,0 +1,2563 @@
+{
+  "version": 2,
+  "generatedAt": "2026-08-23T08:15:26.958Z",
+  "comparison": "Raw, same-coordinate RGBA pixel comparison. No registration, cropping, masking, or threshold-based suppression was applied.",
+  "dimensions": {
+    "width": 1280,
+    "height": 720
+  },
+  "pairing": "Direct PNG files sorted by locale-aware lexical filename order; matching names are reported but are not required.",
+  "fixedChromeRegions": {
+    "top": {
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 72
+    },
+    "bottom": {
+      "x": 0,
+      "y": 672,
+      "width": 1280,
+      "height": 48
+    }
+  },
+  "thresholds": [
+    {
+      "key": "gt_0",
+      "rule": "A pixel changes when any RGBA channel differs by more than 0."
+    },
+    {
+      "key": "gt_1",
+      "rule": "A pixel changes when any RGBA channel differs by more than 1."
+    },
+    {
+      "key": "gt_8",
+      "rule": "A pixel changes when any RGBA channel differs by more than 8."
+    },
+    {
+      "key": "gt_32",
+      "rule": "A pixel changes when any RGBA channel differs by more than 32."
+    }
+  ],
+  "inputs": {
+    "referenceDir": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png",
+    "candidateDir": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png",
+    "slideCount": 34
+  },
+  "evidence": {
+    "requested": "worst:8",
+    "persistedSlideCount": 8,
+    "persistedSlides": [
+      9,
+      26,
+      4,
+      6,
+      13,
+      33,
+      31,
+      29
+    ],
+    "selection": "Raw metrics are calculated for every equal-canvas pair. Evidence selection changes only persisted diff/overlay files, never the comparison inputs or metrics."
+  },
+  "overall": {
+    "pixels": 31334400,
+    "mae": 1.9288432361877041,
+    "maxChannelAbsoluteDifference": 255,
+    "changedPixels": {
+      "gt_0": 1844591,
+      "gt_1": 1574695,
+      "gt_8": 1135700,
+      "gt_32": 767818
+    },
+    "changedFraction": {
+      "gt_0": 0.05886792151756536,
+      "gt_1": 0.0502545126123366,
+      "gt_8": 0.0362445108251634,
+      "gt_32": 0.02450399560866013
+    }
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "reference": {
+        "filename": "slide-01.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-01.png"
+      },
+      "candidate": {
+        "filename": "slide-01.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-01.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.7650428602430557,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 39546,
+        "gt_1": 39007,
+        "gt_8": 36330,
+        "gt_32": 31560
+      },
+      "changedFraction": {
+        "gt_0": 0.04291015625,
+        "gt_1": 0.042325303819444444,
+        "gt_8": 0.03942057291666667,
+        "gt_32": 0.03424479166666667
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.126376953125,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 7569,
+          "gt_1": 7528,
+          "gt_8": 7050,
+          "gt_32": 6116
+        },
+        "changedFraction": {
+          "gt_0": 0.04927734375,
+          "gt_1": 0.04901041666666667,
+          "gt_8": 0.0458984375,
+          "gt_32": 0.03981770833333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.8927760416666666,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 31977,
+          "gt_1": 31479,
+          "gt_8": 29280,
+          "gt_32": 25444
+        },
+        "changedFraction": {
+          "gt_0": 0.04163671875,
+          "gt_1": 0.04098828125,
+          "gt_8": 0.038125,
+          "gt_32": 0.033130208333333334
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 2,
+      "reference": {
+        "filename": "slide-02.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-02.png"
+      },
+      "candidate": {
+        "filename": "slide-02.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-02.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.6419843207465277,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 22852,
+        "gt_1": 22553,
+        "gt_8": 20978,
+        "gt_32": 17368
+      },
+      "changedFraction": {
+        "gt_0": 0.024796006944444445,
+        "gt_1": 0.024471571180555554,
+        "gt_8": 0.022762586805555554,
+        "gt_32": 0.01884548611111111
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.1015690104166667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6962,
+          "gt_1": 6912,
+          "gt_8": 6404,
+          "gt_32": 5401
+        },
+        "changedFraction": {
+          "gt_0": 0.045325520833333334,
+          "gt_1": 0.045,
+          "gt_8": 0.041692708333333335,
+          "gt_32": 0.03516276041666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.5500673828125,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 15890,
+          "gt_1": 15641,
+          "gt_8": 14574,
+          "gt_32": 11967
+        },
+        "changedFraction": {
+          "gt_0": 0.020690104166666667,
+          "gt_1": 0.020365885416666667,
+          "gt_8": 0.0189765625,
+          "gt_32": 0.01558203125
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 3,
+      "reference": {
+        "filename": "slide-03.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-03.png"
+      },
+      "candidate": {
+        "filename": "slide-03.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-03.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.4739591471354168,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 20503,
+        "gt_1": 20149,
+        "gt_8": 18715,
+        "gt_32": 15882
+      },
+      "changedFraction": {
+        "gt_0": 0.022247178819444446,
+        "gt_1": 0.02186306423611111,
+        "gt_8": 0.020307074652777778,
+        "gt_32": 0.017233072916666668
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 1.9461442057291667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6507,
+          "gt_1": 6460,
+          "gt_8": 5986,
+          "gt_32": 5059
+        },
+        "changedFraction": {
+          "gt_0": 0.04236328125,
+          "gt_1": 0.04205729166666667,
+          "gt_8": 0.038971354166666666,
+          "gt_32": 0.03293619791666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.3795221354166667,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 13996,
+          "gt_1": 13689,
+          "gt_8": 12729,
+          "gt_32": 10823
+        },
+        "changedFraction": {
+          "gt_0": 0.018223958333333335,
+          "gt_1": 0.01782421875,
+          "gt_8": 0.01657421875,
+          "gt_32": 0.014092447916666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 4,
+      "reference": {
+        "filename": "slide-04.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-04.png"
+      },
+      "candidate": {
+        "filename": "slide-04.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-04.png"
+      },
+      "diffImage": "slide-004-diff.png",
+      "overlayImage": "slide-004-overlay.png",
+      "pixels": 921600,
+      "mae": 2.825912814670139,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 68651,
+        "gt_1": 61996,
+        "gt_8": 49148,
+        "gt_32": 31986
+      },
+      "changedFraction": {
+        "gt_0": 0.07449110243055555,
+        "gt_1": 0.06726996527777777,
+        "gt_8": 0.05332899305555556,
+        "gt_32": 0.03470703125
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.6981966145833334,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8453,
+          "gt_1": 8368,
+          "gt_8": 7725,
+          "gt_32": 6536
+        },
+        "changedFraction": {
+          "gt_0": 0.05503255208333333,
+          "gt_1": 0.05447916666666667,
+          "gt_8": 0.05029296875,
+          "gt_32": 0.04255208333333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.8514560546875,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 60198,
+          "gt_1": 53628,
+          "gt_8": 41423,
+          "gt_32": 25450
+        },
+        "changedFraction": {
+          "gt_0": 0.0783828125,
+          "gt_1": 0.069828125,
+          "gt_8": 0.053936197916666664,
+          "gt_32": 0.03313802083333333
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-004-diff.png",
+        "overlayImage": "slide-004-overlay.png"
+      }
+    },
+    {
+      "slide": 5,
+      "reference": {
+        "filename": "slide-05.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-05.png"
+      },
+      "candidate": {
+        "filename": "slide-05.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-05.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.1084312608506943,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 51208,
+        "gt_1": 48946,
+        "gt_8": 38590,
+        "gt_32": 25610
+      },
+      "changedFraction": {
+        "gt_0": 0.05556423611111111,
+        "gt_1": 0.05310980902777778,
+        "gt_8": 0.04187282986111111,
+        "gt_32": 0.027788628472222222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.0272037760416666,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9617,
+          "gt_1": 9491,
+          "gt_8": 8735,
+          "gt_32": 7335
+        },
+        "changedFraction": {
+          "gt_0": 0.06261067708333333,
+          "gt_1": 0.06179036458333333,
+          "gt_8": 0.056868489583333334,
+          "gt_32": 0.04775390625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.9246767578125,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 41591,
+          "gt_1": 39455,
+          "gt_8": 29855,
+          "gt_32": 18275
+        },
+        "changedFraction": {
+          "gt_0": 0.05415494791666667,
+          "gt_1": 0.05137369791666667,
+          "gt_8": 0.038873697916666665,
+          "gt_32": 0.023795572916666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 6,
+      "reference": {
+        "filename": "slide-06.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-06.png"
+      },
+      "candidate": {
+        "filename": "slide-06.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-06.png"
+      },
+      "diffImage": "slide-006-diff.png",
+      "overlayImage": "slide-006-overlay.png",
+      "pixels": 921600,
+      "mae": 3.1247816297743056,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 61184,
+        "gt_1": 57996,
+        "gt_8": 48308,
+        "gt_32": 38216
+      },
+      "changedFraction": {
+        "gt_0": 0.06638888888888889,
+        "gt_1": 0.0629296875,
+        "gt_8": 0.05241753472222222,
+        "gt_32": 0.04146701388888889
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.371121419270833,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 10223,
+          "gt_1": 10099,
+          "gt_8": 9295,
+          "gt_32": 7945
+        },
+        "changedFraction": {
+          "gt_0": 0.06655598958333334,
+          "gt_1": 0.06574869791666667,
+          "gt_8": 0.06051432291666667,
+          "gt_32": 0.05172526041666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 3.075513671875,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 50961,
+          "gt_1": 47897,
+          "gt_8": 39013,
+          "gt_32": 30271
+        },
+        "changedFraction": {
+          "gt_0": 0.06635546875,
+          "gt_1": 0.06236588541666667,
+          "gt_8": 0.05079817708333333,
+          "gt_32": 0.039415364583333334
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-006-diff.png",
+        "overlayImage": "slide-006-overlay.png"
+      }
+    },
+    {
+      "slide": 7,
+      "reference": {
+        "filename": "slide-07.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-07.png"
+      },
+      "candidate": {
+        "filename": "slide-07.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-07.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.007195095486111,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 17121,
+        "gt_1": 16837,
+        "gt_8": 15584,
+        "gt_32": 13060
+      },
+      "changedFraction": {
+        "gt_0": 0.018577473958333333,
+        "gt_1": 0.01826931423611111,
+        "gt_8": 0.016909722222222222,
+        "gt_32": 0.014171006944444444
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 1.9647298177083334,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6504,
+          "gt_1": 6463,
+          "gt_8": 5990,
+          "gt_32": 5063
+        },
+        "changedFraction": {
+          "gt_0": 0.04234375,
+          "gt_1": 0.042076822916666666,
+          "gt_8": 0.03899739583333333,
+          "gt_32": 0.03296223958333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.8156881510416667,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 10617,
+          "gt_1": 10374,
+          "gt_8": 9594,
+          "gt_32": 7997
+        },
+        "changedFraction": {
+          "gt_0": 0.01382421875,
+          "gt_1": 0.0135078125,
+          "gt_8": 0.0124921875,
+          "gt_32": 0.010412760416666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 8,
+      "reference": {
+        "filename": "slide-08.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-08.png"
+      },
+      "candidate": {
+        "filename": "slide-08.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-08.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.6501128472222222,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 41083,
+        "gt_1": 38606,
+        "gt_8": 29604,
+        "gt_32": 21282
+      },
+      "changedFraction": {
+        "gt_0": 0.04457790798611111,
+        "gt_1": 0.04189019097222222,
+        "gt_8": 0.03212239583333333,
+        "gt_32": 0.023092447916666668
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.0505501302083333,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9703,
+          "gt_1": 9601,
+          "gt_8": 8775,
+          "gt_32": 7359
+        },
+        "changedFraction": {
+          "gt_0": 0.06317057291666667,
+          "gt_1": 0.06250651041666666,
+          "gt_8": 0.05712890625,
+          "gt_32": 0.04791015625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.370025390625,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 31380,
+          "gt_1": 29005,
+          "gt_8": 20829,
+          "gt_32": 13923
+        },
+        "changedFraction": {
+          "gt_0": 0.040859375,
+          "gt_1": 0.03776692708333333,
+          "gt_8": 0.02712109375,
+          "gt_32": 0.01812890625
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 9,
+      "reference": {
+        "filename": "slide-09.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-09.png"
+      },
+      "candidate": {
+        "filename": "slide-09.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-09.png"
+      },
+      "diffImage": "slide-009-diff.png",
+      "overlayImage": "slide-009-overlay.png",
+      "pixels": 921600,
+      "mae": 1.8158005099826389,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 371130,
+        "gt_1": 221002,
+        "gt_8": 49912,
+        "gt_32": 15492
+      },
+      "changedFraction": {
+        "gt_0": 0.4027018229166667,
+        "gt_1": 0.2398025173611111,
+        "gt_8": 0.05415798611111111,
+        "gt_32": 0.016809895833333335
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.1763492838541665,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9977,
+          "gt_1": 9871,
+          "gt_8": 9085,
+          "gt_32": 7644
+        },
+        "changedFraction": {
+          "gt_0": 0.06495442708333334,
+          "gt_1": 0.06426432291666667,
+          "gt_8": 0.05914713541666667,
+          "gt_32": 0.049765625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.5436907552083334,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 361153,
+          "gt_1": 211131,
+          "gt_8": 40827,
+          "gt_32": 7848
+        },
+        "changedFraction": {
+          "gt_0": 0.4702513020833333,
+          "gt_1": 0.27491015625,
+          "gt_8": 0.05316015625,
+          "gt_32": 0.01021875
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-009-diff.png",
+        "overlayImage": "slide-009-overlay.png"
+      }
+    },
+    {
+      "slide": 10,
+      "reference": {
+        "filename": "slide-10.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-10.png"
+      },
+      "candidate": {
+        "filename": "slide-10.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-10.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 4.088845486111111,
+      "maxChannelAbsoluteDifference": 255,
+      "changedPixels": {
+        "gt_0": 46476,
+        "gt_1": 45879,
+        "gt_8": 43184,
+        "gt_32": 38184
+      },
+      "changedFraction": {
+        "gt_0": 0.0504296875,
+        "gt_1": 0.04978190104166667,
+        "gt_8": 0.046857638888888886,
+        "gt_32": 0.04143229166666667
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.6671028645833332,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8730,
+          "gt_1": 8635,
+          "gt_8": 7913,
+          "gt_32": 6614
+        },
+        "changedFraction": {
+          "gt_0": 0.0568359375,
+          "gt_1": 0.05621744791666667,
+          "gt_8": 0.05151692708333333,
+          "gt_32": 0.043059895833333334
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 4.373194010416666,
+        "maxChannelAbsoluteDifference": 255,
+        "changedPixels": {
+          "gt_0": 37746,
+          "gt_1": 37244,
+          "gt_8": 35271,
+          "gt_32": 31570
+        },
+        "changedFraction": {
+          "gt_0": 0.0491484375,
+          "gt_1": 0.04849479166666667,
+          "gt_8": 0.04592578125,
+          "gt_32": 0.041106770833333334
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 11,
+      "reference": {
+        "filename": "slide-11.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-11.png"
+      },
+      "candidate": {
+        "filename": "slide-11.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-11.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.0880525716145832,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 45802,
+        "gt_1": 43205,
+        "gt_8": 28982,
+        "gt_32": 13937
+      },
+      "changedFraction": {
+        "gt_0": 0.04969835069444444,
+        "gt_1": 0.04688042534722222,
+        "gt_8": 0.03144748263888889,
+        "gt_32": 0.015122612847222222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.9666552734375,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9532,
+          "gt_1": 9421,
+          "gt_8": 8635,
+          "gt_32": 7263
+        },
+        "changedFraction": {
+          "gt_0": 0.06205729166666667,
+          "gt_1": 0.061334635416666665,
+          "gt_8": 0.05621744791666667,
+          "gt_32": 0.04728515625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.71233203125,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 36270,
+          "gt_1": 33784,
+          "gt_8": 20347,
+          "gt_32": 6674
+        },
+        "changedFraction": {
+          "gt_0": 0.0472265625,
+          "gt_1": 0.04398958333333333,
+          "gt_8": 0.026493489583333335,
+          "gt_32": 0.008690104166666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 12,
+      "reference": {
+        "filename": "slide-12.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-12.png"
+      },
+      "candidate": {
+        "filename": "slide-12.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-12.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.0020982530381946,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 44106,
+        "gt_1": 39215,
+        "gt_8": 31218,
+        "gt_32": 22703
+      },
+      "changedFraction": {
+        "gt_0": 0.04785807291666667,
+        "gt_1": 0.04255099826388889,
+        "gt_8": 0.03387369791666667,
+        "gt_32": 0.024634331597222222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.702833658854167,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8593,
+          "gt_1": 8491,
+          "gt_8": 7830,
+          "gt_32": 6615
+        },
+        "changedFraction": {
+          "gt_0": 0.05594401041666667,
+          "gt_1": 0.05527994791666667,
+          "gt_8": 0.0509765625,
+          "gt_32": 0.04306640625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.861951171875,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 35513,
+          "gt_1": 30724,
+          "gt_8": 23388,
+          "gt_32": 16088
+        },
+        "changedFraction": {
+          "gt_0": 0.04624088541666667,
+          "gt_1": 0.040005208333333334,
+          "gt_8": 0.030453125,
+          "gt_32": 0.020947916666666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 13,
+      "reference": {
+        "filename": "slide-13.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-13.png"
+      },
+      "candidate": {
+        "filename": "slide-13.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-13.png"
+      },
+      "diffImage": "slide-013-diff.png",
+      "overlayImage": "slide-013-overlay.png",
+      "pixels": 921600,
+      "mae": 1.8911802842881944,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 59746,
+        "gt_1": 52455,
+        "gt_8": 40435,
+        "gt_32": 28728
+      },
+      "changedFraction": {
+        "gt_0": 0.06482855902777777,
+        "gt_1": 0.05691731770833333,
+        "gt_8": 0.04387478298611111,
+        "gt_32": 0.031171875
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.0185563151041666,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9467,
+          "gt_1": 9356,
+          "gt_8": 8604,
+          "gt_32": 7243
+        },
+        "changedFraction": {
+          "gt_0": 0.06163411458333334,
+          "gt_1": 0.060911458333333335,
+          "gt_8": 0.056015625,
+          "gt_32": 0.04715494791666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.665705078125,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 50279,
+          "gt_1": 43099,
+          "gt_8": 31831,
+          "gt_32": 21485
+        },
+        "changedFraction": {
+          "gt_0": 0.06546744791666667,
+          "gt_1": 0.056118489583333334,
+          "gt_8": 0.04144661458333333,
+          "gt_32": 0.027975260416666668
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-013-diff.png",
+        "overlayImage": "slide-013-overlay.png"
+      }
+    },
+    {
+      "slide": 14,
+      "reference": {
+        "filename": "slide-14.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-14.png"
+      },
+      "candidate": {
+        "filename": "slide-14.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-14.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.8485687934027777,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 40759,
+        "gt_1": 37883,
+        "gt_8": 29514,
+        "gt_32": 21219
+      },
+      "changedFraction": {
+        "gt_0": 0.04422634548611111,
+        "gt_1": 0.041105685763888886,
+        "gt_8": 0.032024739583333336,
+        "gt_32": 0.023024088541666668
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.8972802734375,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9072,
+          "gt_1": 8966,
+          "gt_8": 8290,
+          "gt_32": 6972
+        },
+        "changedFraction": {
+          "gt_0": 0.0590625,
+          "gt_1": 0.05837239583333333,
+          "gt_8": 0.053971354166666666,
+          "gt_32": 0.045390625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.6388264973958333,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 31687,
+          "gt_1": 28917,
+          "gt_8": 21224,
+          "gt_32": 14247
+        },
+        "changedFraction": {
+          "gt_0": 0.04125911458333333,
+          "gt_1": 0.03765234375,
+          "gt_8": 0.027635416666666666,
+          "gt_32": 0.01855078125
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 15,
+      "reference": {
+        "filename": "slide-15.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-15.png"
+      },
+      "candidate": {
+        "filename": "slide-15.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-15.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 0.7437760416666667,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 33198,
+        "gt_1": 32322,
+        "gt_8": 20050,
+        "gt_32": 8773
+      },
+      "changedFraction": {
+        "gt_0": 0.03602213541666666,
+        "gt_1": 0.035071614583333334,
+        "gt_8": 0.021755642361111112,
+        "gt_32": 0.00951931423611111
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.6496891276041667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8448,
+          "gt_1": 8353,
+          "gt_8": 7712,
+          "gt_32": 6487
+        },
+        "changedFraction": {
+          "gt_0": 0.055,
+          "gt_1": 0.05438151041666667,
+          "gt_8": 0.050208333333333334,
+          "gt_32": 0.04223307291666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.36259342447916665,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 24750,
+          "gt_1": 23969,
+          "gt_8": 12338,
+          "gt_32": 2286
+        },
+        "changedFraction": {
+          "gt_0": 0.0322265625,
+          "gt_1": 0.031209635416666666,
+          "gt_8": 0.016065104166666667,
+          "gt_32": 0.0029765625
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 16,
+      "reference": {
+        "filename": "slide-16.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-16.png"
+      },
+      "candidate": {
+        "filename": "slide-16.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-16.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 0.8853645833333333,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 42697,
+        "gt_1": 36687,
+        "gt_8": 24926,
+        "gt_32": 13343
+      },
+      "changedFraction": {
+        "gt_0": 0.046329210069444446,
+        "gt_1": 0.039807942708333335,
+        "gt_8": 0.02704644097222222,
+        "gt_32": 0.014478081597222222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.5356770833333333,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8170,
+          "gt_1": 8081,
+          "gt_8": 7454,
+          "gt_32": 6264
+        },
+        "changedFraction": {
+          "gt_0": 0.05319010416666667,
+          "gt_1": 0.052610677083333335,
+          "gt_8": 0.048528645833333335,
+          "gt_32": 0.04078125
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.5553020833333333,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 34527,
+          "gt_1": 28606,
+          "gt_8": 17472,
+          "gt_32": 7079
+        },
+        "changedFraction": {
+          "gt_0": 0.04495703125,
+          "gt_1": 0.037247395833333335,
+          "gt_8": 0.02275,
+          "gt_32": 0.009217447916666666
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 17,
+      "reference": {
+        "filename": "slide-17.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-17.png"
+      },
+      "candidate": {
+        "filename": "slide-17.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-17.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.186748318142361,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 49193,
+        "gt_1": 45228,
+        "gt_8": 35413,
+        "gt_32": 24744
+      },
+      "changedFraction": {
+        "gt_0": 0.053377821180555556,
+        "gt_1": 0.04907552083333333,
+        "gt_8": 0.03842556423611111,
+        "gt_32": 0.026848958333333332
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.9947444661458333,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9483,
+          "gt_1": 9370,
+          "gt_8": 8628,
+          "gt_32": 7211
+        },
+        "changedFraction": {
+          "gt_0": 0.06173828125,
+          "gt_1": 0.06100260416666667,
+          "gt_8": 0.056171875,
+          "gt_32": 0.04694661458333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.0251490885416668,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 39710,
+          "gt_1": 35858,
+          "gt_8": 26785,
+          "gt_32": 17533
+        },
+        "changedFraction": {
+          "gt_0": 0.051705729166666665,
+          "gt_1": 0.04669010416666667,
+          "gt_8": 0.03487630208333333,
+          "gt_32": 0.022829427083333333
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 18,
+      "reference": {
+        "filename": "slide-18.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-18.png"
+      },
+      "candidate": {
+        "filename": "slide-18.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-18.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.2422371419270832,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 55366,
+        "gt_1": 52354,
+        "gt_8": 43975,
+        "gt_32": 27171
+      },
+      "changedFraction": {
+        "gt_0": 0.060075954861111114,
+        "gt_1": 0.05680772569444444,
+        "gt_8": 0.04771592881944445,
+        "gt_32": 0.029482421875
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.926884765625,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9304,
+          "gt_1": 9182,
+          "gt_8": 8475,
+          "gt_32": 7109
+        },
+        "changedFraction": {
+          "gt_0": 0.060572916666666664,
+          "gt_1": 0.05977864583333333,
+          "gt_8": 0.05517578125,
+          "gt_32": 0.04628255208333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.1053076171875,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 46062,
+          "gt_1": 43172,
+          "gt_8": 35500,
+          "gt_32": 20062
+        },
+        "changedFraction": {
+          "gt_0": 0.0599765625,
+          "gt_1": 0.056213541666666665,
+          "gt_8": 0.046223958333333336,
+          "gt_32": 0.026122395833333333
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 19,
+      "reference": {
+        "filename": "slide-19.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-19.png"
+      },
+      "candidate": {
+        "filename": "slide-19.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-19.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.081445583767361,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 17502,
+        "gt_1": 17220,
+        "gt_8": 15925,
+        "gt_32": 13342
+      },
+      "changedFraction": {
+        "gt_0": 0.018990885416666665,
+        "gt_1": 0.018684895833333333,
+        "gt_8": 0.017279730902777776,
+        "gt_32": 0.014476996527777777
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 1.9642008463541667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6543,
+          "gt_1": 6501,
+          "gt_8": 6025,
+          "gt_32": 5072
+        },
+        "changedFraction": {
+          "gt_0": 0.04259765625,
+          "gt_1": 0.04232421875,
+          "gt_8": 0.039225260416666664,
+          "gt_32": 0.03302083333333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.90489453125,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 10959,
+          "gt_1": 10719,
+          "gt_8": 9900,
+          "gt_32": 8270
+        },
+        "changedFraction": {
+          "gt_0": 0.01426953125,
+          "gt_1": 0.01395703125,
+          "gt_8": 0.012890625,
+          "gt_32": 0.010768229166666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 20,
+      "reference": {
+        "filename": "slide-20.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-20.png"
+      },
+      "candidate": {
+        "filename": "slide-20.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-20.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.2842890082465277,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 33862,
+        "gt_1": 33321,
+        "gt_8": 30714,
+        "gt_32": 25304
+      },
+      "changedFraction": {
+        "gt_0": 0.036742621527777776,
+        "gt_1": 0.03615559895833333,
+        "gt_8": 0.033326822916666665,
+        "gt_32": 0.027456597222222223
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.8160791015625,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8853,
+          "gt_1": 8760,
+          "gt_8": 8057,
+          "gt_32": 6791
+        },
+        "changedFraction": {
+          "gt_0": 0.05763671875,
+          "gt_1": 0.05703125,
+          "gt_8": 0.05245442708333333,
+          "gt_32": 0.04421223958333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.1779309895833334,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 25009,
+          "gt_1": 24561,
+          "gt_8": 22657,
+          "gt_32": 18513
+        },
+        "changedFraction": {
+          "gt_0": 0.032563802083333336,
+          "gt_1": 0.03198046875,
+          "gt_8": 0.029501302083333333,
+          "gt_32": 0.02410546875
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 21,
+      "reference": {
+        "filename": "slide-21.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-21.png"
+      },
+      "candidate": {
+        "filename": "slide-21.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-21.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.4100062391493056,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 41206,
+        "gt_1": 39715,
+        "gt_8": 32751,
+        "gt_32": 18187
+      },
+      "changedFraction": {
+        "gt_0": 0.04471137152777778,
+        "gt_1": 0.04309353298611111,
+        "gt_8": 0.035537109375,
+        "gt_32": 0.01973415798611111
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.6513151041666667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8383,
+          "gt_1": 8309,
+          "gt_8": 7701,
+          "gt_32": 6504
+        },
+        "changedFraction": {
+          "gt_0": 0.05457682291666666,
+          "gt_1": 0.05409505208333333,
+          "gt_8": 0.05013671875,
+          "gt_32": 0.04234375
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.1617444661458334,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 32823,
+          "gt_1": 31406,
+          "gt_8": 25050,
+          "gt_32": 11683
+        },
+        "changedFraction": {
+          "gt_0": 0.04273828125,
+          "gt_1": 0.04089322916666667,
+          "gt_8": 0.0326171875,
+          "gt_32": 0.015212239583333334
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 22,
+      "reference": {
+        "filename": "slide-22.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-22.png"
+      },
+      "candidate": {
+        "filename": "slide-22.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-22.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.891751030815972,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 45124,
+        "gt_1": 44444,
+        "gt_8": 41672,
+        "gt_32": 30461
+      },
+      "changedFraction": {
+        "gt_0": 0.04896267361111111,
+        "gt_1": 0.04822482638888889,
+        "gt_8": 0.045217013888888886,
+        "gt_32": 0.03305230034722222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.4052311197916665,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9916,
+          "gt_1": 9829,
+          "gt_8": 9102,
+          "gt_32": 7815
+        },
+        "changedFraction": {
+          "gt_0": 0.06455729166666667,
+          "gt_1": 0.06399088541666667,
+          "gt_8": 0.0592578125,
+          "gt_32": 0.05087890625
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.789055013020833,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 35208,
+          "gt_1": 34615,
+          "gt_8": 32570,
+          "gt_32": 22646
+        },
+        "changedFraction": {
+          "gt_0": 0.04584375,
+          "gt_1": 0.045071614583333336,
+          "gt_8": 0.04240885416666667,
+          "gt_32": 0.029486979166666667
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 23,
+      "reference": {
+        "filename": "slide-23.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-23.png"
+      },
+      "candidate": {
+        "filename": "slide-23.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-23.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.567488335503472,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 55083,
+        "gt_1": 52046,
+        "gt_8": 40841,
+        "gt_32": 28161
+      },
+      "changedFraction": {
+        "gt_0": 0.05976888020833333,
+        "gt_1": 0.05647352430555556,
+        "gt_8": 0.044315321180555554,
+        "gt_32": 0.030556640625
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.357874348958333,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 10119,
+          "gt_1": 10015,
+          "gt_8": 9230,
+          "gt_32": 7825
+        },
+        "changedFraction": {
+          "gt_0": 0.06587890625,
+          "gt_1": 0.06520182291666667,
+          "gt_8": 0.06009114583333333,
+          "gt_32": 0.050944010416666664
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.4094111328125,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 44964,
+          "gt_1": 42031,
+          "gt_8": 31611,
+          "gt_32": 20336
+        },
+        "changedFraction": {
+          "gt_0": 0.058546875,
+          "gt_1": 0.054727864583333334,
+          "gt_8": 0.04116015625,
+          "gt_32": 0.026479166666666668
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 24,
+      "reference": {
+        "filename": "slide-24.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-24.png"
+      },
+      "candidate": {
+        "filename": "slide-24.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-24.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 0.8656013997395834,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 45867,
+        "gt_1": 37745,
+        "gt_8": 19441,
+        "gt_32": 10654
+      },
+      "changedFraction": {
+        "gt_0": 0.04976888020833333,
+        "gt_1": 0.04095594618055556,
+        "gt_8": 0.021094835069444446,
+        "gt_32": 0.01156032986111111
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.8653059895833333,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8884,
+          "gt_1": 8786,
+          "gt_8": 8101,
+          "gt_32": 6862
+        },
+        "changedFraction": {
+          "gt_0": 0.05783854166666667,
+          "gt_1": 0.05720052083333333,
+          "gt_8": 0.05274088541666667,
+          "gt_32": 0.04467447916666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.46566048177083336,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 36983,
+          "gt_1": 28959,
+          "gt_8": 11340,
+          "gt_32": 3792
+        },
+        "changedFraction": {
+          "gt_0": 0.04815494791666667,
+          "gt_1": 0.03770703125,
+          "gt_8": 0.014765625,
+          "gt_32": 0.0049375
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 25,
+      "reference": {
+        "filename": "slide-25.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-25.png"
+      },
+      "candidate": {
+        "filename": "slide-25.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-25.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.126539984809028,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 46966,
+        "gt_1": 44567,
+        "gt_8": 34462,
+        "gt_32": 23885
+      },
+      "changedFraction": {
+        "gt_0": 0.05096137152777778,
+        "gt_1": 0.048358289930555555,
+        "gt_8": 0.03739366319444445,
+        "gt_32": 0.025916883680555555
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.8967317708333336,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8978,
+          "gt_1": 8876,
+          "gt_8": 8172,
+          "gt_32": 6954
+        },
+        "changedFraction": {
+          "gt_0": 0.05845052083333333,
+          "gt_1": 0.05778645833333333,
+          "gt_8": 0.053203125,
+          "gt_32": 0.0452734375
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.9725016276041667,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 37988,
+          "gt_1": 35691,
+          "gt_8": 26290,
+          "gt_32": 16931
+        },
+        "changedFraction": {
+          "gt_0": 0.049463541666666666,
+          "gt_1": 0.04647265625,
+          "gt_8": 0.034231770833333335,
+          "gt_32": 0.022045572916666666
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 26,
+      "reference": {
+        "filename": "slide-26.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-26.png"
+      },
+      "candidate": {
+        "filename": "slide-26.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-26.png"
+      },
+      "diffImage": "slide-026-diff.png",
+      "overlayImage": "slide-026-overlay.png",
+      "pixels": 921600,
+      "mae": 1.7833393012152778,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 104612,
+        "gt_1": 74300,
+        "gt_8": 50728,
+        "gt_32": 23480
+      },
+      "changedFraction": {
+        "gt_0": 0.11351128472222222,
+        "gt_1": 0.08062065972222222,
+        "gt_8": 0.05504340277777778,
+        "gt_32": 0.025477430555555555
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.9375699869791667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9095,
+          "gt_1": 8978,
+          "gt_8": 8258,
+          "gt_32": 7039
+        },
+        "changedFraction": {
+          "gt_0": 0.05921223958333333,
+          "gt_1": 0.05845052083333333,
+          "gt_8": 0.053763020833333335,
+          "gt_32": 0.04582682291666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.5524931640625,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 95517,
+          "gt_1": 65322,
+          "gt_8": 42470,
+          "gt_32": 16441
+        },
+        "changedFraction": {
+          "gt_0": 0.12437109375,
+          "gt_1": 0.0850546875,
+          "gt_8": 0.055299479166666665,
+          "gt_32": 0.021407552083333333
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-026-diff.png",
+        "overlayImage": "slide-026-overlay.png"
+      }
+    },
+    {
+      "slide": 27,
+      "reference": {
+        "filename": "slide-27.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-27.png"
+      },
+      "candidate": {
+        "filename": "slide-27.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-27.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.5917464192708333,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 22197,
+        "gt_1": 21830,
+        "gt_8": 20219,
+        "gt_32": 17052
+      },
+      "changedFraction": {
+        "gt_0": 0.024085286458333334,
+        "gt_1": 0.023687065972222223,
+        "gt_8": 0.021939019097222224,
+        "gt_32": 0.018502604166666665
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 1.9483447265625,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6550,
+          "gt_1": 6507,
+          "gt_8": 6020,
+          "gt_32": 5084
+        },
+        "changedFraction": {
+          "gt_0": 0.042643229166666664,
+          "gt_1": 0.04236328125,
+          "gt_8": 0.03919270833333333,
+          "gt_32": 0.03309895833333333
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.5204267578125,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 15647,
+          "gt_1": 15323,
+          "gt_8": 14199,
+          "gt_32": 11968
+        },
+        "changedFraction": {
+          "gt_0": 0.020373697916666666,
+          "gt_1": 0.019951822916666667,
+          "gt_8": 0.01848828125,
+          "gt_32": 0.015583333333333333
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 28,
+      "reference": {
+        "filename": "slide-28.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-28.png"
+      },
+      "candidate": {
+        "filename": "slide-28.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-28.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.0226817491319444,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 49293,
+        "gt_1": 42119,
+        "gt_8": 34000,
+        "gt_32": 23967
+      },
+      "changedFraction": {
+        "gt_0": 0.053486328125,
+        "gt_1": 0.045702039930555556,
+        "gt_8": 0.03689236111111111,
+        "gt_32": 0.026005859375
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.819326171875,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9020,
+          "gt_1": 8932,
+          "gt_8": 8199,
+          "gt_32": 6902
+        },
+        "changedFraction": {
+          "gt_0": 0.05872395833333333,
+          "gt_1": 0.05815104166666667,
+          "gt_8": 0.05337890625,
+          "gt_32": 0.044934895833333335
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.8633528645833333,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 40273,
+          "gt_1": 33187,
+          "gt_8": 25801,
+          "gt_32": 17065
+        },
+        "changedFraction": {
+          "gt_0": 0.05243880208333333,
+          "gt_1": 0.04321223958333333,
+          "gt_8": 0.033595052083333334,
+          "gt_32": 0.022220052083333334
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 29,
+      "reference": {
+        "filename": "slide-29.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-29.png"
+      },
+      "candidate": {
+        "filename": "slide-29.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-29.png"
+      },
+      "diffImage": "slide-029-diff.png",
+      "overlayImage": "slide-029-overlay.png",
+      "pixels": 921600,
+      "mae": 1.985326877170139,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 57138,
+        "gt_1": 53075,
+        "gt_8": 41666,
+        "gt_32": 27819
+      },
+      "changedFraction": {
+        "gt_0": 0.061998697916666665,
+        "gt_1": 0.05759006076388889,
+        "gt_8": 0.04521050347222222,
+        "gt_32": 0.030185546875
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.7619807942708334,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8935,
+          "gt_1": 8840,
+          "gt_8": 8120,
+          "gt_32": 6801
+        },
+        "changedFraction": {
+          "gt_0": 0.05817057291666667,
+          "gt_1": 0.05755208333333333,
+          "gt_8": 0.05286458333333333,
+          "gt_32": 0.04427734375
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.82999609375,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 48203,
+          "gt_1": 44235,
+          "gt_8": 33546,
+          "gt_32": 21018
+        },
+        "changedFraction": {
+          "gt_0": 0.06276432291666667,
+          "gt_1": 0.05759765625,
+          "gt_8": 0.0436796875,
+          "gt_32": 0.0273671875
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-029-diff.png",
+        "overlayImage": "slide-029-overlay.png"
+      }
+    },
+    {
+      "slide": 30,
+      "reference": {
+        "filename": "slide-30.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-30.png"
+      },
+      "candidate": {
+        "filename": "slide-30.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-30.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 2.105785590277778,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 40439,
+        "gt_1": 39480,
+        "gt_8": 35026,
+        "gt_32": 24329
+      },
+      "changedFraction": {
+        "gt_0": 0.04387912326388889,
+        "gt_1": 0.04283854166666667,
+        "gt_8": 0.03800564236111111,
+        "gt_32": 0.02639865451388889
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.58517578125,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8347,
+          "gt_1": 8257,
+          "gt_8": 7624,
+          "gt_32": 6439
+        },
+        "changedFraction": {
+          "gt_0": 0.05434244791666667,
+          "gt_1": 0.05375651041666667,
+          "gt_8": 0.04963541666666667,
+          "gt_32": 0.04192057291666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.0099075520833334,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 32092,
+          "gt_1": 31223,
+          "gt_8": 27402,
+          "gt_32": 17890
+        },
+        "changedFraction": {
+          "gt_0": 0.04178645833333333,
+          "gt_1": 0.04065494791666667,
+          "gt_8": 0.0356796875,
+          "gt_32": 0.023294270833333332
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 31,
+      "reference": {
+        "filename": "slide-31.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-31.png"
+      },
+      "candidate": {
+        "filename": "slide-31.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-31.png"
+      },
+      "diffImage": "slide-031-diff.png",
+      "overlayImage": "slide-031-overlay.png",
+      "pixels": 921600,
+      "mae": 2.014731987847222,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 58911,
+        "gt_1": 53909,
+        "gt_8": 42642,
+        "gt_32": 26692
+      },
+      "changedFraction": {
+        "gt_0": 0.06392252604166666,
+        "gt_1": 0.05849500868055556,
+        "gt_8": 0.04626953125,
+        "gt_32": 0.02896267361111111
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.5933642578125,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 8335,
+          "gt_1": 8239,
+          "gt_8": 7610,
+          "gt_32": 6430
+        },
+        "changedFraction": {
+          "gt_0": 0.05426432291666667,
+          "gt_1": 0.05363932291666667,
+          "gt_8": 0.049544270833333334,
+          "gt_32": 0.04186197916666667
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.8990055338541667,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 50576,
+          "gt_1": 45670,
+          "gt_8": 35032,
+          "gt_32": 20262
+        },
+        "changedFraction": {
+          "gt_0": 0.06585416666666667,
+          "gt_1": 0.05946614583333333,
+          "gt_8": 0.04561458333333333,
+          "gt_32": 0.0263828125
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-031-diff.png",
+        "overlayImage": "slide-031-overlay.png"
+      }
+    },
+    {
+      "slide": 32,
+      "reference": {
+        "filename": "slide-32.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-32.png"
+      },
+      "candidate": {
+        "filename": "slide-32.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-32.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 1.8654090711805555,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 41226,
+        "gt_1": 38017,
+        "gt_8": 32618,
+        "gt_32": 21912
+      },
+      "changedFraction": {
+        "gt_0": 0.044733072916666665,
+        "gt_1": 0.04125108506944444,
+        "gt_8": 0.03539279513888889,
+        "gt_32": 0.023776041666666668
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 2.9125065104166667,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9074,
+          "gt_1": 8958,
+          "gt_8": 8259,
+          "gt_32": 7059
+        },
+        "changedFraction": {
+          "gt_0": 0.05907552083333333,
+          "gt_1": 0.0583203125,
+          "gt_8": 0.05376953125,
+          "gt_32": 0.04595703125
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 1.6559895833333333,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 32152,
+          "gt_1": 29059,
+          "gt_8": 24359,
+          "gt_32": 14853
+        },
+        "changedFraction": {
+          "gt_0": 0.04186458333333333,
+          "gt_1": 0.037837239583333335,
+          "gt_8": 0.03171744791666667,
+          "gt_32": 0.01933984375
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 33,
+      "reference": {
+        "filename": "slide-33.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-33.png"
+      },
+      "candidate": {
+        "filename": "slide-33.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-33.png"
+      },
+      "diffImage": "slide-033-diff.png",
+      "overlayImage": "slide-033-overlay.png",
+      "pixels": 921600,
+      "mae": 2.7196484375,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixels": {
+        "gt_0": 59563,
+        "gt_1": 55933,
+        "gt_8": 44893,
+        "gt_32": 32621
+      },
+      "changedFraction": {
+        "gt_0": 0.06462999131944444,
+        "gt_1": 0.06069118923611111,
+        "gt_8": 0.048712022569444444,
+        "gt_32": 0.03539605034722222
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 3.0611686197916668,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 9480,
+          "gt_1": 9355,
+          "gt_8": 8598,
+          "gt_32": 7364
+        },
+        "changedFraction": {
+          "gt_0": 0.06171875,
+          "gt_1": 0.06090494791666667,
+          "gt_8": 0.0559765625,
+          "gt_32": 0.047942708333333334
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 2.6513444010416665,
+        "maxChannelAbsoluteDifference": 234,
+        "changedPixels": {
+          "gt_0": 50083,
+          "gt_1": 46578,
+          "gt_8": 36295,
+          "gt_32": 25257
+        },
+        "changedFraction": {
+          "gt_0": 0.06521223958333333,
+          "gt_1": 0.0606484375,
+          "gt_8": 0.04725911458333333,
+          "gt_32": 0.03288671875
+        }
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-033-diff.png",
+        "overlayImage": "slide-033-overlay.png"
+      }
+    },
+    {
+      "slide": 34,
+      "reference": {
+        "filename": "slide-34.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png/slide-34.png"
+      },
+      "candidate": {
+        "filename": "slide-34.png",
+        "path": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png/slide-34.png"
+      },
+      "diffImage": null,
+      "overlayImage": null,
+      "pixels": 921600,
+      "mae": 0.8747870551215278,
+      "maxChannelAbsoluteDifference": 230,
+      "changedPixels": {
+        "gt_0": 14981,
+        "gt_1": 14654,
+        "gt_8": 13236,
+        "gt_32": 10694
+      },
+      "changedFraction": {
+        "gt_0": 0.016255425347222224,
+        "gt_1": 0.01590060763888889,
+        "gt_8": 0.014361979166666667,
+        "gt_32": 0.011603732638888888
+      },
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "fixedChrome": {
+        "pixels": 153600,
+        "mae": 1.9328629557291668,
+        "maxChannelAbsoluteDifference": 226,
+        "changedPixels": {
+          "gt_0": 6527,
+          "gt_1": 6466,
+          "gt_8": 5991,
+          "gt_32": 5056
+        },
+        "changedFraction": {
+          "gt_0": 0.042493489583333335,
+          "gt_1": 0.04209635416666667,
+          "gt_8": 0.03900390625,
+          "gt_32": 0.032916666666666664
+        }
+      },
+      "content": {
+        "pixels": 768000,
+        "mae": 0.663171875,
+        "maxChannelAbsoluteDifference": 230,
+        "changedPixels": {
+          "gt_0": 8454,
+          "gt_1": 8188,
+          "gt_8": 7245,
+          "gt_32": 5638
+        },
+        "changedFraction": {
+          "gt_0": 0.0110078125,
+          "gt_1": 0.010661458333333334,
+          "gt_8": 0.00943359375,
+          "gt_32": 0.007341145833333333
+        }
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    }
+  ]
+}

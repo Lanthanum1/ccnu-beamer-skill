@@ -10,10 +10,12 @@ builder, or the final full-deck visual gate.
 node scripts/split_slide_model.mjs slide-model.json deck-workspace
 ```
 
-The output directory must not exist. For an ordinary single-frame edit, give the
-model only `frame-index.json`, the target frame, its immediate neighbors, and the
-small metadata/section context needed for the request. Do not load the complete
-HTML or every frame by default.
+The output directory must not exist. `frame-index.json` now carries a compact
+`summary` per frame (`kind`, `title`, `section`, `includeIn`, component types,
+and image/table/equation/reference counts) so the index can be the default skim.
+For an ordinary single-frame edit, give the model only `frame-index.json`, the
+target frame, its immediate neighbors, and the small metadata/section context
+needed for the request. Do not load the complete HTML or every frame by default.
 
 ## 2. Reassemble deterministically
 
@@ -45,8 +47,20 @@ node scripts/validate_html_incremental.mjs deck.html \
 
 One Chromium session checks the live frames and resources, computes shared and
 per-frame dependency hashes, reuses unchanged screenshots, and captures only
-cache misses. Pass `--changed-frames id-a,id-b` to force selected frames, or
-`--full` for the complete regression gate.
+cache misses. It also always runs the machine overflow gate at the five required
+viewports; screenshot cache hits do not skip overflow. Failures are listed in
+`report.json` under `overflow.failures` and make the process exit 1. Pass
+`--changed-frames id-a,id-b` to force selected frames, or `--full` for the
+complete regression gate.
+
+After QA, build a numbered contact sheet from the cached screenshots:
+
+```bash
+node scripts/build_html_contact_sheet.mjs deck.incremental-qa --only-miss
+```
+
+Stdout lists only miss / overflow-failed frame ids. Omit `--only-miss` for the
+full delivery sheet.
 
 For profile-aware models, give every long-lived source frame a stable id and
 record membership with `includeIn`. When a `presentation` profile exists, make
@@ -62,10 +76,10 @@ invalidate only the frames that depend on it.
 
 ## 5. Keep terminal output compact
 
-The validator prints only counts, changed frame ids when the list is short, and
-the report paths. Detailed per-frame results belong in `report.json`; do not
-paste a successful all-page report into model context. Inspect detailed entries
-only for failed or intentionally changed frames.
+The validator prints only counts, changed frame ids when the list is short, overflow
+failure counts, and the report paths. Detailed per-frame results belong in
+`report.json`; do not paste a successful all-page report into model context.
+Inspect detailed entries only for failed, overflowing, or intentionally changed frames.
 
 ## 6. Use the resource reverse index
 
@@ -121,6 +135,7 @@ uncropped raw-canvas visual comparison.
 3. Read the emitted `index.json` and `triage.json` first. Load only the named
    frame slices plus neighbouring/shared-context slices needed to diagnose an
    issue; do not put a complete full-frame IR into model context.
+4. Optional `--imported-layout-cache` may reuse previously exported imported-layout JSON when the IR frame hash and renderer hash still match. It never skips `exportPptx` / `importPptx`, structural validation, or release RGBA comparison.
 4. During a frame-local PPTX iteration, use the builder's `--qa-tier iteration`
    together with verified `--changed-frames`. It still exports/imports and
    validates every slide, but retains large page images/layouts only for changed,
