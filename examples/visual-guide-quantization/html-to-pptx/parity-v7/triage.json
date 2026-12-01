@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-08-23T08:15:26.958Z",
+  "generatedAt": "2026-12-01T07:33:58.350Z",
   "comparison": "Raw, same-coordinate RGBA pixel comparison. No registration, cropping, masking, or threshold-based suppression was applied.",
   "inputs": {
     "slideCount": 34,
-    "referenceDir": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png",
-    "candidateDir": "/Users/hzj/in-home/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png"
+    "referenceDir": "/Users/hzj/gh-scrub/work/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/html-reference-v7-png",
+    "candidateDir": "/Users/hzj/gh-scrub/work/ccnu-beamer-skill/examples/visual-guide-quantization/html-to-pptx/qa-v7/imported-png"
   },
   "evidence": {
     "requested": "worst:8",
@@ -24,19 +24,19 @@
   },
   "overall": {
     "pixels": 31334400,
-    "mae": 1.9288432361877041,
-    "maxChannelAbsoluteDifference": 255,
+    "mae": 1.8613151919296365,
+    "maxChannelAbsoluteDifference": 234,
     "changedPixels": {
-      "gt_0": 1844591,
-      "gt_1": 1574695,
-      "gt_8": 1135700,
-      "gt_32": 767818
+      "gt_0": 1832123,
+      "gt_1": 1562265,
+      "gt_8": 1124100,
+      "gt_32": 748075
     },
     "changedFraction": {
-      "gt_0": 0.05886792151756536,
-      "gt_1": 0.0502545126123366,
-      "gt_8": 0.0362445108251634,
-      "gt_32": 0.02450399560866013
+      "gt_0": 0.05847002016952614,
+      "gt_1": 0.04985782398897059,
+      "gt_8": 0.035874310661764705,
+      "gt_32": 0.023873921313316993
     }
   },
   "differingSlideCount": 34,
@@ -46,10 +46,10 @@
       "slide": 9,
       "reference": "slide-09.png",
       "candidate": "slide-09.png",
-      "mae": 1.8158005099826389,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 371130,
-      "changedFractionGt0": 0.4027018229166667,
+      "mae": 1.79484130859375,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 370806,
+      "changedFractionGt0": 0.40235026041666666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -66,10 +66,10 @@
       "slide": 26,
       "reference": "slide-26.png",
       "candidate": "slide-26.png",
-      "mae": 1.7833393012152778,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 104612,
-      "changedFractionGt0": 0.11351128472222222,
+      "mae": 1.7609266493055555,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 104280,
+      "changedFractionGt0": 0.11315104166666666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -86,10 +86,10 @@
       "slide": 4,
       "reference": "slide-04.png",
       "candidate": "slide-04.png",
-      "mae": 2.825912814670139,
+      "mae": 2.8041883680555557,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 68651,
-      "changedFractionGt0": 0.07449110243055555,
+      "changedPixelsGt0": 68328,
+      "changedFractionGt0": 0.074140625,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -106,10 +106,10 @@
       "slide": 6,
       "reference": "slide-06.png",
       "candidate": "slide-06.png",
-      "mae": 3.1247816297743056,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 61184,
-      "changedFractionGt0": 0.06638888888888889,
+      "mae": 3.102803005642361,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 60858,
+      "changedFractionGt0": 0.06603515625,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -126,10 +126,10 @@
       "slide": 13,
       "reference": "slide-13.png",
       "candidate": "slide-13.png",
-      "mae": 1.8911802842881944,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 59746,
-      "changedFractionGt0": 0.06482855902777777,
+      "mae": 1.8693956163194445,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 59421,
+      "changedFractionGt0": 0.06447591145833333,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -146,10 +146,10 @@
       "slide": 33,
       "reference": "slide-33.png",
       "candidate": "slide-33.png",
-      "mae": 2.7196484375,
+      "mae": 2.697707248263889,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 59563,
-      "changedFractionGt0": 0.06462999131944444,
+      "changedPixelsGt0": 59235,
+      "changedFractionGt0": 0.06427408854166666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -166,10 +166,10 @@
       "slide": 31,
       "reference": "slide-31.png",
       "candidate": "slide-31.png",
-      "mae": 2.014731987847222,
+      "mae": 1.9937594943576389,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 58911,
-      "changedFractionGt0": 0.06392252604166666,
+      "changedPixelsGt0": 58592,
+      "changedFractionGt0": 0.06357638888888889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -186,10 +186,10 @@
       "slide": 29,
       "reference": "slide-29.png",
       "candidate": "slide-29.png",
-      "mae": 1.985326877170139,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 57138,
-      "changedFractionGt0": 0.061998697916666665,
+      "mae": 1.9643340386284722,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 56818,
+      "changedFractionGt0": 0.061651475694444444,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -206,10 +206,10 @@
       "slide": 18,
       "reference": "slide-18.png",
       "candidate": "slide-18.png",
-      "mae": 2.2422371419270832,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 55366,
-      "changedFractionGt0": 0.060075954861111114,
+      "mae": 2.221227756076389,
+      "maxChannelAbsoluteDifference": 227,
+      "changedPixelsGt0": 55046,
+      "changedFractionGt0": 0.059728732638888886,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -226,10 +226,10 @@
       "slide": 23,
       "reference": "slide-23.png",
       "candidate": "slide-23.png",
-      "mae": 2.567488335503472,
+      "mae": 2.5466514756944445,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 55083,
-      "changedFractionGt0": 0.05976888020833333,
+      "changedPixelsGt0": 54764,
+      "changedFractionGt0": 0.05942274305555555,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -248,10 +248,10 @@
       "slide": 1,
       "reference": "slide-01.png",
       "candidate": "slide-01.png",
-      "mae": 2.7650428602430557,
+      "mae": 2.673528645833333,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 39546,
-      "changedFractionGt0": 0.04291015625,
+      "changedPixelsGt0": 38153,
+      "changedFractionGt0": 0.04139865451388889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -268,10 +268,10 @@
       "slide": 2,
       "reference": "slide-02.png",
       "candidate": "slide-02.png",
-      "mae": 1.6419843207465277,
+      "mae": 1.6201226128472221,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 22852,
-      "changedFractionGt0": 0.024796006944444445,
+      "changedPixelsGt0": 22526,
+      "changedFractionGt0": 0.024442274305555556,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -288,10 +288,10 @@
       "slide": 3,
       "reference": "slide-03.png",
       "candidate": "slide-03.png",
-      "mae": 1.4739591471354168,
+      "mae": 1.4532196723090278,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 20503,
-      "changedFractionGt0": 0.022247178819444446,
+      "changedPixelsGt0": 20184,
+      "changedFractionGt0": 0.021901041666666666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -308,10 +308,10 @@
       "slide": 4,
       "reference": "slide-04.png",
       "candidate": "slide-04.png",
-      "mae": 2.825912814670139,
+      "mae": 2.8041883680555557,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 68651,
-      "changedFractionGt0": 0.07449110243055555,
+      "changedPixelsGt0": 68328,
+      "changedFractionGt0": 0.074140625,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -328,10 +328,10 @@
       "slide": 5,
       "reference": "slide-05.png",
       "candidate": "slide-05.png",
-      "mae": 2.1084312608506943,
+      "mae": 2.0874302842881947,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 51208,
-      "changedFractionGt0": 0.05556423611111111,
+      "changedPixelsGt0": 50888,
+      "changedFractionGt0": 0.05521701388888889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -348,10 +348,10 @@
       "slide": 6,
       "reference": "slide-06.png",
       "candidate": "slide-06.png",
-      "mae": 3.1247816297743056,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 61184,
-      "changedFractionGt0": 0.06638888888888889,
+      "mae": 3.102803005642361,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 60858,
+      "changedFractionGt0": 0.06603515625,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -368,10 +368,10 @@
       "slide": 7,
       "reference": "slide-07.png",
       "candidate": "slide-07.png",
-      "mae": 1.007195095486111,
+      "mae": 0.9861669921875,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 17121,
-      "changedFractionGt0": 0.018577473958333333,
+      "changedPixelsGt0": 16800,
+      "changedFractionGt0": 0.018229166666666668,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -388,10 +388,10 @@
       "slide": 8,
       "reference": "slide-08.png",
       "candidate": "slide-08.png",
-      "mae": 1.6501128472222222,
+      "mae": 1.62843994140625,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 41083,
-      "changedFractionGt0": 0.04457790798611111,
+      "changedPixelsGt0": 40762,
+      "changedFractionGt0": 0.04422960069444445,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -408,10 +408,10 @@
       "slide": 9,
       "reference": "slide-09.png",
       "candidate": "slide-09.png",
-      "mae": 1.8158005099826389,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 371130,
-      "changedFractionGt0": 0.4027018229166667,
+      "mae": 1.79484130859375,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 370806,
+      "changedFractionGt0": 0.40235026041666666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -428,10 +428,10 @@
       "slide": 10,
       "reference": "slide-10.png",
       "candidate": "slide-10.png",
-      "mae": 4.088845486111111,
-      "maxChannelAbsoluteDifference": 255,
-      "changedPixelsGt0": 46476,
-      "changedFractionGt0": 0.0504296875,
+      "mae": 2.567002224392361,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 45706,
+      "changedFractionGt0": 0.04959418402777778,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -448,10 +448,10 @@
       "slide": 11,
       "reference": "slide-11.png",
       "candidate": "slide-11.png",
-      "mae": 1.0880525716145832,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 45802,
-      "changedFractionGt0": 0.04969835069444444,
+      "mae": 1.0672138129340278,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 45484,
+      "changedFractionGt0": 0.04935329861111111,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -468,10 +468,10 @@
       "slide": 12,
       "reference": "slide-12.png",
       "candidate": "slide-12.png",
-      "mae": 2.0020982530381946,
+      "mae": 1.9812239583333333,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 44106,
-      "changedFractionGt0": 0.04785807291666667,
+      "changedPixelsGt0": 43787,
+      "changedFractionGt0": 0.04751193576388889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -488,10 +488,10 @@
       "slide": 13,
       "reference": "slide-13.png",
       "candidate": "slide-13.png",
-      "mae": 1.8911802842881944,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 59746,
-      "changedFractionGt0": 0.06482855902777777,
+      "mae": 1.8693956163194445,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 59421,
+      "changedFractionGt0": 0.06447591145833333,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -508,327 +508,7 @@
       "slide": 14,
       "reference": "slide-14.png",
       "candidate": "slide-14.png",
-      "mae": 1.8485687934027777,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 40759,
-      "changedFractionGt0": 0.04422634548611111,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 15,
-      "reference": "slide-15.png",
-      "candidate": "slide-15.png",
-      "mae": 0.7437760416666667,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 33198,
-      "changedFractionGt0": 0.03602213541666666,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 16,
-      "reference": "slide-16.png",
-      "candidate": "slide-16.png",
-      "mae": 0.8853645833333333,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 42697,
-      "changedFractionGt0": 0.046329210069444446,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 17,
-      "reference": "slide-17.png",
-      "candidate": "slide-17.png",
-      "mae": 2.186748318142361,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 49193,
-      "changedFractionGt0": 0.053377821180555556,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 18,
-      "reference": "slide-18.png",
-      "candidate": "slide-18.png",
-      "mae": 2.2422371419270832,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 55366,
-      "changedFractionGt0": 0.060075954861111114,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 19,
-      "reference": "slide-19.png",
-      "candidate": "slide-19.png",
-      "mae": 1.081445583767361,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 17502,
-      "changedFractionGt0": 0.018990885416666665,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 20,
-      "reference": "slide-20.png",
-      "candidate": "slide-20.png",
-      "mae": 2.2842890082465277,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 33862,
-      "changedFractionGt0": 0.036742621527777776,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 21,
-      "reference": "slide-21.png",
-      "candidate": "slide-21.png",
-      "mae": 1.4100062391493056,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 41206,
-      "changedFractionGt0": 0.04471137152777778,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 22,
-      "reference": "slide-22.png",
-      "candidate": "slide-22.png",
-      "mae": 2.891751030815972,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 45124,
-      "changedFractionGt0": 0.04896267361111111,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 23,
-      "reference": "slide-23.png",
-      "candidate": "slide-23.png",
-      "mae": 2.567488335503472,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 55083,
-      "changedFractionGt0": 0.05976888020833333,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 24,
-      "reference": "slide-24.png",
-      "candidate": "slide-24.png",
-      "mae": 0.8656013997395834,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 45867,
-      "changedFractionGt0": 0.04976888020833333,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 25,
-      "reference": "slide-25.png",
-      "candidate": "slide-25.png",
-      "mae": 2.126539984809028,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 46966,
-      "changedFractionGt0": 0.05096137152777778,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 26,
-      "reference": "slide-26.png",
-      "candidate": "slide-26.png",
-      "mae": 1.7833393012152778,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 104612,
-      "changedFractionGt0": 0.11351128472222222,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": true,
-        "diffImage": "slide-026-diff.png",
-        "overlayImage": "slide-026-overlay.png"
-      }
-    },
-    {
-      "slide": 27,
-      "reference": "slide-27.png",
-      "candidate": "slide-27.png",
-      "mae": 1.5917464192708333,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 22197,
-      "changedFractionGt0": 0.024085286458333334,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 28,
-      "reference": "slide-28.png",
-      "candidate": "slide-28.png",
-      "mae": 2.0226817491319444,
-      "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 49293,
-      "changedFractionGt0": 0.053486328125,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": false,
-        "diffImage": null,
-        "overlayImage": null
-      }
-    },
-    {
-      "slide": 29,
-      "reference": "slide-29.png",
-      "candidate": "slide-29.png",
-      "mae": 1.985326877170139,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 57138,
-      "changedFractionGt0": 0.061998697916666665,
-      "diffBoundingBox": {
-        "x": 0,
-        "y": 4,
-        "width": 1280,
-        "height": 711
-      },
-      "evidence": {
-        "persisted": true,
-        "diffImage": "slide-029-diff.png",
-        "overlayImage": "slide-029-overlay.png"
-      }
-    },
-    {
-      "slide": 30,
-      "reference": "slide-30.png",
-      "candidate": "slide-30.png",
-      "mae": 2.105785590277778,
+      "mae": 1.8275336371527777,
       "maxChannelAbsoluteDifference": 234,
       "changedPixelsGt0": 40439,
       "changedFractionGt0": 0.04387912326388889,
@@ -845,13 +525,333 @@
       }
     },
     {
+      "slide": 15,
+      "reference": "slide-15.png",
+      "candidate": "slide-15.png",
+      "mae": 0.7212171766493055,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 32866,
+      "changedFractionGt0": 0.035661892361111114,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 16,
+      "reference": "slide-16.png",
+      "candidate": "slide-16.png",
+      "mae": 0.8643584526909722,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 42377,
+      "changedFractionGt0": 0.045981987847222225,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 17,
+      "reference": "slide-17.png",
+      "candidate": "slide-17.png",
+      "mae": 2.1647205946180557,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 48869,
+      "changedFractionGt0": 0.053026258680555556,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 18,
+      "reference": "slide-18.png",
+      "candidate": "slide-18.png",
+      "mae": 2.221227756076389,
+      "maxChannelAbsoluteDifference": 227,
+      "changedPixelsGt0": 55046,
+      "changedFractionGt0": 0.059728732638888886,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 19,
+      "reference": "slide-19.png",
+      "candidate": "slide-19.png",
+      "mae": 1.05978271484375,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 17179,
+      "changedFractionGt0": 0.01864040798611111,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 20,
+      "reference": "slide-20.png",
+      "candidate": "slide-20.png",
+      "mae": 2.2633846028645834,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 33542,
+      "changedFractionGt0": 0.036395399305555555,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 21,
+      "reference": "slide-21.png",
+      "candidate": "slide-21.png",
+      "mae": 1.3888663736979168,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 40885,
+      "changedFractionGt0": 0.04436306423611111,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 22,
+      "reference": "slide-22.png",
+      "candidate": "slide-22.png",
+      "mae": 2.8709681532118054,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 44807,
+      "changedFractionGt0": 0.04861870659722222,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 23,
+      "reference": "slide-23.png",
+      "candidate": "slide-23.png",
+      "mae": 2.5466514756944445,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 54764,
+      "changedFractionGt0": 0.05942274305555555,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 24,
+      "reference": "slide-24.png",
+      "candidate": "slide-24.png",
+      "mae": 0.8437784830729167,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 45542,
+      "changedFractionGt0": 0.04941623263888889,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 25,
+      "reference": "slide-25.png",
+      "candidate": "slide-25.png",
+      "mae": 2.1056111653645835,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 46648,
+      "changedFractionGt0": 0.050616319444444446,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 26,
+      "reference": "slide-26.png",
+      "candidate": "slide-26.png",
+      "mae": 1.7609266493055555,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 104280,
+      "changedFractionGt0": 0.11315104166666666,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-026-diff.png",
+        "overlayImage": "slide-026-overlay.png"
+      }
+    },
+    {
+      "slide": 27,
+      "reference": "slide-27.png",
+      "candidate": "slide-27.png",
+      "mae": 1.5707462565104167,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 21877,
+      "changedFractionGt0": 0.02373806423611111,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 28,
+      "reference": "slide-28.png",
+      "candidate": "slide-28.png",
+      "mae": 2.00079833984375,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 48968,
+      "changedFractionGt0": 0.053133680555555556,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
+      "slide": 29,
+      "reference": "slide-29.png",
+      "candidate": "slide-29.png",
+      "mae": 1.9643340386284722,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 56818,
+      "changedFractionGt0": 0.061651475694444444,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": true,
+        "diffImage": "slide-029-diff.png",
+        "overlayImage": "slide-029-overlay.png"
+      }
+    },
+    {
+      "slide": 30,
+      "reference": "slide-30.png",
+      "candidate": "slide-30.png",
+      "mae": 2.0842108832465276,
+      "maxChannelAbsoluteDifference": 234,
+      "changedPixelsGt0": 40115,
+      "changedFractionGt0": 0.04352756076388889,
+      "diffBoundingBox": {
+        "x": 0,
+        "y": 4,
+        "width": 1280,
+        "height": 711
+      },
+      "evidence": {
+        "persisted": false,
+        "diffImage": null,
+        "overlayImage": null
+      }
+    },
+    {
       "slide": 31,
       "reference": "slide-31.png",
       "candidate": "slide-31.png",
-      "mae": 2.014731987847222,
+      "mae": 1.9937594943576389,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 58911,
-      "changedFractionGt0": 0.06392252604166666,
+      "changedPixelsGt0": 58592,
+      "changedFractionGt0": 0.06357638888888889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -868,10 +868,10 @@
       "slide": 32,
       "reference": "slide-32.png",
       "candidate": "slide-32.png",
-      "mae": 1.8654090711805555,
+      "mae": 1.8444965277777778,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 41226,
-      "changedFractionGt0": 0.044733072916666665,
+      "changedPixelsGt0": 40908,
+      "changedFractionGt0": 0.04438802083333333,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -888,10 +888,10 @@
       "slide": 33,
       "reference": "slide-33.png",
       "candidate": "slide-33.png",
-      "mae": 2.7196484375,
+      "mae": 2.697707248263889,
       "maxChannelAbsoluteDifference": 234,
-      "changedPixelsGt0": 59563,
-      "changedFractionGt0": 0.06462999131944444,
+      "changedPixelsGt0": 59235,
+      "changedFractionGt0": 0.06427408854166666,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
@@ -908,10 +908,10 @@
       "slide": 34,
       "reference": "slide-34.png",
       "candidate": "slide-34.png",
-      "mae": 0.8747870551215278,
-      "maxChannelAbsoluteDifference": 230,
-      "changedPixelsGt0": 14981,
-      "changedFractionGt0": 0.016255425347222224,
+      "mae": 0.85406005859375,
+      "maxChannelAbsoluteDifference": 226,
+      "changedPixelsGt0": 14663,
+      "changedFractionGt0": 0.01591037326388889,
       "diffBoundingBox": {
         "x": 0,
         "y": 4,
